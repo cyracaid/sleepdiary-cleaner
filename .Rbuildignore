@@ -19,6 +19,7 @@
 ^Meta$
 ^pipeline$
 ^\.gitignore$
+^\.gitattributes$
 ^\.Rprofile$
 ^\.DS_Store$
 ^work_logs$

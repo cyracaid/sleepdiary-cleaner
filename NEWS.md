@@ -1,10 +1,11 @@
-# sleepcleanr (development version)
+# sleepcleanr 1.10.0
 
 ## Fixed
 * `timestamp.interval.max_plausible_minutes`, `max_nap_minutes` and `max_exercise_minutes` in the configuration now take effect. Step 3 used fixed ceilings of 10000, 720 and 360 minutes and ignored these keys, so changing them did nothing. The defaults are the same values, so a run with the default configuration gives the same results; `effective_rules.csv` now lists the three keys.
 * The duration comparison columns added to the review data frames (`duration_from_data_min`, `duration_calculated_min`, `duration_difference_min`, `duration_difference_h`, `duration_match`) no longer compare the time-derived sleep period with a self-reported SOL, WASO or nap duration. `find_duration_columns()` now accepts only a total-sleep-duration column and returns `NULL` otherwise, in which case the comparison columns are not added. They are not written to any delivered file; no flag or correction used them.
 
 ## Added
+* Manual correction files accept `Set to missing` as a correction value (`correct_value` / `correct_value_2` in the error file, `correction_value` / `_2` in the unusual file). It blanks the named time column(s) and keeps the column's class and time zone. Write `Set to missing`, not `NA`: `read.csv()` turns a cell that says NA into an empty value before the engine sees it. The script copy in `inst/scripts/` reads it too.
 * Figures F20 and F21 (`pipeline_cleaning/`). F20 shows, for each form of an out-of-order night, how often the rules put the time back to the true value in a synthetic test (with the number of rows changed to a wrong value); it reads `reversal_injection_outcomes.csv`, shipped in `inst/extdata/`, and is switched by `visualization.detection_outcomes.enabled`. F21 shows this study's out-of-order nights before and after the corrections, by family of mechanism. There are now 37 figures (21 pipeline-cleaning, 16 research-ready).
 * `detection_outcomes_v4_current.csv`, the table Figure F08 reads, is now shipped in `inst/extdata/`. Before, F08 could only be drawn when the run started in a repository checkout, and was skipped from an installed package.
 
