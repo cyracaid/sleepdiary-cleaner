@@ -137,7 +137,7 @@ the pipeline-cleaning figures (§4) and `F22`–`F37` the research-ready ones
 | **F18** | Figure S21 | Supplement | `pipeline_cleaning/F18.png` | `sleep_visualization.R:3358` | [§4 · Clock-Time Rule Outcomes (SOL / WASO)](#f18-clock-time-rule-outcomes) | 2026-11-24 |
 | **F19** | Figure S22 | Supplement | `pipeline_cleaning/F19.png` | `sleep_visualization.R:3391` | [§4 · SOL Clock-Like Entries vs Own Times](#f19-sol-clock-like-entries-vs-own-times) | 2026-11-24 |
 | **F20** | Figure S23 | Supplement | `pipeline_cleaning/F20.png` | `sleep_visualization.R:3443` | [§4 · Reversal Forms in a Synthetic Test](#f20-reversal-forms-synthetic-test) | 2026-11-24 |
-| **F21** | Figure S24 | Supplement | `pipeline_cleaning/F21.png` | `sleep_visualization.R:3530` | [§4 · Out-of-Order Nights, Before and After](#f21-out-of-order-before-after) | 2026-11-24 |
+| **F21** | Figure S24 | Supplement | `pipeline_cleaning/F21.png` | `sleep_visualization.R:3568` | [§4 · Out-of-Order Nights, Before and After](#f21-out-of-order-before-after) | 2026-11-24 |
 | **F22** | Figure 2 | Methods | `research_ready/F22.png` | `sleep_visualization.R:1094` | [§5 · Correction Impact](#f22-correction-impact) | 2026-11-24 |
 | **F23** | Figure 3 | Results | `research_ready/F23.png` | `sleep_visualization.R:1139` | [§5 · Distribution of Sleep Variables](#f23-distribution-of-sleep-variables) | 2026-11-24 |
 | **F24** | Figure 4 | Results | `research_ready/F24.png` | `sleep_visualization.R:1190` | [§5 · TST Distribution](#f24-tst-distribution) | 2026-11-24 |
@@ -1365,7 +1365,7 @@ No: 0% means no injected row was put back to the true value, and the right-hand 
 
 #### F21 · Out-of-Order Nights, Before and After
 
-**File** `pipeline_cleaning/F21.png` — generated at `sleep_visualization.R:3530`
+**File** `pipeline_cleaning/F21.png` — generated at `sleep_visualization.R:3568`
 
 **Paper use** Supplement, Figure S24
 

@@ -748,6 +748,13 @@ apply_time_instruction_case3 <- function(current_time, instruction) {
   
   instruction_lower <- tolower(instruction)
   
+  # Type 0: "Set to missing" blanks the named time. The value is not written
+  # "NA" because read.csv() turns a cell that says NA into a missing value
+  # before this function sees it.
+  if (str_detect(instruction_lower, "^set to missing$")) {
+    return(as.POSIXct(NA_real_, origin = "1970-01-01", tz = tz(current_time)))
+  }
+  
   # Type 1: "Same day HH:MM:SS" or "Same day HH:MM:SS AM/PM"
   if (str_detect(instruction_lower, "^same day")) {
     return(handle_same_day_instruction(current_time, instruction))
@@ -788,7 +795,7 @@ apply_time_instruction_case3 <- function(current_time, instruction) {
 manual_value_problem <- function(instruction) {
   if (is.na(instruction) || trimws(instruction) == "") return("")
   x <- tolower(trimws(instruction))
-  ok <- str_detect(x, "^same day") ||
+  ok <- str_detect(x, "^same day") || str_detect(x, "^set to missing$") ||
     str_detect(x, "minus 12 hours") || str_detect(x, "plus 12 hours") ||
     str_detect(x, "^\\d{1,2}:\\d{2}(:\\d{2})?$") ||
     str_detect(x, "^\\d{4}-\\d{2}-\\d{2}[ t]\\d{1,2}:\\d{2}(:\\d{2})?$")
