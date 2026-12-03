@@ -296,13 +296,13 @@ self-report: 2 improve and 1 worsens, the other two families are unchanged, and 
 the number of errors in the data, so each is named with the population and the run that produced it.
 The report-only audit, which changes nothing, flags 1,048 of the 13,990 submissions: 922 window
 violations, 140 order violations, 35 latency strings whose shape supports a second reading, one
-silent-worsening candidate and one cross-day jump, with 50 rows carrying more than one of these. A
-delivered run leaves a review queue of 226 rows with the reviewers' files applied and 307 without,
-which is 79 and 108 per 1,000 of the 2,848 entries that carry all four times, or 16 and 22 per 1,000
-submissions. The worksheet a person actually worked through holds 112 records — 75 flagged errors plus
+silent-worsening candidate and one cross-day jump, with 50 rows carrying more than one of these. In the
+delivered run, with the reviewers' files applied, 226 of the 2,848 entries that carry all four times
+are labelled as still waiting for review (79 per 1,000); without the files the count is 297 (104 per
+1,000). Across all 13,990 submissions the counts are 227 and 307 (16 and 22 per 1,000). The worksheet a person actually worked through holds 112 records — 75 flagged errors plus
 37 atypical cases drawn by a different route — of which 85 were corrected and 27 left as written. The
-three are not nested: the 112 is not a subset of the 1,048, and the queue comes from a later version
-with a different rule set.
+three are not nested: the 112 is not a subset of the 1,048, and the waiting labels come from a later
+version with a different rule set.
 
 ### Validation 2b: how far the two reports of the same night disagree (Bland–Altman)
 
