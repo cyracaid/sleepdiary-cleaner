@@ -265,10 +265,10 @@ read, so the main curve reported is the conservative one and the full grid is re
 The pipeline and its validation plan were built on this project's own data from the outset, and no
 analysis plan was registered in advance. The analysis is exploratory rather than confirmatory and is
 not described otherwise anywhere in this paper. Three mitigations are in place and each is checkable.
-Every number comes from a script at a recorded version: eleven benchmark tables are regenerated from
-fixed seeds by one entry point and compared with the committed copies, and the Bland–Altman band, the
-multiverse grid, the seed runs and the downstream sensitivities have their own scripts, listed under
-Sources of the numbers. The benchmark's ground truth is a self-consistent standard, not an external
+Every number comes from a script at a recorded version: thirteen tables are regenerated from fixed
+seeds by one entry point and compared with the committed copies, the multiverse grid and the seed runs
+are opt-in flags in that entry point, and the Bland–Altman band and the downstream sensitivities have
+their own scripts, listed under Sources of the numbers. The benchmark's ground truth is a self-consistent standard, not an external
 gold standard: clean inputs are generated to pass, errors are injected with logged truth, a redundant
 channel confirms the repair, and the specificity of the clean layer is reported. And where a result
 could have been chosen after the fact, the choice is disclosed: the rule for admitting a dimension to
@@ -300,10 +300,11 @@ package-private environment; it does not write to the user's global environment.
 of a synthetic run with committed copies, and is checked on Linux, Windows and macOS in continuous
 integration. The study data were cleaned with version 1.7.1; the released version 1.9.0 differs from
 it in one Step 4 rule (the 00:00 guard), and on the pre-correction times of the 2,848 complete nights
-the two versions differ on one night. `validation/run_all.R` regenerates eleven of the benchmark
-tables from fixed seeds in a temporary copy and compares each with the committed one, all eleven
-identically; the remaining tables — the Bland–Altman band, the multiverse grid, the seed runs and the
-downstream sensitivities — are produced by their own scripts, listed under Sources of the numbers,
+the two versions differ on one night. `validation/run_all.R` regenerates thirteen tables from fixed
+seeds in a temporary copy and compares each with the committed one, all thirteen identically — the
+benchmark tables, the L2 type tier, the leave-one-out ablation and the multiplicity table; the
+multiverse grid and the seed runs are opt-in flags in the same entry point, and the Bland–Altman band
+and the downstream sensitivities have their own scripts, listed under Sources of the numbers,
 and the first of these needs the study data. The repository is archived at
 Zenodo (DOI 10.5281/zenodo.23077702).
 
@@ -618,9 +619,10 @@ the archive or this paper.
 
 **Data availability.** The study data are not public because of participant privacy
 [BLANK: route for qualified researchers, if any]. The synthetic benchmark can be
-regenerated from fixed seeds: `validation/run_all.R` reproduces eleven of the committed
-tables and compares each with the committed copy, and the multiverse, seed and downstream
-tables have their own scripts, listed under Sources of the numbers. Two public datasets
+regenerated from fixed seeds: `validation/run_all.R` reproduces thirteen of the committed
+tables and compares each with the committed copy, and its `--with-multiverse` and `--with-seeds`
+flags cover the grid and the seed rerun. The downstream sensitivities have their own script,
+listed under Sources of the numbers. Two public datasets
 used for the format check are cited with their DOIs.
 
 **Code availability and open practices.** https://github.com/cyracaid/sleepdiary-cleaner,
@@ -652,6 +654,9 @@ Psychological Science* [CHECK]. Ulitzsch et al. (2025), *Psychological Assessmen
 Vogelsmeier et al. (2025), *Psychological Methods*.
 
 ## Sources of the numbers
+
+`validation/run_all.R` regenerates the thirteen default tables; the multiverse grid and the seed
+runs are behind its `--with-multiverse` and `--with-seeds` flags.
 
 Benchmark: `validation/synthetic/results/` (`recall_specificity_ci.csv`,
 `correction_level_recall.csv`, `correction_level_recall_per_category.csv`,

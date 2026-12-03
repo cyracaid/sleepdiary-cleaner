@@ -350,10 +350,10 @@ The pipeline and its validation plan were built on this project's own data from 
 analysis plan was registered in advance: the analysis reported here is exploratory rather than
 confirmatory, and no part of it is described as otherwise. Three mitigations of the risks that follow
 are in place, and each is checkable rather than asserted. First, every number is produced by a script
-in the public repository at a recorded version: eleven of the benchmark tables are regenerated
-end-to-end from fixed seeds by a single entry point and compared with the committed copies, and the
-remaining analyses — the Bland–Altman band, the multiverse grid, the seed runs and the downstream
-sensitivities — have their own scripts, listed under Sources of the numbers. Second, the benchmark's
+in the public repository at a recorded version: thirteen tables are regenerated end-to-end from fixed
+seeds by a single entry point and compared with the committed copies, the multiverse grid and the seed
+runs are opt-in flags in that entry point, and the Bland–Altman band and the downstream sensitivities
+have their own scripts, listed under Sources of the numbers. Second, the benchmark's
 ground truth is a self-consistent standard rather than an external gold standard: clean inputs are
 generated to pass, errors are injected with logged truth, a redundant channel confirms the repair, and
 the specificity of the clean layer is reported so that a reader can see what "no false alarm" was
@@ -385,12 +385,14 @@ a package-private environment; it does not write to the user's global environmen
 delivered tables of a synthetic run with committed copies, and is checked on Linux, Windows and macOS in continuous integration (all four workflows passed on the 1.9.0
 release commit, a9058bb). The study data were cleaned with version 1.7.1; the released version 1.9.0
 differs from it in one Step 4 rule (the 00:00 guard above). Rerunning Step 4 of both versions on the
-pre-correction times of the 2,848 complete nights, the two differ on one night. `validation/run_all.R` regenerates eleven of the benchmark tables from
-fixed seeds in a temporary copy and compares each with the committed one, all eleven identically. The
-remaining tables are produced by their own scripts and are not part of `run_all.R`: the Bland–Altman
-band (`R/bland_altman.R`, needs the study data), the multiverse grid (`multiverse.R`), the seed runs
-(`seed_sensitivity.R`) and the downstream sensitivities (`downstream_sensitivity.R`). The repository
-is archived at Zenodo (DOI 10.5281/zenodo.23077702).
+pre-correction times of the 2,848 complete nights, the two differ on one night. `validation/run_all.R`
+regenerates thirteen tables from fixed seeds in a temporary copy and compares each with the committed
+one, all thirteen identically: recall and its interval, the PPV curve, false alarms and misrepair, the
+three control arms, the per-category outcomes, the correction-level recall, the metric distortion, the
+low-prevalence run, the L2 type tier, the leave-one-out ablation and the multiplicity table. The
+remaining tables have their own scripts: the Bland–Altman band (`R/bland_altman.R`, needs the study
+data) and the downstream sensitivities (`downstream_sensitivity.R`, whose second layer also reads the
+study data). The repository is archived at Zenodo (DOI 10.5281/zenodo.23077702).
 
 ## Design principles (for the Discussion)
 
