@@ -49,6 +49,9 @@ insomnia. For clinical samples (insomnia, elderly, shift-work), revisit every ro
 | `duration_clock_rule.tolerance_min` | `5` | SOL: typed time must be within this many minutes of the recorded sleep onset (12-hour dial) | Chosen on the study's 35 flagged SOL entries (about 90% estimated precision); tune on your data |
 | `duration_clock_rule.window_min` | `60` | SOL: typed time must be 0 to this many minutes after the recorded bedtime | Normal self-reported SOL typed as 00:MM reached 55 minutes at most in the study data |
 | `duration_clock_rule.near_min` | `15` | A typed time within this many minutes of the bedtime or sleep onset counts as clock-like | Entries in this band that fail the two limits above are left for a person |
+| `timestamp.interval.max_plausible_minutes` | `10000` | Any SOL / WASO / nap / exercise duration above this is flagged for review | Catches entries that are not durations at all (long digit strings) |
+| `timestamp.interval.max_nap_minutes` | `720` | Nap duration > 12 h is flagged for review | A nap longer than 12 h is more likely a typing error |
+| `timestamp.interval.max_exercise_minutes` | `360` | Exercise duration > 6 h (per type) is flagged for review | Six hours of one exercise type in a day is implausible for most samples |
 | `manual_corrections.manual_overrides_parser` | `false` | `true`: a manual sleep-metric-duration row wins over the interval parser | Long-standing behaviour is that the parser wins; every skipped row is listed in `output/manual_corrections_not_applied.csv` |
 
 ## Suggested config comments

@@ -73,6 +73,11 @@ format_total_minutes_hhmm <- function(total_minutes) {
 #   df      - a data frame
 #   varname - the name of the column that contains the interval strings
 #   format  - the type of format; currently only "interval_hhmm" is used
+#   cfg     - optional pipeline configuration. The review-flag ceilings for
+#             all durations, naps and exercise are read from
+#             timestamp.interval.max_plausible_minutes / max_nap_minutes /
+#             max_exercise_minutes; without a config the defaults
+#             (10000 / 720 / 360 minutes) apply.
 #
 # RETURNS:
 #   The original data frame with new columns added:
@@ -82,7 +87,7 @@ format_total_minutes_hhmm <- function(total_minutes) {
 #   The original {varname} column is also replaced with the cleaned-up
 #   version of the interval strings.
 # ===========================================================================
-process_interval<- function(df, varname, format) {
+process_interval<- function(df, varname, format, cfg = NULL) {
 
   # -------------------------------------------------------------------------
   # If the entire column is already NA, there is nothing to compute — but
@@ -561,6 +566,13 @@ process_interval<- function(df, varname, format) {
     review_flags <- duration_calculations[, "needs_manual_check"]
     if (grepl("duration_totalmin_sol_estimate_am|duration_totalmin_waso_estimate_am|duration_totalmin_napstoday_PM|exercisetoday_PM_totalmin_", varname)) {
       mincalc <- duration_calculations[, paste0(varname, "_mincalc")]
+      limit <- function(key, default) {
+        if (is.null(cfg)) return(default)
+        as.numeric(config_get(cfg, key, default))
+      }
+      max_any      <- limit("timestamp.interval.max_plausible_minutes", 10000)
+      max_nap      <- limit("timestamp.interval.max_nap_minutes", 720)
+      max_exercise <- limit("timestamp.interval.max_exercise_minutes", 360)
       raw_nonmissing <- !is.na(df[[varname]]) & trimws(as.character(df[[varname]])) != ""
 	      correction_text <- duration_calculations[, "corrections"]
 	      unresolved_manual <- (duration_calculations[, "needs_manual_check"] %in% TRUE) &
@@ -569,11 +581,11 @@ process_interval<- function(df, varname, format) {
 	      duration_calculations[, paste0(varname, "_mincalc")] <- mincalc
 	      structural_flag <- unresolved_manual |
 	        (!is.na(mincalc) & mincalc < 0) |
-	        (!is.na(mincalc) & mincalc > 10000) |
+	        (!is.na(mincalc) & mincalc > max_any) |
         (grepl("duration_totalmin_sol_estimate_am", varname) & !is.na(mincalc) & mincalc > 360) |
         (grepl("duration_totalmin_waso_estimate_am", varname) & !is.na(mincalc) & mincalc > 240) |
-        (grepl("duration_totalmin_napstoday_PM", varname) & !is.na(mincalc) & mincalc > 720) |
-        (grepl("exercisetoday_PM_totalmin_", varname) & !is.na(mincalc) & mincalc > 360) |
+        (grepl("duration_totalmin_napstoday_PM", varname) & !is.na(mincalc) & mincalc > max_nap) |
+        (grepl("exercisetoday_PM_totalmin_", varname) & !is.na(mincalc) & mincalc > max_exercise) |
         (raw_nonmissing & is.na(mincalc))
       review_flags <- ifelse(is.na(structural_flag), FALSE, structural_flag)
     }

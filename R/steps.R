@@ -120,7 +120,7 @@ step_process_intervals <- function(x,
   .run_step(x, "3", "Process intervals", function(df) {
     if (!is.function(process_interval)) return(df)
     for (varname in vars) {
-      df <- process_interval(df, varname = varname, format = "interval_hhmm")
+      df <- process_interval(df, varname = varname, format = "interval_hhmm", cfg = x$cfg)
     }
     df
   })

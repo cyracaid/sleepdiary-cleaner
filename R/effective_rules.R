@@ -28,6 +28,9 @@
       "duration_clock_rule.tolerance_min",
       "duration_clock_rule.window_min",
       "duration_clock_rule.near_min",
+      "timestamp.interval.max_plausible_minutes",
+      "timestamp.interval.max_nap_minutes",
+      "timestamp.interval.max_exercise_minutes",
       "second_review.on_invalid_rows"),
     meaning = c(
       "Step 4: a gap of at least this many hours between adjacent times triggers an AM/PM flip",
@@ -57,6 +60,9 @@
       "Step 6.5 SOL clock time: the typed time must be within this many minutes of the recorded sleep onset",
       "Step 6.5 SOL clock time: the typed time must be 0 to this many minutes after the recorded bedtime",
       "Step 6.5: a typed time this close (minutes) to the bedtime or sleep onset counts as clock-like, not as minutes",
+      "Step 3: any duration above this many minutes is flagged for review",
+      "Step 3: a nap duration above this many minutes is flagged for review",
+      "Step 3: an exercise duration above this many minutes is flagged for review",
       "Second-review rows whose pid or day_num is not a number: skip (list them) or stop"),
     stringsAsFactors = FALSE)
 }

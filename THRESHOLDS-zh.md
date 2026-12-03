@@ -37,6 +37,9 @@
 | `duration_clock_rule.tolerance_min` | `5` | SOL：键入的时间须在记录的入睡时间前后这么多分钟之内（12 小时表盘） | 依据研究中 35 条被标记的 SOL 条目选定（估计精度约 90%）；请用你的数据调整 |
 | `duration_clock_rule.window_min` | `60` | SOL：键入的时间须在记录的就寝时间之后 0 到这么多分钟 | 研究数据中，被键入为 00:MM 的正常自报 SOL 最多到 55 分钟 |
 | `duration_clock_rule.near_min` | `15` | 键入的时间与就寝或入睡时间相差在这么多分钟之内，视为像时刻 | 落在此范围内、但不满足上面两个限值的条目留给人工处理 |
+| `timestamp.interval.max_plausible_minutes` | `10000` | 任何 SOL / WASO / 小睡 / 运动时长高于此值时标记待审 | 抓出根本不是时长的条目（很长的数字串） |
+| `timestamp.interval.max_nap_minutes` | `720` | 小睡时长 > 12 小时标记待审 | 超过 12 小时的小睡更可能是打错 |
+| `timestamp.interval.max_exercise_minutes` | `360` | 单一运动类型的时长 > 6 小时标记待审 | 对多数样本来说，一天里同一种运动 6 小时不太可能 |
 | `manual_corrections.manual_overrides_parser` | `false` | `true`：人工的睡眠指标时长行优先于时长解析器 | 长期以来的行为是解析器优先；每一条被跳过的行都列在 `output/manual_corrections_not_applied.csv` |
 
 ## 建议的配置注释

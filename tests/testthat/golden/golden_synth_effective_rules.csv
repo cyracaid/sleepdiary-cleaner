@@ -26,5 +26,8 @@
 "duration_clock_rule.tolerance_min","5","5","default","Step 6.5 SOL clock time: the typed time must be within this many minutes of the recorded sleep onset"
 "duration_clock_rule.window_min","60","60","default","Step 6.5 SOL clock time: the typed time must be 0 to this many minutes after the recorded bedtime"
 "duration_clock_rule.near_min","15","15","default","Step 6.5: a typed time this close (minutes) to the bedtime or sleep onset counts as clock-like, not as minutes"
+"timestamp.interval.max_plausible_minutes","10000","10000","default","Step 3: any duration above this many minutes is flagged for review"
+"timestamp.interval.max_nap_minutes","720","720","default","Step 3: a nap duration above this many minutes is flagged for review"
+"timestamp.interval.max_exercise_minutes","360","360","default","Step 3: an exercise duration above this many minutes is flagged for review"
 "second_review.on_invalid_rows","skip","skip","default","Second-review rows whose pid or day_num is not a number: skip (list them) or stop"
 "include_manual_corrections","false","false","default","Whether human-review files are applied (an argument of run_pipeline(), not a YAML setting)"

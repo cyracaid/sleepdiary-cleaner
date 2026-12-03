@@ -143,3 +143,19 @@ test_that("4-digit value gets colon inserted (1234 -> 12:34)", {
   # 1234 -> 12:34 -> 754 min (>= 240) with mm<60 -> MM:SS recode: 12m34s
   expect_equal(round(out[[paste0(v, "_mincalc")]][1], 1), 12.6)
 })
+
+test_that("nap and exercise review ceilings come from the config", {
+  nap <- "duration_totalmin_napstoday_PM"
+  ex  <- "exercisetoday_PM_totalmin_Light"
+  d_nap <- .interval_df(nap, c("10:50", "11:30"))   # 650 and 690 minutes
+  d_ex  <- .interval_df(ex,  c("05:00", "05:50"))   # 300 and 350 minutes
+
+  # Without a config the defaults apply (720 / 360): nothing is flagged.
+  expect_false(any(process_interval(d_nap, nap, "interval_hhmm")[[paste0(nap, "_checkforerrors")]]))
+  expect_false(any(process_interval(d_ex,  ex,  "interval_hhmm")[[paste0(ex,  "_checkforerrors")]]))
+
+  # A config with lower ceilings flags the values above them.
+  cfg <- list(timestamp = list(interval = list(max_nap_minutes = 660, max_exercise_minutes = 320)))
+  expect_identical(process_interval(d_nap, nap, "interval_hhmm", cfg = cfg)[[paste0(nap, "_checkforerrors")]], c(FALSE, TRUE))
+  expect_identical(process_interval(d_ex,  ex,  "interval_hhmm", cfg = cfg)[[paste0(ex,  "_checkforerrors")]], c(FALSE, TRUE))
+})
