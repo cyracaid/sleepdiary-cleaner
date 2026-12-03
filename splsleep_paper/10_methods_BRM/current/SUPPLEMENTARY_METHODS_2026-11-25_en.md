@@ -93,7 +93,7 @@ Common to all: at least 3 days, at least 5 MADs from the median, at least 4 time
 
 ## S9. Other thresholds in effect for the study run
 
-*Table S6.* Every value can be set in the configuration file; a run prints the list and saves it as `effective_rules.csv`.
+*Table S6.* Values with a configuration key can be changed in the configuration file; values marked "in code" are fixed.
 
 | Step | Rule | Value | Configuration key |
 |---|---|---|---|
@@ -109,8 +109,14 @@ Common to all: at least 3 days, at least 5 MADs from the median, at least 4 time
 | 5 | Atypical: sleep period shorter / longer than | 3 / 15 h | `classification.step5.unusual.sleep_to_awake_min_hours` / `_max_hours` |
 | 5 | Atypical: sleep time after bedtime by more than | 3 h | `classification.step5.unusual.bed_to_sleep_max_hours` |
 | 5 | Atypical: get-up after awakening by more than | 3 h | `classification.step5.unusual.awake_to_getup_max_hours` |
+| 6.5 | Clock-time rule for SOL / WASO text the parser reinterpreted | on | `duration_clock_rule.enabled` |
+| 6.5 | SOL typed as a clock time: must be within this of the recorded sleep onset (12-hour dial) | 5 min | `duration_clock_rule.tolerance_min` |
+| 6.5 | SOL typed as a clock time: must fall this far or less after the recorded bedtime | 60 min | `duration_clock_rule.window_min` |
+| 6.5 | A typed time this close to the bedtime or sleep onset counts as clock-like | 15 min | `duration_clock_rule.near_min` |
 | 8 | SOL flagged above | 120 min | `classification.metric_validation.sol.excessive_minutes` |
+| 8 | Self-reported SOL flagged when longer than the bedtime-to-sleep-onset interval by more than | 15 min | `classification.metric_validation.sol.window_tolerance_minutes` |
 | 8 | Efficiency flagged outside | 0 to 100% | `classification.metric_validation.se.min_valid_percent` / `max_valid_percent` |
 | 8 | TST / time in bed flagged outside | 0.5 to 1.0 | `classification.metric_validation.tst_tib_ratio.min_ratio` / `max_ratio` |
 | 8 | Severity: efficiency below / SOL above / WASO above | 70% / 1 h / 1.5 h | `classification.flag_severity.*` |
+| 8 | Suggested label `likely_false_positive`: SOL above 120 min, efficiency within 0 to 100%, TST / time in bed normal | 120 min; 0 to 100%; normal or normal-low ratio | `review.suggestions` |
 | 8.5 | Days needed; MADs from the median; multiple of the median | 3; 5; 4 | `cross_participant.*` |

@@ -93,7 +93,7 @@ SOL、WASO、小睡和运动是自由文本，按下面的方式读。
 
 ## S9. 研究运行用到的其他阈值
 
-*表 S6.* 每个值都能在配置文件里设置；运行时会打印这份清单，并存成 `effective_rules.csv`。
+*表 S6.* 有配置键的值可以在配置文件里修改；标为“在代码里”的值是固定的。
 
 | 步骤 | 规则 | 值 | 配置项 |
 |---|---|---|---|
@@ -109,8 +109,14 @@ SOL、WASO、小睡和运动是自由文本，按下面的方式读。
 | 5 | 非典型：睡眠时段短于 / 长于 | 3 / 15 小时 | `classification.step5.unusual.sleep_to_awake_min_hours` / `_max_hours` |
 | 5 | 非典型：入睡时间比上床晚超过 | 3 小时 | `classification.step5.unusual.bed_to_sleep_max_hours` |
 | 5 | 非典型：起床比醒来晚超过 | 3 小时 | `classification.step5.unusual.awake_to_getup_max_hours` |
+| 6.5 | 对解析器重新解读的 SOL / WASO 文本应用钟点规则 | 开 | `duration_clock_rule.enabled` |
+| 6.5 | 把 SOL 填成钟点时：须在记录的入睡时刻此范围内（12 小时表盘） | 5 分钟 | `duration_clock_rule.tolerance_min` |
+| 6.5 | 把 SOL 填成钟点时：须落在记录的上床时刻之后不超过此值 | 60 分钟 | `duration_clock_rule.window_min` |
+| 6.5 | 填写的时刻与上床或入睡时刻相差不超过此值，算作像钟点 | 15 分钟 | `duration_clock_rule.near_min` |
 | 8 | SOL 标记高于 | 120 分钟 | `classification.metric_validation.sol.excessive_minutes` |
+| 8 | 自报 SOL 比上床到入睡的间隔多出此值以上时标记 | 15 分钟 | `classification.metric_validation.sol.window_tolerance_minutes` |
 | 8 | 效率标记在以下范围之外 | 0 到 100% | `classification.metric_validation.se.min_valid_percent` / `max_valid_percent` |
 | 8 | TST / 卧床时间标记在以下范围之外 | 0.5 到 1.0 | `classification.metric_validation.tst_tib_ratio.min_ratio` / `max_ratio` |
 | 8 | 严重度：效率低于 / SOL 高于 / WASO 高于 | 70% / 1 小时 / 1.5 小时 | `classification.flag_severity.*` |
+| 8 | 建议标签 `likely_false_positive`：SOL 高于 120 分钟、效率在 0 到 100% 之内、TST / 卧床时间正常 | 120 分钟；0 到 100%；正常或偏低正常的比值 | `review.suggestions` |
 | 8.5 | 需要的天数；离中位数的 MAD 数；中位数的倍数 | 3；5；4 | `cross_participant.*` |
