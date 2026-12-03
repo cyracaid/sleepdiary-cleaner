@@ -3,8 +3,8 @@
 "injected_rows",348
 "injected_share",0.0497
 "flagged_or_corrected_to_true_value",0.9943
-"corrected_to_true_value",0.4569
-"flagged_only",0.5374
+"corrected_to_true_value",0.4741
+"flagged_only",0.5201
 "repaired_wrongly",0.0057
 "precision_of_flags",1
 "clean_rows_flagged",0

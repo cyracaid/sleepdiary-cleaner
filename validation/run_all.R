@@ -10,15 +10,25 @@
 # end it compares every regenerated table with the committed one and exits with a
 # non-zero status if any value differs by more than 1e-9.
 #
-# Usage (from the repository root):
-#   Rscript validation/run_all.R [--workdir=DIR] [--with-grid]
-# --with-grid also regenerates prevalence_grid.csv (16 cells; adds about 10 minutes).
+# Usage (from the repository root, with --vanilla so the project renv library is
+# not activated):
+#   Rscript --vanilla validation/run_all.R [--workdir=DIR] [--with-grid]
+#                                        [--with-multiverse] [--with-seeds]
+# --with-grid adds prevalence_grid.csv (16 cells; about 10 minutes).
+# --with-multiverse adds the full specification grid and its variance
+#   decomposition. The cache is cold inside the work copy, so this reruns the
+#   pipeline for every spec (about 80 minutes on a laptop).
+# --with-seeds adds the four-seed rerun: four more full pipeline runs on top of
+#   the chain, so it dominates the wall time.
 #
 # Needs the sleepcleanr version you want to check to be installed (the pipeline is
-# run through library(sleepcleanr)), plus dplyr, readr, tibble and digest. Takes a
-# few minutes. It does NOT run the longer scripts (multiverse.R,
-# l2_tier_leave_one_out.R, seed_sensitivity.R, operating_point_sweep.R,
-# evaluate_fcr.R) or anything that reads the study data (see validation/README.md).
+# run through library(sleepcleanr)), plus dplyr, readr, tibble, yaml and digest.
+# The default chain takes about three minutes and covers the benchmark tables, the
+# L2 type tier, the leave-one-out ablation and the multiplicity table. Not
+# included: operating_point_sweep.R and evaluate_fcr.R (slow, not in the paper),
+# downstream_sensitivity.R (its second layer reads output/cleaned_data_full.rds,
+# which is study data and is not in the repository), and anything else that reads
+# the study data (see validation/README.md).
 
 args <- commandArgs(trailingOnly = TRUE)
 opt <- function(name, default) {
@@ -39,6 +49,13 @@ stopifnot(ok)
 committed <- file.path(root, "validation", "synthetic", "results")
 fresh     <- file.path(work, "validation", "synthetic", "results")
 
+# The specification cache reads the bundled config by a repository-relative path,
+# so the copy needs it too.
+dir.create(file.path(work, "inst"), showWarnings = FALSE)
+ok_cfg <- file.copy(file.path(root, "inst", "config_default.yaml"),
+                    file.path(work, "inst", "config_default.yaml"))
+stopifnot(ok_cfg)
+
 if (!requireNamespace("sleepcleanr", quietly = TRUE)) {
   stop("sleepcleanr is not installed; install the version you want to check first")
 }
@@ -58,18 +75,25 @@ steps <- list(
     file.path(syn, "results", "detection_outcomes_v4_current.csv")),
   c("correction_level_recall.R"),
   c("metric_distortion.R"),
-  c("low_prevalence.R")                        # the benchmark at about 5% injected rows
+  c("low_prevalence.R"),                      # the benchmark at about 5% injected rows
+  c("l2_tier_leave_one_out.R"),                # L2 type tier + ablation; needs the enrichment run above
+  c("fdr_analysis.R")                          # multiplicity table; needs l2_tier.csv
 )
 with_grid <- "--with-grid" %in% args
 if (with_grid) steps <- c(steps, list(c("prevalence_grid.R")))   # 16 cells, several minutes more
+if ("--with-multiverse" %in% args) steps <- c(steps, list(c("multiverse.R")))
+if ("--with-seeds" %in% args) steps <- c(steps, list(c("seed_sensitivity.R")))
 
 owd <- setwd(work); on.exit(setwd(owd), add = TRUE)
 for (st in steps) {
   script <- file.path(syn, st[1])
   cat(sprintf("\n== %s\n", st[1]))
+  # stdin is set to the null device so a script can never block on a prompt:
+  # an unattended run must fail loudly instead of waiting for input.
   status <- system2("Rscript", c(script, st[-1]),
                     stdout = file.path(work, paste0(st[1], ".log")),
-                    stderr = file.path(work, paste0(st[1], ".log")))
+                    stderr = file.path(work, paste0(st[1], ".log")),
+                    stdin  = if (.Platform$OS.type == "windows") "nul" else "/dev/null")
   if (!identical(status, 0L)) {
     stop(st[1], " failed (exit ", status, "); see ", file.path(work, paste0(st[1], ".log")))
   }
@@ -81,8 +105,14 @@ produced <- c("recall_specificity_ci.csv", "ppv_curve.csv", "far_flag_alter.csv"
               "mrr_magnitude.csv", "control_baselines.csv",
               "detection_outcomes_v4_current.csv", "correction_level_recall.csv",
               "correction_level_recall_per_category.csv", "metric_distortion.csv",
-              "low_prevalence.csv")
+              "low_prevalence.csv", "l2_tier.csv", "leave_one_out.csv",
+              "fdr_corrected.csv")
 if (with_grid) produced <- c(produced, "prevalence_grid.csv")
+if ("--with-multiverse" %in% args) produced <- c(produced,
+  "multiverse/oat_screening.csv", "multiverse/spec_curve.csv",
+  "multiverse/spec_curve_full.csv", "multiverse/instability.csv",
+  "multiverse/variance_decomposition.csv")
+if ("--with-seeds" %in% args) produced <- c(produced, "seed_sensitivity.csv")
 cat("\n== comparison with the committed tables\n")
 n_bad <- 0L
 for (f in produced) {
