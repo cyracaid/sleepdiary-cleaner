@@ -100,7 +100,8 @@ Common to all: at least 3 days, at least 5 MADs from the median, at least 4 time
 | 2 | Evening time parsed with hour above this is moved to the previous day | 15 (i.e. 16:00 and later) | in code (`timestamp_parse.R`) |
 | 3 | `dd:00` with dd at least this is read as `00:dd` | 10 | in code |
 | 3 | hh:mm read as mm:ss when it would otherwise be at least | 240 min | in code |
-| 3 | Duration review flags: SOL / WASO / nap / exercise above | 360 / 240 / 720 / 360 min | in code |
+| 3 | Duration review flags: SOL / WASO above | 360 / 240 min | in code |
+| 3 | Duration review flags: nap / exercise above | 720 / 360 min | `timestamp.interval.max_nap_minutes` / `max_exercise_minutes` |
 | 4 | Gap that triggers the 12-hour correction | 12 h | `timestamp.sequence.max_gap_hours` |
 | 4 | Adjacent times reversed by less than this are exchanged | 3 h | `normalize.swap_threshold_hours` |
 | 5 | Error: sleep time after bedtime by more than | 7 h | `classification.step5.error.bed_to_sleep_max_hours` |

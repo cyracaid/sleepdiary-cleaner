@@ -100,7 +100,8 @@ SOL、WASO、小睡和运动是自由文本，按下面的方式读。
 | 2 | 晚间时间解析后小时大于此值，挪到前一天 | 15（即 16:00 及以后） | 在代码里（`timestamp_parse.R`） |
 | 3 | `dd:00` 且 dd 不小于此值，读作 `00:dd` | 10 | 在代码里 |
 | 3 | hh:mm 在不低于此值时读作 mm:ss | 240 分钟 | 在代码里 |
-| 3 | 时长审核标记：SOL / WASO / 小睡 / 运动高于 | 360 / 240 / 720 / 360 分钟 | 在代码里 |
+| 3 | 时长审核标记：SOL / WASO 高于 | 360 / 240 分钟 | 在代码里 |
+| 3 | 时长审核标记：小睡 / 运动高于 | 720 / 360 分钟 | `timestamp.interval.max_nap_minutes` / `max_exercise_minutes` |
 | 4 | 触发 12 小时修正的间隔 | 12 小时 | `timestamp.sequence.max_gap_hours` |
 | 4 | 相邻时间颠倒小于此值就互换 | 3 小时 | `normalize.swap_threshold_hours` |
 | 5 | 错误：入睡时间比上床晚超过 | 7 小时 | `classification.step5.error.bed_to_sleep_max_hours` |
