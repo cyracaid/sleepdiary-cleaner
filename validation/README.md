@@ -16,19 +16,34 @@ This folder holds the evidence behind the claims in the paper and in
 ## Re-run it
 
 ```bash
-Rscript validation/run_all.R
+Rscript --vanilla validation/run_all.R
 ```
 
-This regenerates ten of the synthetic tables (recall and its intervals, the
-PPV curve, false alarms and misrepair, the three control arms, the per-category
-outcomes, the correction-level recall, the metric distortion and the benchmark at
-a realistic error rate) in a temporary
-copy, from fixed seeds, with the installed sleepcleanr, and compares each with the
-committed table. Checked on 2026-10-06 with sleepcleanr 1.4.9: all ten
-regenerate identically (largest difference 0). The longer scripts
-(`multiverse.R`, `l2_tier_leave_one_out.R`, `seed_sensitivity.R`,
-`operating_point_sweep.R`, `evaluate_fcr.R`) are not part of `run_all.R` and were
-not re-run for this check.
+The `--vanilla` matters: the repository's `.Rprofile` activates renv, and inside
+the project library sleepcleanr is not installed, so a plain `Rscript` stops at
+the version check.
+
+This regenerates thirteen tables (recall and its intervals, the PPV curve, false
+alarms and misrepair, the three control arms, the per-category outcomes, the
+correction-level recall, the metric distortion, the benchmark at a realistic
+error rate, the L2 type tier, the leave-one-out ablation and the multiplicity
+table) in a temporary copy, from fixed seeds, with the installed sleepcleanr, and
+compares each with the committed table. Checked on 2026-12-03 with sleepcleanr
+1.9.0 (git HEAD installed into a temporary library), after `low_prevalence.csv`
+and `leave_one_out.csv` were regenerated with 1.9.0: all thirteen regenerate
+identically (largest difference 0), in about three minutes. Before that
+regeneration those two tables still held output of older versions and differed
+slightly under 1.9.0 (corrected to the true value 45.7% -> 47.4%; baseline
+flag recall 0.579 -> 0.577). The copy also receives `inst/config_default.yaml`, which the
+specification cache reads.
+
+Three tables are behind flags: `--with-grid` adds `prevalence_grid.csv` (about ten
+minutes), `--with-multiverse` adds the specification grid, which has a cold cache
+inside the copy and so reruns the pipeline for every spec (checked on 2026-11-24:
+all five grid tables identical, 80 minutes), and `--with-seeds` adds the four-seed
+rerun. `operating_point_sweep.R`, `evaluate_fcr.R` and
+`downstream_sensitivity.R` are not part of the entry point; the last one reads
+`output/cleaned_data_full.rds` in its second layer.
 
 ## Headline numbers
 
@@ -42,7 +57,7 @@ not re-run for this check.
 | Recall stable across four seeds | `synthetic/results/seed_sensitivity.csv` | `Rscript validation/synthetic/seed_sensitivity.R` | no |
 | Operating point for the swap and flip thresholds | `synthetic/results/operating_point_sweep.csv` | `Rscript validation/synthetic/operating_point_sweep.R` | no |
 | Which reversal forms the pipeline repairs, in the study's proportions (74.0% of 350; 100% for exchanges and sleep-onset or rise shifts, 17.5% bed time, 5.0% whole night, 0% wake before bed) | `synthetic/results/real_mix_outcome.csv`; read with "What the external mixes measure" in `synthetic/README_results.md` | `reverse_order/run_real_mix.R`; drawn as figure F20 from `inst/extdata/reversal_injection_outcomes.csv` | no |
-| Threshold multiverse and its ablations | `synthetic/results/multiverse/`, `l2_tier.csv`, `leave_one_out.csv` | `multiverse.R`, `l2_tier_leave_one_out.R` | no |
+| Threshold multiverse and its ablations | `synthetic/results/multiverse/`, `l2_tier.csv`, `leave_one_out.csv` | `Rscript --vanilla validation/run_all.R --with-multiverse` (the tier and ablation alone are in the default chain) | no |
 | Clock-time-in-duration-field cases are no longer silently repaired | `synthetic/results/detection_outcomes_v4_current.csv` | `Rscript validation/synthetic/evaluate_detection.R` | no |
 | Thresholds barely move real-data results | `synthetic/results/real_data_spec_curve.csv` | `Rscript validation/synthetic/real_data_spec_curve.R` | **yes** |
 | Logical audit of the real review queue | (reported in `VALIDATION_REPORT.md`) | `validation/audit_review_queue_m1_m7.R`, `validation/part_b_global_sweep.R` | **yes** |
@@ -60,12 +75,12 @@ cleaning accuracy).
 
 - `synthetic/low_prevalence.R` repeats the benchmark with 25 injected errors per
   category (348 of 7,000 rows, 5%). Result (`results/low_prevalence.csv`): 99.4% of
-  injected errors flagged or corrected to the true value, 45.7% corrected, 53.7%
+  injected errors flagged or corrected to the true value, 47.4% corrected, 52.0%
   flagged only, 0.6% repaired wrongly; every flagged row carried an injected error and
-  no clean row was flagged or altered; 29.7 rows per 1,000 are flagged for review (the
-  study's own queue is 79 per 1,000 diary entries with the reviewers' files applied and 108
-  without; only 2,848 of its 13,990 submissions have all four times, which is why the same
-  queue is 16 and 22 per 1,000 submissions). Clean rows here are built to pass, so the
+  no clean row was flagged or altered; 29.7 rows per 1,000 are flagged for review (in the
+  study's delivered run, rows still labelled waiting for review are 79 per 1,000 of the 2,848
+  entries with all four times when the reviewers' files are applied and 104 without, or 16
+  and 22 per 1,000 of all 13,990 submissions). Clean rows here are built to pass, so the
   precision of 1.0 is a property of the benchmark, not a promise for real data.
 - `blind_audit/` is the procedure and the tooling for the check that the benchmark
   cannot give: two people judge raw study entries without seeing the pipeline's output,
