@@ -155,7 +155,7 @@ QC。这里出现的每个图号（比如 “F01”、“F09”）都是文件�
 | **F18** | 图 S21 | Supplement | `pipeline_cleaning/F18.png` | `sleep_visualization.R:3358` | [§4 · 钟点规则的处理结果](#c-f18) | 2026-11-24 |
 | **F19** | 图 S22 | Supplement | `pipeline_cleaning/F19.png` | `sleep_visualization.R:3391` | [§4 · 像钟点的 SOL 与本人时间](#c-f19) | 2026-11-24 |
 | **F20** | 图 S23 | Supplement | `pipeline_cleaning/F20.png` | `sleep_visualization.R:3443` | [§4 · 合成测试里的反序形态](#c-f20) | 2026-11-24 |
-| **F21** | 图 S24 | Supplement | `pipeline_cleaning/F21.png` | `sleep_visualization.R:3530` | [§4 · 顺序颠倒的夜晚，改正前后](#c-f21) | 2026-11-24 |
+| **F21** | 图 S24 | Supplement | `pipeline_cleaning/F21.png` | `sleep_visualization.R:3568` | [§4 · 顺序颠倒的夜晚，改正前后](#c-f21) | 2026-11-24 |
 | **F22** | 图 2 | Methods | `research_ready/F22.png` | `sleep_visualization.R:1094` | [§5 · 修正影响](#c-02) | 2026-11-24 |
 | **F23** | 图 3 | Results | `research_ready/F23.png` | `sleep_visualization.R:1139` | [§5 · 睡眠变量分布](#c-02b) | 2026-11-24 |
 | **F24** | 图 4 | Results | `research_ready/F24.png` | `sleep_visualization.R:1190` | [§5 · TST 分布](#c-03) | 2026-11-24 |
@@ -1484,7 +1484,7 @@ AM/PM）。虚线框是规则的容差（纵向）和窗口（横向），框内
 #### F21 · 顺序颠倒的夜晚，改正前后
 
 **文件** `pipeline_cleaning/F21.png` — 生成于
-`sleep_visualization.R:3530`
+`sleep_visualization.R:3568`
 
 **论文用途** Supplement，图 S24
 

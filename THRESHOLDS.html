@@ -190,6 +190,18 @@
 <td><code>15</code></td>
 <td>A typed time within this many minutes of the bedtime or sleep onset counts as clock-like</td>
 <td>Entries in this band that fail the two limits above are left for a person</td>
+</tr><tr><td><code>timestamp.interval.max_plausible_minutes</code></td>
+<td><code>10000</code></td>
+<td>Any SOL / WASO / nap / exercise duration above this is flagged for review</td>
+<td>Catches entries that are not durations at all (long digit strings)</td>
+</tr><tr><td><code>timestamp.interval.max_nap_minutes</code></td>
+<td><code>720</code></td>
+<td>Nap duration &gt; 12 h is flagged for review</td>
+<td>A nap longer than 12 h is more likely a typing error</td>
+</tr><tr><td><code>timestamp.interval.max_exercise_minutes</code></td>
+<td><code>360</code></td>
+<td>Exercise duration &gt; 6 h (per type) is flagged for review</td>
+<td>Six hours of one exercise type in a day is implausible for most samples</td>
 </tr><tr><td><code>manual_corrections.manual_overrides_parser</code></td>
 <td><code>false</code></td>
 <td>

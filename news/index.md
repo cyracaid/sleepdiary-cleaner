@@ -4,6 +4,12 @@
 
 ### Fixed
 
+- `timestamp.interval.max_plausible_minutes`, `max_nap_minutes` and
+  `max_exercise_minutes` in the configuration now take effect. Step 3
+  used fixed ceilings of 10000, 720 and 360 minutes and ignored these
+  keys, so changing them did nothing. The defaults are the same values,
+  so a run with the default configuration gives the same results;
+  `effective_rules.csv` now lists the three keys.
 - The duration comparison columns added to the review data frames
   (`duration_from_data_min`, `duration_calculated_min`,
   `duration_difference_min`, `duration_difference_h`, `duration_match`)

@@ -190,6 +190,18 @@
 <td><code>15</code></td>
 <td>键入的时间与就寝或入睡时间相差在这么多分钟之内，视为像时刻</td>
 <td>落在此范围内、但不满足上面两个限值的条目留给人工处理</td>
+</tr><tr><td><code>timestamp.interval.max_plausible_minutes</code></td>
+<td><code>10000</code></td>
+<td>任何 SOL / WASO / 小睡 / 运动时长高于此值时标记待审</td>
+<td>抓出根本不是时长的条目（很长的数字串）</td>
+</tr><tr><td><code>timestamp.interval.max_nap_minutes</code></td>
+<td><code>720</code></td>
+<td>小睡时长 &gt; 12 小时标记待审</td>
+<td>超过 12 小时的小睡更可能是打错</td>
+</tr><tr><td><code>timestamp.interval.max_exercise_minutes</code></td>
+<td><code>360</code></td>
+<td>单一运动类型的时长 &gt; 6 小时标记待审</td>
+<td>对多数样本来说，一天里同一种运动 6 小时不太可能</td>
 </tr><tr><td><code>manual_corrections.manual_overrides_parser</code></td>
 <td><code>false</code></td>
 <td>
