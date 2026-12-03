@@ -121,3 +121,18 @@ Common to all: at least 3 days, at least 5 MADs from the median, at least 4 time
 | 8 | Severity: efficiency below / SOL above / WASO above | 70% / 1 h / 1.5 h | `classification.flag_severity.*` |
 | 8 | Suggested label `likely_false_positive`: SOL above 120 min, efficiency within 0 to 100%, TST / time in bed normal | 120 min; 0 to 100%; normal or normal-low ratio | `review.suggestions` |
 | 8.5 | Days needed; MADs from the median; multiple of the median | 3; 5; 4 | `cross_participant.*` |
+
+## S10. Provenance of changed records
+
+*Table S7. Where each changed value in the delivered dataset comes from (169 records with a changed value).*
+
+| Source of the change | Records | Traced by |
+|---|---|---|
+| Algorithm only | 84 | rule name (84) |
+| Algorithm and manual | 8 | rule name (8), of which 6 also have a review receipt |
+| Manual only | 77 | review receipt (11); a row in a manual correction file only (66) |
+| **Total** | **169** | rule name or review receipt: 103 (60.9%); manual correction file only: 66 |
+
+Of the 66 records traced only to a manual correction file, 50 are older decisions made before the review-status system existed; they are in the review queue with the resolution marked as unknown. The other 16 were never entered in the review queue: 10 from the nap and exercise file, 4 from the sleep-metric duration file and 2 from the error file. One of the 66 file rows has no row number and is matched by participant and day, as the pipeline applies it.
+
+The rule names, for the 92 records changed by a rule: exchange of bedtime and sleep onset (39), 12-hour reduction of sleep onset (39), exchange of final awakening and get-up (9), exchange of sleep onset and final awakening (3), 12-hour reduction of get-up (2).
