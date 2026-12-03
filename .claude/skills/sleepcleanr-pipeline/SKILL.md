@@ -166,6 +166,7 @@ unusual file):
 |---|---|
 | `Same day 10:00:00 AM` (or `Same day 22:30`) | keep the date, set the clock time |
 | `Minus 12 hours` / `Plus 12 hours` | shift the named column(s) by 12 h |
+| `Set to missing` | blank the named column(s). Do **not** write `NA`: `read.csv()` turns a cell that says NA into a missing value before the engine sees it |
 | `10:00` or `10:00:00` | set the clock time |
 | `2022-01-15 06:00:00` (or `2022-01-15 06:00`) | set date and time |
 

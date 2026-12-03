@@ -3,7 +3,7 @@
 
 test_that("values the engine reads are recognised, others are named", {
   ok <- c("Same day 10:00:00 AM", "Same day 22:30", "Minus 12 hours", "Plus 12 hours",
-          "10:00", "10:00:00", "2022-01-15 06:00:00", "2022-01-15 06:00", NA, "")
+          "10:00", "10:00:00", "2022-01-15 06:00:00", "2022-01-15 06:00", "Set to missing", NA, "")
   for (v in ok) expect_equal(sleepcleanr:::manual_value_problem(v), "", info = v)
   expect_match(sleepcleanr:::manual_value_problem("Set time_awake equal to time_getup"),
                "value not understood")
@@ -74,4 +74,14 @@ test_that("a record with an unreadable instruction is needs_review with the reas
   out2 <- sleepcleanr:::build_unified_review_status(list(error = ws), final, applied = FALSE,
                                                     not_understood = nu)
   expect_false(any(grepl("not understood", out2$review_state_reason)))
+})
+
+test_that("'Set to missing' blanks the named time and keeps its class and zone", {
+  t0 <- as.POSIXct("2022-01-15 10:45:00", tz = "UTC")
+  out <- sleepcleanr:::apply_time_instruction_case3(t0, "Set to missing")
+  expect_true(is.na(out))
+  expect_s3_class(out, "POSIXct")
+  expect_equal(attr(out, "tzone"), "UTC")
+  expect_equal(sleepcleanr:::manual_value_problem("Set to missing"), "")
+  expect_match(sleepcleanr:::manual_value_problem("Set to missing please"), "value not understood")
 })
