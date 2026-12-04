@@ -1,6 +1,6 @@
 # Changelog
 
-## sleepcleanr (development version)
+## sleepcleanr 1.10.0
 
 ### Fixed
 
@@ -21,6 +21,14 @@
 
 ### Added
 
+- Manual correction files accept `Set to missing` as a correction value
+  (`correct_value` / `correct_value_2` in the error file,
+  `correction_value` / `_2` in the unusual file). It blanks the named
+  time column(s) and keeps the column’s class and time zone. Write
+  `Set to missing`, not `NA`:
+  [`read.csv()`](https://rdrr.io/r/utils/read.table.html) turns a cell
+  that says NA into an empty value before the engine sees it. The script
+  copy in `inst/scripts/` reads it too.
 - Figures F20 and F21 (`pipeline_cleaning/`). F20 shows, for each form
   of an out-of-order night, how often the rules put the time back to the
   true value in a synthetic test (with the number of rows changed to a
