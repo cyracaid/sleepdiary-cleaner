@@ -32,3 +32,12 @@ resolve_data_tag(cfg, ask = .is_interactive(), read = readline)
 
 A list with `tag` and `source` ("config" when stated in the config,
 "asked at run time" when answered at the prompt).
+
+## Examples
+
+``` r
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+cfg$data$tag <- "synth"
+resolve_data_tag(cfg, ask = FALSE)$tag
+#> [1] "synth"
+```

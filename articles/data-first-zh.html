@@ -159,11 +159,15 @@ manifest）。</p>
 </tr>
 <tr class="even">
 <td><code>ledger</code></td>
-<td>逐步行数账本（step_id、label、n_rows）</td>
+<td>逐步账本，读自
+<code>output/step_flag_ledger.csv</code>：<code>step_id</code>、<code>label</code>、<code>n_total</code>、<code>standard</code>、<code>category</code>、<code>count</code>、<code>n_corrected</code>、<code>n_suppressed</code>（每行是
+步骤 × 标准 × 类别；dry-run 时为空）</td>
 </tr>
 <tr class="odd">
 <td><code>outputs</code></td>
-<td>具名输出路径（<code>cleaned_csv</code>、<code>ledger_csv</code>、<code>manifest_json</code>）</td>
+<td>具名输出路径（<code>cleaned_csv</code>、<code>ledger_csv</code>、<code>manifest_json</code>）；dry-run
+时只有 <code>dry_run_manifest_json</code>
+</td>
 </tr>
 <tr class="even">
 <td><code>manifest</code></td>
@@ -205,7 +209,9 @@ schema——它记录每一个 schema 推断决策。</p>
 <li>环境：R 版本、平台、各包版本</li>
 <li>实际生效的完整 <code>config</code>
 </li>
-<li>逐步 <code>ledger</code>（每一步的行数）</li>
+<li>
+<code>steps</code>：逐步账本，与上面的 <code>ledger</code>
+是同一张表</li>
 <li>输出文件路径</li>
 </ul>
 </div>
@@ -214,7 +220,25 @@ schema——它记录每一个 schema 推断决策。</p>
 </h3>
 <p><code>dry_run = TRUE</code> 在“输入哈希 + schema 检测 + 列映射 +
 配置解析”之后停下。它会打印映射预览、写出
-<code>dry_run_manifest.json</code>，并且<strong>绝不写出清洗后的数据集</strong>。任何模式下原始输入都不会被修改。</p>
+<code>output/dry_run_manifest.json</code>（在 <code>project_dir</code>
+下），并且<strong>绝不写出清洗后的数据集</strong>。这时返回的
+<code>outputs</code> 只有
+<code>dry_run_manifest_json</code>。任何模式下原始输入都不会被修改。</p>
+</div>
+<div class="section level3">
+<h3 id="数据标签">数据标签<a class="anchor" aria-label="anchor" href="#%E6%95%B0%E6%8D%AE%E6%A0%87%E7%AD%BE"></a>
+</h3>
+<p>没有配置文件时，运行使用包自带的默认配置，其中 <code>data.tag</code>
+为空。标签决定图写到哪里（真实数据在 <code>output/</code>
+下，合成数据在它之外），所以要出图的运行需要它。在交互会话里运行会询问（r
+= 真实，s = 合成，n =
+停止）；在脚本里运行会带着提示停下。不想被询问，就传
+<code>skip_visualization = TRUE</code>（它会传给
+<code><a href="../reference/run_pipeline.html">run_pipeline()</a></code>），或者给一个设好 <code>data.tag</code>
+的配置。带有自己 <code>column_mapping</code>
+的配置会被原样使用，不再推断列名。</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/clean_sleep_diary.html">clean_sleep_diary</a></span><span class="op">(</span><span class="st">"my_diary.csv"</span>, skip_visualization <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="原始输入永不被修改">原始输入永不被修改<a class="anchor" aria-label="anchor" href="#%E5%8E%9F%E5%A7%8B%E8%BE%93%E5%85%A5%E6%B0%B8%E4%B8%8D%E8%A2%AB%E4%BF%AE%E6%94%B9"></a>

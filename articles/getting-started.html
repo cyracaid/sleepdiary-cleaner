@@ -120,6 +120,11 @@ shape.</p>
 <div class="section level2">
 <h2 id="install">1. Install<a class="anchor" aria-label="anchor" href="#install"></a>
 </h2>
+<p>sleepcleanr needs R 4.4 or later. On older R some results differ: R
+4.2 writes a midnight time as <code>00:00:00</code> where later versions
+write the date only, and R 4.3.3 moves a diary time that falls in the
+spring-forward clock gap an hour earlier instead of keeping it at the
+first time that exists. The tests that check this pass on R 4.4.</p>
 <p>Install in a plain R session in which sleepcleanr is not loaded, from
 a directory that is not a checkout of this repository (a checkout has
 its own <code>renv</code> library, which hides your system
@@ -139,16 +144,20 @@ first, install, then restart.</p>
 <div class="section level2">
 <h2 id="prepare-a-project-folder">2. Prepare a project folder<a class="anchor" aria-label="anchor" href="#prepare-a-project-folder"></a>
 </h2>
-<p>Make one folder per run. Put in it your data file and a config YAML
-(copy <code>inst/config_template.yaml</code> and edit the
-<code>data</code> section). If you already have human-review files, put
-them there too. Start from a <strong>copy</strong> of any folder that
-holds earlier results: a run overwrites the files it writes (see <a href="output-files.html">Output files</a>).</p>
+<p>Make one folder per run. Put in it your data file and a config YAML:
+copy the template that comes with the package and edit its
+<code>data</code> section (the data file name, <code>tag</code> and
+<code>timezone</code>).</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.copy</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"config_template.yaml"</span>, package <span class="op">=</span> <span class="st">"sleepcleanr"</span><span class="op">)</span>, <span class="st">"path/to/project/my_study.yaml"</span><span class="op">)</span></span></code></pre></div>
+<p>If you already have human-review files, put them there too. Start
+from a <strong>copy</strong> of any folder that holds earlier results: a
+run overwrites the files it writes (see <a href="output-files.html">Output files</a>).</p>
 </div>
 <div class="section level2">
 <h2 id="run">3. Run<a class="anchor" aria-label="anchor" href="#run"></a>
 </h2>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/cyracaid/sleepdiary-cleaner" class="external-link">sleepcleanr</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/run_pipeline.html">run_pipeline</a></span><span class="op">(</span>config <span class="op">=</span> <span class="st">"my_study.yaml"</span>, project_dir <span class="op">=</span> <span class="st">"path/to/project"</span>,</span>
 <span>             include_manual_corrections <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
@@ -259,7 +268,7 @@ question (was it changed, does it still need a person, did someone
 accept it), then lists every file, when it is written and what it is. If
 something is missing or an error appears, see <a href="troubleshooting.html">Troubleshooting</a>.</p>
 <p>To read a finished run in R without opening files:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pipeline_results.html">pipeline_results</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
 </div>

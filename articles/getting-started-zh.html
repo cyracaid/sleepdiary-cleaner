@@ -117,6 +117,10 @@ CRAN。本页带你从安装走到第一次运行。如果你的数据还不是�
 <div class="section level2">
 <h2 id="安装">1. 安装<a class="anchor" aria-label="anchor" href="#%E5%AE%89%E8%A3%85"></a>
 </h2>
+<p>sleepcleanr 需要 R 4.4 或更新版本。在更旧的 R 上有些结果会不同：R 4.2
+把午夜时刻写成 <code>00:00:00</code>，而更新的版本只写日期；R 4.3.3
+会把落在夏令时开始那一小时空档里的日记时间往前挪一小时，而不是放在空档之后第一个存在的时刻。检查这些的测试在
+R 4.4 上通过。</p>
 <p>在<strong>没有加载 sleepcleanr</strong> 的普通 R
 会话里安装，并且不要在本仓库的检出目录里操作（检出目录有自己的
 <code>renv</code> 库，会看不到你系统里的包）。</p>
@@ -134,14 +138,17 @@ R 会话，再安装，再重启。</p>
 <div class="section level2">
 <h2 id="准备项目文件夹">2. 准备项目文件夹<a class="anchor" aria-label="anchor" href="#%E5%87%86%E5%A4%87%E9%A1%B9%E7%9B%AE%E6%96%87%E4%BB%B6%E5%A4%B9"></a>
 </h2>
-<p>每次运行用一个文件夹。里面放数据文件和配置 YAML（复制
-<code>inst/config_template.yaml</code>，编辑 <code>data</code>
-部分）。如果已有人工审核文件，也放进去。如果某个文件夹里有以前的结果，请从它的<strong>副本</strong>开始：一次运行会覆盖它写出的文件（见<a href="output-files-zh.html">输出文件一览</a>）。</p>
+<p>每次运行用一个文件夹。里面放数据文件和配置
+YAML：复制包里自带的模板，编辑它的 <code>data</code>
+部分（数据文件名、<code>tag</code> 和 <code>timezone</code>）。</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.copy</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"config_template.yaml"</span>, package <span class="op">=</span> <span class="st">"sleepcleanr"</span><span class="op">)</span>, <span class="st">"path/to/project/my_study.yaml"</span><span class="op">)</span></span></code></pre></div>
+<p>如果已有人工审核文件，也放进去。如果某个文件夹里有以前的结果，请从它的<strong>副本</strong>开始：一次运行会覆盖它写出的文件（见<a href="output-files-zh.html">输出文件一览</a>）。</p>
 </div>
 <div class="section level2">
 <h2 id="运行">3. 运行<a class="anchor" aria-label="anchor" href="#%E8%BF%90%E8%A1%8C"></a>
 </h2>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/cyracaid/sleepdiary-cleaner" class="external-link">sleepcleanr</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/run_pipeline.html">run_pipeline</a></span><span class="op">(</span>config <span class="op">=</span> <span class="st">"my_study.yaml"</span>, project_dir <span class="op">=</span> <span class="st">"path/to/project"</span>,</span>
 <span>             include_manual_corrections <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
@@ -240,7 +247,7 @@ R 会话，再安装，再重启。</p>
 <p>审核用的工作文件写到<strong>项目文件夹</strong>（不在
 <code>output/</code>）；结果写到 <code>output/</code>。<a href="output-files-zh.html">输出文件一览</a>开头有一份快速指引，说明哪个文件、哪一列回答哪个问题（是否被改过、是否还需要人看、是否有人接受），然后列出每个文件、何时写出、是什么。如果缺文件或出现错误，见<a href="troubleshooting-zh.html">排错</a>。</p>
 <p>不打开文件，在 R 里读一次完成的运行：</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pipeline_results.html">pipeline_results</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
 </div>

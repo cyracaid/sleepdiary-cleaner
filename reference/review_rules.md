@@ -21,3 +21,14 @@ A list with \`clean_categories\` (from \`review.clean_categories\`),
 \`max_needs_review\`, \`step8_flags_need_review\`,
 \`missing_times_ok_after_manual\`, \`fail_if_not_done\`, \`suggestions\`
 and \`suggestion_default\`.
+
+## Examples
+
+``` r
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+rules <- review_rules(cfg)
+rules$clean_categories
+#> [1] "clean"              "equal_time_ok"      "reasonable_unusual"
+rules$max_needs_review
+#> [1] 0
+```

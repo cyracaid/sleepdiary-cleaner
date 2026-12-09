@@ -11,9 +11,9 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Testing Coverage">
-<meta name="description" content="The 200+ testthat expectations across 16 test files: what the tests verify, how to run them, and how snapshot verification works.
+<meta name="description" content="The 334 testthat tests across 56 test files: what the tests verify, how to run them, and how snapshot verification works.
 ">
-<meta property="og:description" content="The 200+ testthat expectations across 16 test files: what the tests verify, how to run them, and how snapshot verification works.
+<meta property="og:description" content="The 334 testthat tests across 56 test files: what the tests verify, how to run them, and how snapshot verification works.
 ">
 </head>
 <body>
@@ -115,10 +115,11 @@
 <p class="lang-switch" style="text-align:right;margin:0.2em 0 0.8em">
 <a href="testing-coverage-zh.html">中文版 →</a>
 </p>
-<p>The pipeline includes 200+ testthat expectations across 16 test
-files, all exercising software correctness — does the code do what it
-was designed to do — as distinct from methodological validity, which is
-covered in the validation-methodology vignette.</p>
+<p>The package has 334 testthat tests (<code>test_that()</code> blocks,
+about 790 expectations) across 56 test files (counted 2026-12-04), all
+exercising software correctness — does the code do what it was designed
+to do — as distinct from methodological validity, which is covered in
+the validation-methodology vignette.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/cyracaid/sleepdiary-cleaner" class="external-link">sleepcleanr</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
@@ -133,6 +134,9 @@ continuous integration (automated testing on every commit).</p>
 <div class="section level2">
 <h2 id="test-files-and-coverage">Test files and coverage<a class="anchor" aria-label="anchor" href="#test-files-and-coverage"></a>
 </h2>
+<p>Selected test files (not all 56). The first group covers the core
+cleaning logic; the second covers the functions and files a user works
+with directly.</p>
 <table class="table">
 <colgroup>
 <col width="52%">
@@ -201,13 +205,19 @@ error messages)</td>
 </tr>
 <tr class="even">
 <td><code>test-script-copies-in-sync.R</code></td>
-<td>Root and <code>inst/scripts/</code> copies of every dual-maintained
-script stay byte-identical</td>
+<td>
+<code>inst/scripts/</code> ships the cleaning scripts, no root-level
+duplicate of them reappears (the root copies were removed on
+2026-08-17), and the sleep-efficiency denominator guard is present</td>
 </tr>
 <tr class="odd">
 <td><code>test-generated-docs-in-sync.R</code></td>
-<td>AUTO-generated docs under <code>docs-dev/</code> stay byte-identical
-to their committed versions</td>
+<td>The AUTO regions in <code>SKILL.md</code> (facts) and
+<code>README.md</code> (architecture table) match what
+<code>tools/render_docs.R</code> derives; the step ids in
+<code>inst/steps.yaml</code> match the step markers in
+<code><a href="../reference/run_pipeline.html">run_pipeline()</a></code>
+</td>
 </tr>
 <tr class="even">
 <td><code>test-global-leakage.R</code></td>
@@ -228,6 +238,87 @@ subprocess</td>
 </tr>
 </tbody>
 </table>
+<p>Newer files for user-facing functions and files:</p>
+<table class="table">
+<colgroup>
+<col width="52%">
+<col width="47%">
+</colgroup>
+<thead><tr class="header">
+<th>Test File</th>
+<th>Coverage</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>test-clean-sleep-diary.R</code></td>
+<td>Data-first API <code><a href="../reference/clean_sleep_diary.html">clean_sleep_diary()</a></code>; column
+auto-guessing records each decision</td>
+</tr>
+<tr class="even">
+<td><code>test-validate-schema.R</code></td>
+<td>Input schema check: clear failure on missing required columns,
+config-mapped names accepted, type checks</td>
+</tr>
+<tr class="odd">
+<td><code>test-golden-pipeline.R</code></td>
+<td>Bundled synthetic fixture run in a sandbox; delivered tables
+compared cell for cell with <code>tests/testthat/golden/</code>
+</td>
+</tr>
+<tr class="even">
+<td><code>test-smoke-public-api.R</code></td>
+<td>Every exported helper runs on a minimal input and returns its
+documented shape</td>
+</tr>
+<tr class="odd">
+<td><code>test-duration-clock-rule.R</code></td>
+<td>Step 6.5 clock-time rule for SOL/WASO text the parser
+reinterpreted</td>
+</tr>
+<tr class="even">
+<td><code>test-manual-read.R</code></td>
+<td>Manual CSVs read the same in every locale (UTF-8 BOM removed) and
+never silently shortened</td>
+</tr>
+<tr class="odd">
+<td><code>test-manual-instructions.R</code></td>
+<td>Manual-file instructions the engine cannot read are reported
+(console and <code>review_status.csv</code>), not skipped</td>
+</tr>
+<tr class="even">
+<td><code>test-review-progress.R</code></td>
+<td>Review-worksheet annotation and review-state counts</td>
+</tr>
+<tr class="odd">
+<td><code>test-review-status-table.R</code></td>
+<td>
+<code>review_status.csv</code>: every row gets one explicit status,
+none dropped</td>
+</tr>
+<tr class="even">
+<td><code>test-sync-human-review-status.R</code></td>
+<td>
+<code><a href="../reference/sync_human_review_status.html">sync_human_review_status()</a></code> on a synthetic CSV;
+resolution rules</td>
+</tr>
+<tr class="odd">
+<td><code>test-human-review.R</code></td>
+<td>Human-review outcomes (e.g. <code>reasonable_unusual</code>) reach
+the delivered data</td>
+</tr>
+<tr class="even">
+<td><code>test-effective-rules.R</code></td>
+<td>The rule list printed at the start of a run (and written to
+<code>output/effective_rules.csv</code>): every rule with its value,
+default and source</td>
+</tr>
+<tr class="odd">
+<td><code>test-cleaning-report.R</code></td>
+<td>Generated description states only counts present in the results;
+clear error when there are none</td>
+</tr>
+</tbody>
+</table>
 </div>
 <div class="section level2">
 <h2 id="how-to-run-the-tests">How to run the tests<a class="anchor" aria-label="anchor" href="#how-to-run-the-tests"></a>
@@ -244,14 +335,24 @@ subprocess</td>
 <span><span class="co"># Preferred dev workflow (loads source + runs tests in one call, needs</span></span>
 <span><span class="co"># devtools installed):</span></span>
 <span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">test</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>Full package check (documentation, examples, tests, and the
-<code>verify_reference_fidelity</code> / dual-copy checks):</p>
+<p>Full package check (documentation, examples, and the tests above,
+including the sync tests):</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">check</span><span class="op">(</span><span class="op">)</span>   <span class="co"># needs devtools; equivalently: R CMD check sleepcleanr_*.tar.gz</span></span></code></pre></div>
 <p><code>devtools</code> is a development-only tool — it is
 intentionally <strong>not</strong> a dependency of the package (not in
 <code>DESCRIPTION</code>), so it is never required to install or run
 sleepcleanr itself.</p>
+<p><code>devtools::check()</code> / <code>R CMD check</code> runs only
+<code>tests/testthat/</code>; it does not run the standalone
+<code>verify_*.R</code> scripts. CI runs those in a separate step
+(<code>.github/workflows/R-CMD-check.yaml</code>, “Structural
+verification”):</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="ex">Rscript</span> verify_finalize_columns.R</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="ex">Rscript</span> verify_reference_fidelity.R <span class="at">--strict</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="ex">Rscript</span> verify_delivery_wiring.R <span class="at">--dir</span> output</span></code></pre></div>
+<p><code>verify_v1_3_snapshot.R</code> is not in CI because it needs the
+configured real input data.</p>
 </div>
 <div class="section level2">
 <h2 id="snapshot-verification">Snapshot verification<a class="anchor" aria-label="anchor" href="#snapshot-verification"></a>

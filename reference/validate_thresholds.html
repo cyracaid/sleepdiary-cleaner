@@ -128,6 +128,39 @@ borderline and warrants a close look at the per-participant data.</p>
 and its output is never fed back into the pipeline decision tree.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">cfg</span> <span class="op">&lt;-</span> <span class="fu"><a href="load_config.html">load_config</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"synthetic_config.yaml"</span>, package <span class="op">=</span> <span class="st">"sleepcleanr"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">raw</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"synthetic_sleep_data.rds"</span>, package <span class="op">=</span> <span class="st">"sleepcleanr"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">owd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">setwd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/invisible.html" class="external-link">invisible</a></span><span class="op">(</span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/capture.output.html" class="external-link">capture.output</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">cleaned</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="run_cleaning_chain.html">run_cleaning_chain</a></span><span class="op">(</span><span class="va">raw</span>, cfg <span class="op">=</span> <span class="va">cfg</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">setwd</a></span><span class="op">(</span><span class="va">owd</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">validate_thresholds</span><span class="op">(</span><span class="va">cleaned</span>, <span class="va">cfg</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> === Threshold Validation via Bland-Altman ===</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    Bland-Altman threshold validation summary </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    -------------------------------------------------- </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    SOL BA:  bias +0.5 min,  95% LoA [-17.3, +18.2],  half-width 17.8 min,  n = 260 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    WASO BA: bias -12.9 min, 95% LoA [-42.2, +16.4], half-width 29.3 min, n = 257 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    -------------------------------------------------- </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    Rule: threshold / half-width &gt;= 3 means safe (above measurement noise). </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    SE and ratio thresholds have no self-report counterpart and are shown </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    for completeness but cannot be validated by Bland-Altman alone. </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Threshold                      Value    LoA HW   Ratio   Assessment</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -----------------------------------------------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   SOL excessive (error)         120 min  17.8 min    6.8x   CONSERVATIVE -- flags only extreme outliers</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   SOL high (severity)            60 min  17.8 min    3.4x   SAFE -- well above measurement noise</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   WASO high (severity)           90 min  29.3 min    3.1x   SAFE -- well above measurement noise</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   SE poor (severity)             70 %          --      --   N/A -- no BA data</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   TST/TIB ratio min            0.50 ratio        --      --   N/A -- no BA data</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   TST/TIB ratio max            1.00 ratio        --      --   N/A -- no BA data</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

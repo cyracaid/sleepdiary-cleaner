@@ -39,3 +39,11 @@ figure_run_dir(cfg = NULL, data_tag, n_records = NULL)
 ## Value
 
 Character. Relative path to the figure output directory.
+
+## Examples
+
+``` r
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+figure_run_dir(cfg, data_tag = "synth", n_records = 280)
+#> [1] "latest_visualization_synth_n280"
+```

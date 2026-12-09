@@ -43,7 +43,7 @@
 - [`evaluate_all_standards()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/evaluate_all_standards.md)
   : Evaluate ALL standards, returning per-record label data frame.
 - [`figure12_step_flag_table()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/figure12_step_flag_table.md)
-  : Figure 12 (new) — Step x Flag ledger table
+  : F15 — Step x Flag ledger table
 - [`figure_cleaning_effect()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/figure_cleaning_effect.md)
   : Figure 2 — Effect of cleaning (before vs after)
 - [`figure_pipeline_workflow()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/figure_pipeline_workflow.md)

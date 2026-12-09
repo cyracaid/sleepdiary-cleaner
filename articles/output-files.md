@@ -12,7 +12,7 @@ leave out.
 | File | Size in the study run | Use it for |
 |----|----|----|
 | **A** `output/cleaned_data_final.csv` | 13,990 rows × 39 columns | Analysis: times, sleep metrics, and the status columns below |
-| **B** `output/cleaned_data_prepostcorrection.csv` | 13,990 × 16 | What changed: the four times before and after correction, `correction_type`, `audit_disposition` |
+| **B** `output/cleaned_data_prepostcorrection.csv` | 13,990 × 20 | What changed: the four times before and after correction, `correction_type`, `audit_disposition` |
 | Full `output/cleaned_data_full.rds` | 13,990 × 135 | Everything the pipeline computed, nothing dropped |
 
 | I want to know… | Open | Column |
@@ -24,10 +24,10 @@ leave out.
 | Which Step 5 rows are in which review state after this run? | `[NEW]manual_error_correction_review.csv` (project folder) | `status_after_corrections`, `in_manual_file` |
 | Who resolved a row, and when? | The review files you keep | `review_resolution`, `resolved_by`, `resolved_at` |
 | Why was a manual correction not used? | `output/manual_corrections_not_applied.csv` | `reason` |
-| Which rules did this run use? | `output/effective_rules.csv` |  |
-| `output/review_status.csv` | One row per flagged record: needs_review / not_incorporated / incorporated, with the reason (1.7.0) |  |
-| `output/review_runs.csv` | Append-only run log with input/config/result hashes, auto-compared to the previous run (1.7.0) |  |
-| Is a self-reported duration ambiguous (is `12:05` 12 hours or 12 min 5 s)? | A | `sol_selfreport_raw` / `sol_selfreport_ambiguous` (and the WASO counterparts, 1.7.1) |
+| Which rules did this run use? | `output/effective_rules.csv` | `key`, `value`, `source` |
+| Is each worksheet row needs_review, not_incorporated or incorporated? | `review_status.csv` (project folder) | `review_state`, `review_state_reason` |
+| Did this run get the same inputs and result as the last one? | `output/review_runs.csv` | One line per run: content hashes of the inputs and of `review_status.csv` (`*_md5`), the review counts, `done` |
+| Is a self-reported duration ambiguous (is `12:05` 12 hours or 12 min 5 s)? | A or B | `sol_selfreport_raw` / `sol_selfreport_ambiguous`, and the same for WASO |
 
 `human_review` has one value per row, the first that applies:
 
@@ -52,32 +52,35 @@ the files are listed in the order they are written.
 
 | File | Written at | What it is |
 |----|----|----|
-| `cross_participant_field_misentries.csv` | Step 1.5 | Rows where the SOL or WASO number looks typed into another time field. Written on the raw data |
+| `cross_participant_field_misentries.csv` | Step 1.5 | Rows where a clock time (bedtime or sleep onset for SOL, awakening or get-up for WASO) was typed into the SOL or WASO field. Checked on the raw data |
 | `[NEW]manual_error_correction_review.csv` | Step 5, rewritten after Step 8.5 | One status table: every `error` record from Step 5, plus every record that became an error only after the corrections. Columns `status_after_corrections`, `in_manual_file`, `category_before_corrections`, `category_after_corrections`, `step8_flags_after_corrections`. Rows that still need a person come first. See [Reading the output and the review loop](https://cyracaid.github.io/sleepdiary-cleaner/articles/interpreting-output.md) |
 | `[NEW]manual_unusual_review.csv` | Step 5 | The `unusual` records, with blank reviewer columns |
 | `manual_error_correction_updated.csv` | Step 6 | The record of the corrections applied: your `manual_error_corrections.csv` as the pipeline incorporated it, with `manually_corrected` marking the rows actually used. Your own file is never edited. Not a worklist |
 | `reasonable_unusual_records.csv` | Step 6 | `unusual` rows you marked “reasonable unusual record” (odd but plausible, left as is) |
 | `cross_participant_flagged_rows.csv` | Step 8.5 | Days whose SOL or WASO is far from that participant’s **own** median |
 | `cross_participant_suspicious_slices.csv` | Step 8.5 | All days of the participants in the previous file, for context |
+| `review_status.csv` | After Step 8.5 | Both Step 5 worksheets in one table, plus records that became errors only after the corrections. Each row has `worksheet`, `review_state` (`needs_review`, `not_incorporated` or `incorporated`, by the config’s `review:` rules) and `review_state_reason`. Rewritten every run |
 
 ## `output/`
 
 | File | Written at | What it is |
 |----|----|----|
 | `effective_rules.csv` | Start of the run | Every rule and threshold the run used (key, value, default, whether it comes from the default or from your config, meaning). Compare two runs by comparing this file |
-| `manual_corrections_not_applied.csv` | When manual metric-duration rows are applied | Each manual sleep-metric-duration row that was not applied and why (`parser_already_converted_MMSS`, `row_not_marked_manually_corrected`, `column_not_found`, `no_unique_row_match`). Header only when every row was applied |
 | `second_review_rows_skipped.csv` | Step 5.75 | Second-review rows left out because their `pid` or `day_num` is not a number: file line, `target_csv`, reason. Header only when none |
+| `manual_corrections_not_applied.csv` | Step 6.5, when a manual sleep-metric-duration file is read | Each manual sleep-metric-duration row that was not applied and why (`parser_already_converted_MMSS`, `row_not_marked_manually_corrected`, `column_not_found`, `no_unique_row_match`). Since 1.6.2 it also lists each instruction in the error or unusual file that the engine could not read, with the problem as the reason. Header only when nothing was left out |
+| `duration_clock_rule_log.csv` | Step 6.5 | Each SOL or WASO entry typed like a clock time that the clock-time rule looked at: the row, the text typed, its class, what was done (for example kept, recomputed, set to missing) and the minutes before and after. Figures F18 and F19 read it. Header only when there was no such entry |
 | `correction_status.csv` | At each checkpoint | One row per checkpoint (A–E) with the counts of each record class, mean TST and SOL; rows are added at every run, with a `run_id` |
 | `step_flag_ledger.csv` | After Step 9 | One row per step × standard × category: how many records fall in each class at that step (logged during the run, written near the end) |
 | `flagged_records_self_reported.csv` | Step 8 | Records flagged `SELF_REPORTED_FLAG` (for example SOL over 120 min) |
 | `corrected_ema_data.rds` | Step 7 | The pipeline’s working data after corrections and the sleep metrics, all columns |
 | `audit_integrity_report.csv` | After Step 9 | Integrity check of the corrected data against the input: rows, columns, untouched variables, duplicates |
-| `appendix_step_ledger.csv` | Step 9 | The full per-step ledger drawn in figure A1 |
+| `appendix_step_ledger.csv` | Step 9 | The full per-step ledger shown in figure F15 |
 | `cleaned_data_final.csv` / `.rds` | Step 10 | **Dataset A**, the analysis-facing columns (driven by the column dictionary) |
 | `cleaned_data_prepostcorrection.csv` / `.rds` | Step 10 | **Dataset B**: before and after values with the audit disposition per row. The disposition comes from the optional private ledger named by `data.files.audit_dispositions` in the config; with no ledger named it is `"none"` for every row, and a named ledger that is missing stops the run |
 | `cleaned_data_full.rds` | Step 10 | Everything, unchanged |
 | `column_dictionary_gaps.csv` | Step 10 | Columns in the data that the column dictionary does not describe |
 | `correction_status_final.csv` | End | **The run summary.** One row per run (appended). See [Reading the output and the review loop](https://cyracaid.github.io/sleepdiary-cleaner/articles/interpreting-output.html#s-4) |
+| `review_runs.csv` | End | The review run log: one line appended per run, with content hashes of the data, manual files, config and `review_status.csv`, the review counts and whether the review is done. The console compares it with the previous run |
 
 ## Figure folder `latest_visualization_<tag>_n<rows>/`
 
@@ -96,10 +99,10 @@ tag (`real`, `synth`); `n` is the number of input records.
 
 ## Verification folder `verification/<tag>_n<rows>/`
 
-Not wiped when figures are rebuilt: Bland-Altman plots of self-reported
-against computed SOL and WASO, `threshold_validation.csv`, saved
-snapshots used for the comparison with a previous run, and
-`PROVENANCE.txt`.
+Not wiped when figures are rebuilt. A run writes the Bland-Altman plots
+of self-reported against computed SOL and WASO (`bland_altman_sol.png`,
+`bland_altman_waso.png`) and `threshold_validation.csv` here, replacing
+the previous copies. Other files in the folder are left as they are.
 
 ## Before you rerun
 

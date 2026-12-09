@@ -15,8 +15,8 @@ human action.
 |----|----|----|----|
 | `needs_review_flag` | Any detection rule fires | Record needs human attention | Human reviews → sets `manually_corrected=TRUE` OR `human_metric_review_status=confirmed_not_error_do_not_correct` |
 | `auto_error_desc` | Auto-detection logic | Machine-readable description of why flagged | Reference for human reviewer |
-| `error_type` / `unusual_type` | Step 5 classification | Categorized error type (TIMESTAMP, DURATION, SELF_REPORTED, etc.) | Informs reviewer; drives Figure 6 classification |
-| `manually_corrected` | Human applied correction via `apply_manual_corrections.R` | Record was explicitly fixed by human | Set to `TRUE` by `apply_manual_corrections.R` |
+| `error_type` / `unusual_type` | Step 5 classification | Which Step 5 rule put the record on a review list. `error_type`: `sleep_awake_equal_error`, `order_error`, `bed_sleep_diff_error`, `awake_getup_diff_error`, `sleep_awake_24h_error`. `unusual_type`: `multiple_suspicious`, `sleep_awake_suspicious`, `bed_sleep_suspicious`, `awake_getup_suspicious` | Informs reviewer; drawn in F06 (temporal part) and F11 |
+| `manually_corrected` | A row in a manual correction file was applied | Record was explicitly fixed by a person | Set to `TRUE` by [`step_apply_corrections()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/step_apply_corrections.md) (Step 6: error and unusual files) or by the Step 6.5 appliers (nap/exercise and sleep-metric duration files) |
 | `human_metric_review_status` | Human metric review decision | `confirmed_not_error_do_not_correct` = reviewed & confirmed correct | Set by `apply_metric_review_acceptances.R` / `apply_metric_review_acceptances()` |
 | `human_metric_review_note` | Reviewer’s free-text note | Context for future auditors | Free text |
 | `correction_type` | Applied correction type | e.g., `bed_sleep_swap_3h`, `sleep_reduce_12h_loop` | Populated by correction engine |
@@ -25,7 +25,7 @@ human action.
 
     Record flagged (needs_review_flag=TRUE)
         ↓ Human reviews
-        ├── Confirmed error → apply_manual_corrections.R → manually_corrected=TRUE
+        ├── Confirmed error → row in a manual correction file → step_apply_corrections() (Step 6) → manually_corrected=TRUE
         ├── Confirmed OK → human_metric_review_status="confirmed_not_error_do_not_correct"
         └── Deferred / unsure → needs_review_flag remains TRUE
 
@@ -40,9 +40,12 @@ human action.
     `manually_corrected=TRUE` or
     `human_metric_review_status=confirmed_not_error_do_not_correct`;
     there is no implicit “auto-resolve”.
-4.  **Flags persist in outputs** — Dataset A (full) retains all flags
-    for audit; Dataset B (minimal) includes only `needs_review_flag` and
-    `correction_type` for downstream analysis.
+4.  **Flags persist in outputs** — the working data keep every flag for
+    audit. The delivered datasets carry them in summary form: Dataset A
+    has `human_review` (`waiting` = still flagged and not accepted),
+    `record_status`, `error_type`, `unusual_type` and `has_correction`;
+    Dataset B has `has_correction`, `correction_type` and
+    `audit_disposition`. `needs_review_flag` itself is in neither.
 
 **Current flag categories** (from `checkforerrors_processing.R` and
 METHODS Stage 7):
@@ -55,11 +58,12 @@ METHODS Stage 7):
 | **SELF_REPORTED** | SOL/WASO vs timestamp-window mismatch | SOL \> bed→sleep window, SE\>100%, etc. |
 
 **Historical flag statistics (v1.4.5 report-only audit, 13,990 rows; the
-current review queue is in Evidence at a glance above, and each run
-prints its own):** 1,048 records flagged (7.5%); 0 AUTO_FIX; 0 silent
-corrections. Breakdown: 922 TIMESTAMP (window violations), 140 DURATION
-(order violations), 1 SELF_REPORTED (extreme), 1 redundancy-confirmed
-worsening. See `VALIDATION_REPORT.md` for full breakdown.
+current review queue is in “Evidence at a glance” in the README, and
+each run prints its own):** 1,048 records flagged (7.5%); 0 AUTO_FIX; 0
+silent corrections. Breakdown: 922 TIMESTAMP (window violations), 140
+DURATION (order violations), 1 SELF_REPORTED (extreme), 1
+redundancy-confirmed worsening. See `VALIDATION_REPORT.md` for full
+breakdown.
 
 ## Terminology
 
@@ -90,27 +94,33 @@ sync_human_review_status("manual_metric_review_acceptances.csv")
 
 **What it does:**
 
-1.  **Detects human review traces** by checking:
-    - `human_metric_review_note` (non-empty reviewer notes)
-    - `resolved_at` (resolution timestamp)
-    - `resolved_by` (resolution actor)
-2.  **Updates three columns** based on detected traces:
-    - `review_resolution`: `"corrected"` / `"flagged_unresolved"` /
-      `"legacy"`
-    - `resolved_at`: Resolution date (only for `corrected`)
-    - `resolved_by`: `"system"` / `"pending"` / `"legacy"`
+1.  **Reads the file.** It needs `human_metric_review_note` (without it
+    the function warns and does nothing) and `review_resolution`,
+    `resolved_at`, `resolved_by` (without them it stops with an error;
+    add them, empty). `inst/extdata/stub_metric_accept.csv` has all
+    four.
 
-**Resolution Logic:**
+2.  **Detects human review traces:** a non-empty
+    `human_metric_review_note`, `resolved_at` or `resolved_by`.
 
-| Condition | `review_resolution` | `resolved_at` | `resolved_by` |
-|----|----|----|----|
-| Explicit `corrected` flag | `"corrected"` | Today | `"system"` |
-| Human traces + legacy/NA | `"flagged_unresolved"` | NA | `"pending"` |
-| No traces + legacy | `"legacy"` | NA | `"legacy"` |
+3.  **Fills only blanks.** A value a person wrote is kept.
+
+**Resolution logic** (per column, first rule that applies):
+
+| Column | Rule |
+|----|----|
+| `review_resolution` | kept if filled and not `legacy`; else `"flagged_unresolved"` if the row has traces; else `"legacy"` |
+| `resolved_at` | kept if filled; else today’s date if `review_resolution` is `corrected`; else empty |
+| `resolved_by` | kept if filled and not `pending`; else `"system"` if `corrected`; `"legacy"` if `legacy`; else `"pending"` |
+
+The function never writes `corrected` itself; a person writes it in
+`review_resolution` when the review is finished. With `overwrite = TRUE`
+(the default) the file is written back; with `FALSE` the result is only
+returned.
 
 **Output:**
 
-    ✓ Synced 161 rows: 1 corrected, 43 flagged, 117 legacy
+    [INFO] Synced <n> rows: <n> corrected, <n> flagged, <n> legacy
 
 **Running it:**
 [`run_pipeline()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/run_pipeline.md)

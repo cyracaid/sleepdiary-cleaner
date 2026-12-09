@@ -30,3 +30,14 @@ cfg_get(key, default = NULL, cfg = NULL)
 ## Value
 
 The config value, or `default`.
+
+## Examples
+
+``` r
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+cfg_get("classification.metric_validation.sol.excessive_minutes", cfg = cfg)
+#> [1] 120
+# a key that is not in the config returns the default
+cfg_get("no.such.key", default = NA, cfg = cfg)
+#> [1] NA
+```

@@ -140,7 +140,7 @@ NOT write any cleaned dataset.</p></dd>
 <dd><p>Per-column mapping decisions from <code><a href="guess_column_mapping.html">guess_column_mapping()</a></code>.</p></dd>
 
   <dt>ledger</dt>
-<dd><p>Per-step row-count ledger (step_id, label, n_rows).</p></dd>
+<dd><p>Per-step flag ledger (step_id, label, n_total, standard, category, count, n_corrected, n_suppressed).</p></dd>
 
   <dt>outputs</dt>
 <dd><p>Named list of output file paths.</p></dd>
@@ -151,6 +151,123 @@ NOT write any cleaned dataset.</p></dd>
 
 </dl></div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="va">raw</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"synthetic_sleep_data.rds"</span>, package <span class="op">=</span> <span class="st">"sleepcleanr"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># Preview how the columns would be mapped, without cleaning anything</span></span></span>
+<span class="r-in"><span><span class="va">proj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"sleepcleanr_dry_run"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">proj</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">preview</span> <span class="op">&lt;-</span> <span class="fu">clean_sleep_diary</span><span class="op">(</span><span class="va">raw</span>, dry_run <span class="op">=</span> <span class="cn">TRUE</span>, project_dir <span class="op">=</span> <span class="va">proj</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [clean_sleep_diary] Inferred column mapping (recorded in manifest; not silent):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                       user_col    internal_col</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                           &lt;NA&gt;         alcohol</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                           &lt;NA&gt;        caffeine</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                      StartDate        date_bed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                        day_num            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                exercisetoday_PM_totalmin_Light            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             exercisetoday_PM_totalmin_Moderate            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             exercisetoday_PM_totalmin_Vigorous            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             exercisetoday_PM_totalmin_Strength            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                           &lt;NA&gt;             nap</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                            pid            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                         row_id            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              duration_totalmin_sol_estimate_am             sol</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                           &lt;NA&gt; time_awake_ampm</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                             time_awake_am_hhmm            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                             time_awake_am_ampm            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                           &lt;NA&gt;   time_bed_ampm</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                               time_bed_am_hhmm            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                               time_bed_am_ampm            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                           &lt;NA&gt; time_getup_ampm</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                             time_getup_am_hhmm            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                             time_getup_am_ampm            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                           &lt;NA&gt; time_sleep_ampm</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                             time_sleep_am_hhmm            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                             time_sleep_am_ampm            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             duration_totalmin_waso_estimate_am            waso</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                           &lt;NA&gt;      waso_count</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 duration_totalmin_napstoday_PM            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                           num_waso_estimate_am            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                    num_waso_am            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  caffeinetoday_PM_NumCaffeinatedDrinksSnacks_1            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           alcoholtoday_PM_NumAlcoholicDrinks_1            &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          match_rule confidence    status</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            no_input        0.0    absent</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            no_input        0.0    absent</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          exact_name        1.0   matched</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          exact_name        1.0 ambiguous</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  semantic_substring        0.6 ambiguous</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  semantic_substring        0.6 ambiguous</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  semantic_substring        0.6 ambiguous</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  semantic_substring        0.6 ambiguous</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            no_input        0.0    absent</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          exact_name        1.0 ambiguous</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  semantic_substring        0.6 ambiguous</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  semantic_substring        0.6   matched</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            no_input        0.0    absent</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  semantic_substring        0.6 ambiguous</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  semantic_substring        0.6 ambiguous</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            no_input        0.0    absent</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  semantic_substring        0.6 ambiguous</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  semantic_substring        0.6 ambiguous</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            no_input        0.0    absent</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  semantic_substring        0.6 ambiguous</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  semantic_substring        0.6 ambiguous</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            no_input        0.0    absent</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  semantic_substring        0.6 ambiguous</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  semantic_substring        0.6 ambiguous</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  semantic_substring        0.6   matched</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            no_input        0.0    absent</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       ambiguous_tie        0.6 ambiguous</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       ambiguous_tie        0.6 ambiguous</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       ambiguous_tie        0.6 ambiguous</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       ambiguous_tie        0.6 ambiguous</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       ambiguous_tie        0.6 ambiguous</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                             candidate_set</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  day_num | exercisetoday_PM_totalmin_Light | exercisetoday_PM_totalmin_Moderate | exercisetoday_PM_totalmin_Vigorous | exercisetoday_PM_totalmin_Strength</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  day_num | exercisetoday_PM_totalmin_Light | exercisetoday_PM_totalmin_Moderate | exercisetoday_PM_totalmin_Vigorous | exercisetoday_PM_totalmin_Strength</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  day_num | exercisetoday_PM_totalmin_Light | exercisetoday_PM_totalmin_Moderate | exercisetoday_PM_totalmin_Vigorous | exercisetoday_PM_totalmin_Strength</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  day_num | exercisetoday_PM_totalmin_Light | exercisetoday_PM_totalmin_Moderate | exercisetoday_PM_totalmin_Vigorous | exercisetoday_PM_totalmin_Strength</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  day_num | exercisetoday_PM_totalmin_Light | exercisetoday_PM_totalmin_Moderate | exercisetoday_PM_totalmin_Vigorous | exercisetoday_PM_totalmin_Strength</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                              pid | row_id</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                              pid | row_id</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                   time_awake_am_hhmm | time_awake_am_ampm</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                   time_awake_am_hhmm | time_awake_am_ampm</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                       time_bed_am_hhmm | time_bed_am_ampm</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                       time_bed_am_hhmm | time_bed_am_ampm</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                   time_getup_am_hhmm | time_getup_am_ampm</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                   time_getup_am_hhmm | time_getup_am_ampm</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                   time_sleep_am_hhmm | time_sleep_am_ampm</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                   time_sleep_am_hhmm | time_sleep_am_ampm</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                             day_num | nap</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                         waso | waso_count</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                         waso | waso_count</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                        day_num | caffeine</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                         day_num | alcohol</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [clean_sleep_diary] No input column matched required field(s): alcohol, caffeine, nap, time_awake_ampm, time_bed_ampm, time_getup_ampm, time_sleep_ampm, waso_count</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [dry_run] Stopped after config resolution. Wrote /tmp/RtmpkwR55V/sleepcleanr_dry_run/output/dry_run_manifest.json (no data written).</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">preview</span><span class="op">$</span><span class="va">guesses</span><span class="op">$</span><span class="va">decisions</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> NULL</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">preview</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "cleaned"  "config"   "guesses"  "ledger"   "outputs"  "manifest"</span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

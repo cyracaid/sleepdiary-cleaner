@@ -9,6 +9,11 @@ CRAN。本页带你从安装走到第一次运行。如果你的数据还不是�
 
 ## 1. 安装
 
+sleepcleanr 需要 R 4.4 或更新版本。在更旧的 R 上有些结果会不同：R 4.2
+把午夜时刻写成 `00:00:00`，而更新的版本只写日期；R 4.3.3
+会把落在夏令时开始那一小时空档里的日记时间往前挪一小时，而不是放在空档之后第一个存在的时刻。检查这些的测试在
+R 4.4 上通过。
+
 在**没有加载 sleepcleanr** 的普通 R
 会话里安装，并且不要在本仓库的检出目录里操作（检出目录有自己的 `renv`
 库，会看不到你系统里的包）。
@@ -31,9 +36,15 @@ R 会话，再安装，再重启。
 
 ## 2. 准备项目文件夹
 
-每次运行用一个文件夹。里面放数据文件和配置 YAML（复制
-`inst/config_template.yaml`，编辑 `data`
-部分）。如果已有人工审核文件，也放进去。如果某个文件夹里有以前的结果，请从它的**副本**开始：一次运行会覆盖它写出的文件（见[输出文件一览](https://cyracaid.github.io/sleepdiary-cleaner/articles/output-files-zh.md)）。
+每次运行用一个文件夹。里面放数据文件和配置
+YAML：复制包里自带的模板，编辑它的 `data` 部分（数据文件名、`tag` 和
+`timezone`）。
+
+``` r
+file.copy(system.file("config_template.yaml", package = "sleepcleanr"), "path/to/project/my_study.yaml")
+```
+
+如果已有人工审核文件，也放进去。如果某个文件夹里有以前的结果，请从它的**副本**开始：一次运行会覆盖它写出的文件（见[输出文件一览](https://cyracaid.github.io/sleepdiary-cleaner/articles/output-files-zh.md)）。
 
 ## 3. 运行
 

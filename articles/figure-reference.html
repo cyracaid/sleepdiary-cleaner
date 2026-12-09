@@ -319,6 +319,33 @@ for a manuscript: Methods Figure 1-2, Results Figure 3-13, Supplement
 Figure S1-S24. The “Paper figure” column in the index (§3) maps one onto
 the other, and each card’s caption uses the paper number so it can be
 pasted into a manuscript unchanged.</p>
+<p><strong>Publication figures (Methods):</strong></p>
+<table class="table">
+<colgroup>
+<col width="27%">
+<col width="20%">
+<col width="51%">
+</colgroup>
+<thead><tr class="header">
+<th>Figure</th>
+<th>File</th>
+<th>What it shows</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><strong>Figure 1 — Pipeline flow</strong></td>
+<td><code>pipeline_cleaning/F01.png</code></td>
+<td>Vertical flow: raw → parsed → algorithmic corrections → manual
+corrections → final valid, with the count and % at each stage</td>
+</tr>
+<tr class="even">
+<td><strong>Figure 2 — Correction impact</strong></td>
+<td><code>research_ready/F22.png</code></td>
+<td>Delta lollipops (corrected records only, TST and SOL) + identity
+scatter + before/after summary table</td>
+</tr>
+</tbody>
+</table>
 <p><strong>Five must-check figures:</strong></p>
 <table class="table">
 <colgroup>
@@ -347,15 +374,18 @@ upstream</td>
 <td align="center">2</td>
 <td>
 <strong>F15</strong> Step Flag Ledger (§4)</td>
-<td>Corrected bar appears ONLY at Step 6.5, flat after</td>
-<td>Change after Step 6.5 = instability</td>
+<td>A table: the Corrected column changes only at Step 6 and Step 6.5
+(the correction steps); every column stays flat after the step that
+first fills it</td>
+<td>A change after Step 6.5 = instability</td>
 </tr>
 <tr class="odd">
 <td align="center">3</td>
 <td>
 <strong>F14</strong> Auto-Detected Dashboard (§4)</td>
-<td>Flag counts match <code>correction_status_final.csv</code>
-</td>
+<td>Total records and manually corrected match <code>n_total</code> and
+<code>n_corrected</code> in <code>correction_status_final.csv</code>
+(the flagged number is the open queue and has no column there)</td>
 <td>Mismatch = misalignment</td>
 </tr>
 <tr class="even">
@@ -369,8 +399,11 @@ upstream</td>
 <td align="center">5</td>
 <td>
 <strong>F06</strong> Error Category Distribution (§4)</td>
-<td>Most records Clean/Minor; Error+Unusual &lt; 5%</td>
-<td>High = review the manual CSVs</td>
+<td>One or two categories (usually Metric Threshold or a Temporal one)
+hold most of the flagged records; the subtitle total is a small share of
+all records</td>
+<td>Tall Timestamp Format or Interval Format bars = times entered in
+non-standard ways; check the parsing rules</td>
 </tr>
 </tbody>
 </table>
@@ -543,7 +576,7 @@ jumps to the full explanation; “File” is the PNG inside
 <td align="center">Figure 1</td>
 <td>Methods</td>
 <td><code>pipeline_cleaning/F01.png</code></td>
-<td><code>sleep_visualization.R:940</code></td>
+<td><code>sleep_visualization.R:958</code></td>
 <td><a href="#f01-pipeline-record-flow">§4 · Pipeline Record
 Flow</a></td>
 <td>2026-11-24</td>
@@ -553,7 +586,7 @@ Flow</a></td>
 <td align="center">Figure S1</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F02.png</code></td>
-<td><code>sleep_visualization.R:1425</code></td>
+<td><code>sleep_visualization.R:1443</code></td>
 <td><a href="#f02-sleep-duration-post-correction">§4 · Sleep Duration
 Post-Correction</a></td>
 <td>2026-11-24</td>
@@ -563,7 +596,7 @@ Post-Correction</a></td>
 <td align="center">Figure S2</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F03.png</code></td>
-<td><code>sleep_visualization.R:1494</code></td>
+<td><code>sleep_visualization.R:1512</code></td>
 <td><a href="#f03-flag-composition-stacked">§4 · Flag Composition
 Stacked</a></td>
 <td>2026-11-24</td>
@@ -573,7 +606,7 @@ Stacked</a></td>
 <td align="center">Figure S3</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F04.png</code></td>
-<td><code>sleep_visualization.R:1604</code></td>
+<td><code>sleep_visualization.R:1622</code></td>
 <td><a href="#f04-extreme-sleep-durations">§4 · Extreme Sleep
 Durations</a></td>
 <td>2026-11-24</td>
@@ -583,7 +616,7 @@ Durations</a></td>
 <td align="center">Figure S4</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F05.png</code></td>
-<td><code>sleep_visualization.R:1691</code></td>
+<td><code>sleep_visualization.R:1709</code></td>
 <td><a href="#f05-flag-co-occurrence-heatmap">§4 · Flag Co-occurrence
 Heatmap</a></td>
 <td>2026-11-24</td>
@@ -593,7 +626,7 @@ Heatmap</a></td>
 <td align="center">Figure S5</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F06.png</code></td>
-<td><code>sleep_visualization.R:1881</code></td>
+<td><code>sleep_visualization.R:1899</code></td>
 <td><a href="#f06-error-category-distribution">§4 · Error Category
 Distribution</a></td>
 <td>2026-11-24</td>
@@ -603,7 +636,7 @@ Distribution</a></td>
 <td align="center">Figure S6</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F07.png</code></td>
-<td><code>sleep_visualization.R:1964</code></td>
+<td><code>sleep_visualization.R:1982</code></td>
 <td><a href="#f07-adjacent-timestamp-gaps">§4 · Adjacent Timestamp
 Gaps</a></td>
 <td>2026-11-24</td>
@@ -613,7 +646,7 @@ Gaps</a></td>
 <td align="center">Figure S7</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F08.png</code></td>
-<td><code>sleep_visualization.R:2037</code></td>
+<td><code>sleep_visualization.R:2055</code></td>
 <td><a href="#f08-detection-outcomes-heatmap">§4 · Detection Outcomes
 Heatmap</a></td>
 <td>2026-11-24</td>
@@ -623,7 +656,7 @@ Heatmap</a></td>
 <td align="center">Figure S8</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F09.png</code></td>
-<td><code>sleep_visualization.R:2084</code></td>
+<td><code>sleep_visualization.R:2102</code></td>
 <td><a href="#f09-threshold-vs-measurement-noise">§4 · Threshold vs
 Measurement Noise</a></td>
 <td>2026-11-24</td>
@@ -633,7 +666,7 @@ Measurement Noise</a></td>
 <td align="center">Figure S9</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F10.png</code></td>
-<td><code>sleep_visualization.R:2155</code></td>
+<td><code>sleep_visualization.R:2173</code></td>
 <td><a href="#f10-sleep-duration-pre-correction">§4 · Sleep Duration
 Pre-Correction</a></td>
 <td>2026-11-24</td>
@@ -643,7 +676,7 @@ Pre-Correction</a></td>
 <td align="center">Figure S10</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F11.png</code></td>
-<td><code>sleep_visualization.R:2241</code></td>
+<td><code>sleep_visualization.R:2259</code></td>
 <td><a href="#f11-error-timeline">§4 · Error Timeline</a></td>
 <td>2026-11-24</td>
 </tr>
@@ -652,7 +685,7 @@ Pre-Correction</a></td>
 <td align="center">Figure S11</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F12.png</code></td>
-<td><code>sleep_visualization.R:2332</code></td>
+<td><code>sleep_visualization.R:2350</code></td>
 <td><a href="#f12-common-error-patterns">§4 · Common Error
 Patterns</a></td>
 <td>2026-11-24</td>
@@ -662,7 +695,7 @@ Patterns</a></td>
 <td align="center">Figure S12</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F13.png</code></td>
-<td><code>sleep_visualization.R:2411</code></td>
+<td><code>sleep_visualization.R:2429</code></td>
 <td><a href="#f13-top-participants-by-flag-rate">§4 · Top Participants
 by Flag Rate</a></td>
 <td>2026-11-24</td>
@@ -672,7 +705,7 @@ by Flag Rate</a></td>
 <td align="center">Figure S13</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F14.png</code></td>
-<td><code>sleep_visualization.R:2513</code></td>
+<td><code>sleep_visualization.R:2531</code></td>
 <td><a href="#f14-auto-detected-dashboard">§4 · Auto-Detected
 Dashboard</a></td>
 <td>2026-11-24</td>
@@ -691,7 +724,7 @@ Dashboard</a></td>
 <td align="center">Figure S15</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F16.png</code></td>
-<td><code>sleep_visualization.R:2683</code></td>
+<td><code>sleep_visualization.R:2701</code></td>
 <td><a href="#f16-participants-worth-a-second-look">§4 · Participants
 Worth a Second Look</a></td>
 <td>2026-11-24</td>
@@ -701,7 +734,7 @@ Worth a Second Look</a></td>
 <td align="center">Figure S20</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F17.png</code></td>
-<td><code>sleep_visualization.R:3296</code></td>
+<td><code>sleep_visualization.R:3314</code></td>
 <td><a href="#f17-out-of-order-nights-by-mechanism">§4 · Out-of-Order
 Nights, by Mechanism</a></td>
 <td>2026-11-24</td>
@@ -711,7 +744,7 @@ Nights, by Mechanism</a></td>
 <td align="center">Figure S21</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F18.png</code></td>
-<td><code>sleep_visualization.R:3358</code></td>
+<td><code>sleep_visualization.R:3376</code></td>
 <td><a href="#f18-clock-time-rule-outcomes">§4 · Clock-Time Rule
 Outcomes (SOL / WASO)</a></td>
 <td>2026-11-24</td>
@@ -721,7 +754,7 @@ Outcomes (SOL / WASO)</a></td>
 <td align="center">Figure S22</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F19.png</code></td>
-<td><code>sleep_visualization.R:3391</code></td>
+<td><code>sleep_visualization.R:3409</code></td>
 <td><a href="#f19-sol-clock-like-entries-vs-own-times">§4 · SOL
 Clock-Like Entries vs Own Times</a></td>
 <td>2026-11-24</td>
@@ -731,7 +764,7 @@ Clock-Like Entries vs Own Times</a></td>
 <td align="center">Figure S23</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F20.png</code></td>
-<td><code>sleep_visualization.R:3443</code></td>
+<td><code>sleep_visualization.R:3461</code></td>
 <td><a href="#f20-reversal-forms-synthetic-test">§4 · Reversal Forms in
 a Synthetic Test</a></td>
 <td>2026-11-24</td>
@@ -741,7 +774,7 @@ a Synthetic Test</a></td>
 <td align="center">Figure S24</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F21.png</code></td>
-<td><code>sleep_visualization.R:3568</code></td>
+<td><code>sleep_visualization.R:3586</code></td>
 <td><a href="#f21-out-of-order-before-after">§4 · Out-of-Order Nights,
 Before and After</a></td>
 <td>2026-11-24</td>
@@ -751,7 +784,7 @@ Before and After</a></td>
 <td align="center">Figure 2</td>
 <td>Methods</td>
 <td><code>research_ready/F22.png</code></td>
-<td><code>sleep_visualization.R:1094</code></td>
+<td><code>sleep_visualization.R:1112</code></td>
 <td><a href="#f22-correction-impact">§5 · Correction Impact</a></td>
 <td>2026-11-24</td>
 </tr>
@@ -760,7 +793,7 @@ Before and After</a></td>
 <td align="center">Figure 3</td>
 <td>Results</td>
 <td><code>research_ready/F23.png</code></td>
-<td><code>sleep_visualization.R:1139</code></td>
+<td><code>sleep_visualization.R:1157</code></td>
 <td><a href="#f23-distribution-of-sleep-variables">§5 · Distribution of
 Sleep Variables</a></td>
 <td>2026-11-24</td>
@@ -770,7 +803,7 @@ Sleep Variables</a></td>
 <td align="center">Figure 4</td>
 <td>Results</td>
 <td><code>research_ready/F24.png</code></td>
-<td><code>sleep_visualization.R:1190</code></td>
+<td><code>sleep_visualization.R:1208</code></td>
 <td><a href="#f24-tst-distribution">§5 · TST Distribution</a></td>
 <td>2026-11-24</td>
 </tr>
@@ -779,7 +812,7 @@ Sleep Variables</a></td>
 <td align="center">Figure 5</td>
 <td>Results</td>
 <td><code>research_ready/F25.png</code></td>
-<td><code>sleep_visualization.R:1245</code></td>
+<td><code>sleep_visualization.R:1263</code></td>
 <td><a href="#f25-sleep-duration-vs-time-in-bed">§5 · Sleep Duration vs
 Time in Bed</a></td>
 <td>2026-11-24</td>
@@ -789,7 +822,7 @@ Time in Bed</a></td>
 <td align="center">Figure 6</td>
 <td>Results</td>
 <td><code>research_ready/F26.png</code></td>
-<td><code>sleep_visualization.R:1297</code></td>
+<td><code>sleep_visualization.R:1315</code></td>
 <td><a href="#f26-sol-vs-sleep-duration">§5 · SOL vs Sleep
 Duration</a></td>
 <td>2026-11-24</td>
@@ -799,7 +832,7 @@ Duration</a></td>
 <td align="center">Figure 7</td>
 <td>Results</td>
 <td><code>research_ready/F27.png</code></td>
-<td><code>sleep_visualization.R:1347</code></td>
+<td><code>sleep_visualization.R:1365</code></td>
 <td><a href="#f27-variability-of-sleep-variables">§5 · Variability of
 Sleep Variables</a></td>
 <td>2026-11-24</td>
@@ -809,7 +842,7 @@ Sleep Variables</a></td>
 <td align="center">Figure 8</td>
 <td>Results</td>
 <td><code>research_ready/F28.png</code></td>
-<td><code>sleep_visualization.R:1548</code></td>
+<td><code>sleep_visualization.R:1566</code></td>
 <td><a href="#f28-bedtime-vs-get-up-distribution">§5 · Bedtime vs Get-up
 Distribution</a></td>
 <td>2026-11-24</td>
@@ -819,7 +852,7 @@ Distribution</a></td>
 <td align="center">Figure 9</td>
 <td>Results</td>
 <td><code>research_ready/F29.png</code></td>
-<td><code>sleep_visualization.R:2741</code></td>
+<td><code>sleep_visualization.R:2759</code></td>
 <td><a href="#f29-sol-perception-bias">§5 · SOL Perception Bias</a></td>
 <td>2026-11-24</td>
 </tr>
@@ -828,7 +861,7 @@ Distribution</a></td>
 <td align="center">Figure 10</td>
 <td>Results</td>
 <td><code>research_ready/F30.png</code></td>
-<td><code>sleep_visualization.R:2799</code></td>
+<td><code>sleep_visualization.R:2817</code></td>
 <td><a href="#f30-waso-perception-bias">§5 · WASO Perception
 Bias</a></td>
 <td>2026-11-24</td>
@@ -838,7 +871,7 @@ Bias</a></td>
 <td align="center">Figure S16</td>
 <td>Supplement</td>
 <td><code>research_ready/F31.png</code></td>
-<td><code>sleep_visualization.R:2871</code></td>
+<td><code>sleep_visualization.R:2889</code></td>
 <td><a href="#f31-substance-use-availability">§5 · Substance Use
 Availability</a></td>
 <td>2026-11-24</td>
@@ -848,7 +881,7 @@ Availability</a></td>
 <td align="center">Figure S17</td>
 <td>Supplement</td>
 <td><code>research_ready/F32.png</code></td>
-<td><code>sleep_visualization.R:2974</code></td>
+<td><code>sleep_visualization.R:2992</code></td>
 <td><a href="#f32-substance-use-value-distribution">§5 · Substance Use
 Value Distribution</a></td>
 <td>2026-11-24</td>
@@ -858,7 +891,7 @@ Value Distribution</a></td>
 <td align="center">Figure S18</td>
 <td>Supplement</td>
 <td><code>research_ready/F33.png</code></td>
-<td><code>sleep_visualization.R:3048</code></td>
+<td><code>sleep_visualization.R:3066</code></td>
 <td><a href="#f33-caffeine-consumption">§5 · Caffeine
 Consumption</a></td>
 <td>2026-11-24</td>
@@ -868,7 +901,7 @@ Consumption</a></td>
 <td align="center">Figure S19</td>
 <td>Supplement</td>
 <td><code>research_ready/F34.png</code></td>
-<td><code>sleep_visualization.R:3083</code></td>
+<td><code>sleep_visualization.R:3101</code></td>
 <td><a href="#f34-alcohol-consumption">§5 · Alcohol Consumption</a></td>
 <td>2026-11-24</td>
 </tr>
@@ -877,7 +910,7 @@ Consumption</a></td>
 <td align="center">Figure 11</td>
 <td>Results</td>
 <td><code>research_ready/F35.png</code></td>
-<td><code>sleep_visualization.R:3147</code></td>
+<td><code>sleep_visualization.R:3165</code></td>
 <td><a href="#f35-sleep-regularity--weekday-vs-weekend">§5 · Sleep
 Regularity — Weekday vs Weekend</a></td>
 <td>2026-11-24</td>
@@ -887,7 +920,7 @@ Regularity — Weekday vs Weekend</a></td>
 <td align="center">Figure 12</td>
 <td>Results</td>
 <td><code>research_ready/F36.png</code></td>
-<td><code>sleep_visualization.R:3200</code></td>
+<td><code>sleep_visualization.R:3218</code></td>
 <td><a href="#f36-sleep-composition--tib-breakdown">§5 · Sleep
 Composition — TIB Breakdown</a></td>
 <td>2026-11-24</td>
@@ -897,7 +930,7 @@ Composition — TIB Breakdown</a></td>
 <td align="center">Figure 13</td>
 <td>Results</td>
 <td><code>research_ready/F37.png</code></td>
-<td><code>sleep_visualization.R:3229</code></td>
+<td><code>sleep_visualization.R:3247</code></td>
 <td><a href="#f37-sleep-metrics-correlation-matrix">§5 · Sleep Metrics
 Correlation Matrix</a></td>
 <td>2026-11-24</td>
@@ -907,10 +940,12 @@ Correlation Matrix</a></td>
 <p>F05 (flag co-occurrence) is skipped whenever fewer than two flag
 columns have complete data or no pair of flags co-occurs, and the reason
 is printed on the red block at the top of <code>figure_index.png</code>.
-F14, F15 and F16 are generated whenever there is something to plot
-(cards below); when a run has nothing to show (for example the review
-queue is empty because everything was already reviewed), the skip reason
-says so explicitly.</p>
+F06–F14 are drawn only when the review queue has records in it. When the
+queue is empty (for example because everything was already reviewed),
+none of the nine is drawn and the red block gives no reason for them
+(“Reason not recorded”); the console summary at the end of the run says
+the queue was empty and why. F15 and F16 also show “Reason not recorded”
+when they are missing; their console output says why.</p>
 <p><a id="fr-3-1"></a></p>
 <div class="section level3">
 <h3 id="how-figures-are-named">3.1 How figures are named<a class="anchor" aria-label="anchor" href="#how-figures-are-named"></a>
@@ -918,7 +953,7 @@ says so explicitly.</p>
 <ul>
 <li>
 <strong>One continuous scheme:
-<code>F01</code>-<code>F37</code>.</strong> Since 1.7.1 the number in
+<code>F01</code>-<code>F37</code>.</strong> Since 1.10.0 the number in
 the file name, the in-figure title, the card heading and this index is
 the same number. There are no gaps and no lettered suffixes: numbers
 retired by the 1.6.0 reclassification were reassigned.</li>
@@ -1000,7 +1035,7 @@ what anomalies mean, and a paper-ready caption.</p>
 <h4 id="f01-pipeline-record-flow">F01 · Pipeline Record Flow<a class="anchor" aria-label="anchor" href="#f01-pipeline-record-flow"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F01.png</code> —
-generated at <code>sleep_visualization.R:940</code></p>
+generated at <code>sleep_visualization.R:958</code></p>
 <p><strong>Paper use</strong> Methods, Figure 1</p>
 <p><strong>What each part means</strong> Vertical flow of 5 stages, each
 self-describing: Raw Load (all diary entries) → Parsed (entries with
@@ -1129,7 +1164,7 @@ time; SOL = sleep onset latency.</p>
 <h4 id="f02-sleep-duration-post-correction">F02 · Sleep Duration Post-Correction<a class="anchor" aria-label="anchor" href="#f02-sleep-duration-post-correction"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F02.png</code> —
-generated at <code>sleep_visualization.R:1425</code></p>
+generated at <code>sleep_visualization.R:1443</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S1</p>
 <p><strong>What each part means</strong> Density curves of final sleep
 duration by record class (Clean / Unusual / Reasonable Unusual
@@ -1195,7 +1230,7 @@ centered on 6–8 h indicate healthy sleep durations; spikes at zero or
 <h4 id="f03-flag-composition-stacked">F03 · Flag Composition Stacked<a class="anchor" aria-label="anchor" href="#f03-flag-composition-stacked"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F03.png</code> —
-generated at <code>sleep_visualization.R:1494</code></p>
+generated at <code>sleep_visualization.R:1512</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S2</p>
 <p><strong>What each part means</strong> Stacked histogram: x = sleep
 duration (h), y = number of records in that range, fill =
@@ -1249,9 +1284,9 @@ severity.</li>
 <strong>What is cut off.</strong> The x axis shows 0 to 16 h, and
 records with a duration of 0 or 20 h and above are left out.</li>
 <li>
-<strong>The box in the corner</strong> repeats the thresholds and
-the counts of Minor and Major records, so the figure can be read without
-this page.</li>
+<strong>The box in the corner</strong> prints the default thresholds
+(SE &lt; 70%, SOL &gt; 1 h, WASO &gt; 1.5 h) as fixed text, and the
+counts of Minor and Major records from this run.</li>
 </ul></details><p><strong>FAQ</strong></p>
 <details><summary>
 So this is about computed-metric flags, not timestamp errors?
@@ -1268,8 +1303,10 @@ verdict.</p>
 </details><details><summary>
 Can I change the thresholds?
 </summary><p>Yes, under <code>classification.flag_severity.*</code> in the config.
-The figure’s corner box reads the current values, so it stays
-correct.</p>
+The colours and the Minor / Major counts follow the values you set, but
+the threshold lines in the corner box are fixed text and keep showing
+the defaults (70%, 1 h, 1.5 h). If you change the thresholds, say so in
+the caption.</p>
 </details><p><strong>Paper caption</strong></p>
 <blockquote>
 <p><strong>Figure S2.</strong> Stacked histogram of final sleep duration
@@ -1284,7 +1321,7 @@ extreme durations.</p>
 <h4 id="f04-extreme-sleep-durations">F04 · Extreme Sleep Durations<a class="anchor" aria-label="anchor" href="#f04-extreme-sleep-durations"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F04.png</code> —
-generated at <code>sleep_visualization.R:1604</code></p>
+generated at <code>sleep_visualization.R:1622</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S3</p>
 <p><strong>What each part means</strong> Scatter: x = TST (h), y = sleep
 efficiency (%), restricted to extreme durations (&lt; 4 h or &gt; 10
@@ -1365,7 +1402,7 @@ poor-efficiency threshold.</p>
 <h4 id="f05-flag-co-occurrence-heatmap">F05 · Flag Co-occurrence Heatmap<a class="anchor" aria-label="anchor" href="#f05-flag-co-occurrence-heatmap"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F05.png</code> —
-generated at <code>sleep_visualization.R:1691</code></p>
+generated at <code>sleep_visualization.R:1709</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S4</p>
 <p><strong>What each part means</strong> Heatmap of how often two
 quality flags are raised on the same record, based on the final
@@ -1551,12 +1588,16 @@ error classifications.</p>
 <h4 id="f06-error-category-distribution">F06 · Error Category Distribution<a class="anchor" aria-label="anchor" href="#f06-error-category-distribution"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F06.png</code> —
-generated at <code>sleep_visualization.R:1881</code></p>
+generated at <code>sleep_visualization.R:1899</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S5</p>
-<p><strong>What each part means</strong> Bar chart of auto-detection
-error/review categories with counts and % labels. Categories mirror
-<code>auto_error_desc</code> prefixes (Temporal / Metrics / Amount /
-Interval / Timestamp).</p>
+<p><strong>What each part means</strong> Bar chart of the records in the
+automatic check’s review queue, one bar per error category, with counts
+and % labels. There are up to 11 categories, read from the check’s
+message (<code>auto_error_desc</code>): SOL Interval Format, WASO
+Interval Format, five Temporal ones (Time Order, Sleep Latency,
+Awake-Getup, Duration &gt;24h, Unusual Pattern), Metric Threshold,
+Timestamp Format, Substance Input, and Other Issue. These are finer than
+the six classes of F14.</p>
 <p><strong>Healthy look</strong> One or two categories dominate (usually
 Metric Threshold or Temporal), and every category is small in absolute
 terms — the review queue is short and concentrated in a few causes.</p>
@@ -1566,22 +1607,27 @@ the parsing rules before reviewing records one by one.</p>
 <details><summary><strong>Precise rules</strong>
 </summary><ul>
 <li>
-<strong>What the bars count.</strong> Records flagged by the
-automatic check in Step 8, before any manual correction, grouped by the
-kind of problem. The kind comes from the prefix of the check’s message:
-<code>[Temporal]</code> temporal issues, <code>[Metrics]</code> metric
-thresholds, <code>[Amount]</code> amount/input flags,
-<code>[Interval]</code> interval format, <code>[Timestamp]</code>
-timestamp format; anything else is “Other”.</li>
+<strong>What the bars count.</strong> Records in the review queue of
+the automatic check (Step 8), before any manual correction, grouped by
+the kind of problem. The kind comes from the check’s message, tested in
+this order, first match wins: <code>[Interval]</code> with SOL → SOL
+Interval Format; <code>[Interval]</code> with WASO → WASO Interval
+Format; <code>[Temporal] Error:</code> with <code>order_error</code>,
+<code>bed_sleep</code>, <code>awake_getup</code> or <code>24h</code> →
+Temporal: Time Order, Sleep Latency, Awake-Getup or Duration &gt;24h;
+<code>[Temporal] Unusual:</code> → Temporal: Unusual Pattern;
+<code>[Metrics]</code> → Metric Threshold; <code>[Timestamp]</code> →
+Timestamp Format; <code>[Amount]</code> → Substance Input; anything else
+→ Other Issue.</li>
 <li>
 <strong>The subtitle</strong> lists the metric rules feeding the
 Metric Threshold group: SOL above 120 min, sleep efficiency below 0 or
 above 100%, TST/TIB ratio below 0.5.</li>
 <li>
 <strong>The two tables</strong> under the bars explain the
-categories: the first lists each category with a severity and a plain
-description; the second counts records by their check result (for
-example SELF_REPORTED_FLAG, CLEAN).</li>
+categories: the first lists the ten named categories with a severity and
+a plain description; the second counts records by their check result
+(for example SELF_REPORTED_FLAG, CLEAN).</li>
 </ul></details><p><strong>FAQ</strong></p>
 <details><summary>
 Why is it called “pre-correction”?
@@ -1600,20 +1646,21 @@ once. A single dominant bar means a single common cause; check that
 cause first.</p>
 </details><details><summary>
 What is “Other Issue”?
-</summary><p>It collects flagged records whose check message does not begin with
-one of the five known prefixes. In practice these are usually records
-flagged by the duration-reinterpretation check (message prefix
+</summary><p>It collects flagged records whose check message matches none of the
+ten named categories. In practice these are usually records flagged by
+the duration-reinterpretation check (message prefix
 <code>[DurationReinterp]</code>): an SOL or WASO value that might have
 been typed in the wrong format (for example minutes:seconds instead of
 hours:minutes).</p>
 </details><p><strong>Paper caption</strong></p>
 <blockquote>
-<p><strong>Figure S5.</strong> Bar chart of records flagged by the
-post-correction auto-detection pass, grouped into six review classes
-derived from the flag description: temporal issues, metric issues,
-amount/input flags, interval format errors, timestamp format errors, and
-other. Counts are pre-correction — they show the burden the pipeline had
-to absorb.</p>
+<p><strong>Figure S5.</strong> Bar chart of records in the automatic
+check’s review queue, grouped into up to eleven error categories derived
+from the flag description: SOL and WASO interval format, five temporal
+categories (time order, sleep latency, awake-to-getup, duration over 24
+h, unusual pattern), metric threshold, timestamp format, substance
+input, and other. Counts are taken before manual correction — they show
+the burden the review had to absorb.</p>
 </blockquote>
 <p><a id="f07-adjacent-timestamp-gaps"></a></p>
 </div>
@@ -1621,18 +1668,19 @@ to absorb.</p>
 <h4 id="f07-adjacent-timestamp-gaps">F07 · Adjacent Timestamp Gaps<a class="anchor" aria-label="anchor" href="#f07-adjacent-timestamp-gaps"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F07.png</code> —
-generated at <code>sleep_visualization.R:1964</code></p>
+generated at <code>sleep_visualization.R:1982</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S6</p>
 <p><strong>What each part means</strong> Histogram of gap hours between
 adjacent diary events (bed→sleep, sleep→awake, awake→getup),
 <strong>pre-correction raw times</strong>. Negative gap = the later
 event’s clock time precedes the earlier one. Vertical reference line at
 0.</p>
-<p><strong>Healthy look</strong> Most gaps fall between +0.5 and +2
-hours — positive means the events are in the expected order. A small
-negative tail is normal: a negative gap means the later event has an
-earlier clock time, the signature of an order error or a 12-hour AM/PM
-slip.</p>
+<p><strong>Healthy look</strong> Almost all gaps are positive, which
+means the events are in the expected order: bed→sleep and awake→getup
+gaps mostly under an hour or two, sleep→awake gaps around a night’s
+sleep (about 6–10 h). A small negative tail is normal: a negative gap
+means the later event has an earlier clock time, the signature of an
+order error or a 12-hour AM/PM slip.</p>
 <p><strong>Anomaly →</strong> A large negative mass means widespread
 order errors that the normalizer will flip; two clusters near ±12 h
 point to a 12-hour-dial AM/PM habit.</p>
@@ -1688,6 +1736,12 @@ panel.</li>
 −1 to −3 h points to order swaps (repaired by the swap step); two
 clusters near ±12 h point to PM times typed as AM (repaired by the
 12-hour flip).</li>
+<li>
+<strong>Switch and skips.</strong> Drawn only when the review queue
+has records (see §3) and <code>visualization.gap_analysis.enabled</code>
+is true (the default). When the switch is false, or the raw time columns
+are missing, the figure is not drawn and the red block says “Reason not
+recorded”; the console line says which.</li>
 </ul></details><p><strong>FAQ</strong></p>
 <details><summary>
 Why is this drawn before correction?
@@ -1724,7 +1778,7 @@ errors and 12 h AM/PM dial habits.</p>
 <h4 id="f08-detection-outcomes-heatmap">F08 · Detection Outcomes Heatmap<a class="anchor" aria-label="anchor" href="#f08-detection-outcomes-heatmap"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F08.png</code> —
-generated at <code>sleep_visualization.R:2037</code></p>
+generated at <code>sleep_visualization.R:2055</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S7</p>
 <p><strong>What each part means</strong> A heatmap from the synthetic
 error-injection benchmark. Each row is an error type that was injected
@@ -1750,11 +1804,14 @@ all.</p>
 </summary><ul>
 <li>
 <strong>Where the data come from.</strong> The synthetic
-error-injection benchmark
-(<code>validation/synthetic/results/detection_outcomes_v4_current.csv</code>):
-known errors were injected into clean data, and the pipeline was run on
-the result. Because the right answer is known, each outcome can be
-labelled.</li>
+error-injection benchmark,
+<code>detection_outcomes_v4_current.csv</code>: known errors were
+injected into clean data, and the pipeline was run on the result.
+Because the right answer is known, each outcome can be labelled. The
+table is shipped in <code>inst/extdata/</code> and read from the
+installed package first; the repository copy
+<code>validation/synthetic/results/detection_outcomes_v4_current.csv</code>
+is the fallback.</li>
 <li>
 <strong>What a cell is.</strong> For an injected error type,
 <code>n</code> is the number of injected rows; a cell is
@@ -1767,9 +1824,15 @@ without a fix; <code>MISREPAIRED</code> fixed wrongly;
 <code>MISSED</code> not detected; <code>NO_MATCH</code> the injected row
 could not be matched one-to-one to a row in the pipeline output.</li>
 <li>
-<strong>If the file is missing</strong> from the working directory,
-the figure is skipped and the reason appears at the top of the figure
-index.</li>
+<strong>If the file is missing</strong> from both places, the figure
+is skipped and the reason, with the paths searched, appears at the top
+of the figure index.</li>
+<li>
+<strong>Switch.</strong>
+<code>visualization.detection_outcomes.enabled</code> (default true; the
+same switch turns off F20). When it is false the figure is not drawn and
+the red block says “Reason not recorded”. Like F06–F14, F08 is drawn
+only when the review queue has records (see §3).</li>
 </ul></details><p><strong>FAQ</strong></p>
 <details><summary>
 Why does a synthetic-injection figure belong in a QC folder?
@@ -1806,7 +1869,7 @@ type’s rows with that outcome.</p>
 <h4 id="f09-threshold-vs-measurement-noise">F09 · Threshold vs Measurement Noise<a class="anchor" aria-label="anchor" href="#f09-threshold-vs-measurement-noise"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F09.png</code> —
-generated at <code>sleep_visualization.R:2084</code></p>
+generated at <code>sleep_visualization.R:2102</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S8</p>
 <p><strong>What each part means</strong> Horizontal bars, one for each
 cleaning threshold that can be checked against a self-report (the SOL
@@ -1844,6 +1907,13 @@ dashed lines are at 2× and 3×.</li>
 <strong>Live numbers.</strong> It is computed from this run’s data
 by <code><a href="../reference/validate_thresholds.html">validate_thresholds()</a></code> (<code>R/bland_altman.R</code>),
 not from the synthetic benchmark.</li>
+<li>
+<strong>Switch and skips.</strong> Drawn only when the review queue
+has records (see §3) and
+<code>visualization.threshold_noise.enabled</code> is true (the
+default). When the switch is false, or no threshold has a noise
+estimate, the figure is not drawn and the red block says “Reason not
+recorded”; the console line says which.</li>
 </ul></details><p><strong>FAQ</strong></p>
 <details><summary>
 Why compare thresholds to noise at all?
@@ -1874,25 +1944,29 @@ agreement between self-reported and computed values). Dashed lines mark
 <h4 id="f10-sleep-duration-pre-correction">F10 · Sleep Duration Pre-Correction<a class="anchor" aria-label="anchor" href="#f10-sleep-duration-pre-correction"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F10.png</code> —
-generated at <code>sleep_visualization.R:2155</code></p>
+generated at <code>sleep_visualization.R:2173</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S9</p>
 <p><strong>What each part means</strong> Two overlaid density curves of
-sleep duration: green = a sample (up to 5,000) of records with no
-auto-detection flag; red = records the algorithm flagged for review.
-Pre-correction view: algorithm only, no manual corrections. The subtitle
-gives both sample sizes.</p>
+sleep duration: green = a random sample (up to 5,000) of all records
+with a sleep duration; red = records in the automatic check’s review
+queue. The legend calls the green group “No Issues (Clean)”, but flagged
+records are not taken out of it; since they are a small share, the green
+curve is in practice the curve of all records. Pre-correction view:
+algorithm only, no manual corrections. The subtitle gives both sample
+sizes.</p>
 <p><strong>Healthy look</strong> The flagged (red) curve is broader or
 shifted — that is why those records were flagged — and it rests on far
-fewer records than the clean (green) curve.</p>
-<p><strong>Anomaly →</strong> Flagged and clean curves that look
+fewer records than the green curve.</p>
+<p><strong>Anomaly →</strong> Flagged and green curves that look
 identical mean the flags are unrelated to duration; they come from
 timestamp or format rules.</p>
 <details><summary><strong>Precise rules</strong>
 </summary><ul>
 <li>
 <strong>Two groups.</strong> Green is a random sample (up to 5,000)
-of records with no automatic flag. Red is every record the automatic
-check flagged that has a usable sleep duration.</li>
+of all records with a usable sleep duration; flagged records are not
+excluded. Red is every record in the review queue that has a usable
+sleep duration.</li>
 <li>
 <strong>Before any manual fix.</strong> This uses the algorithm’s
 flags only; manual corrections are not applied, so the curve shows what
@@ -1903,7 +1977,7 @@ curve after human review.</li>
 </ul></details><p><strong>FAQ</strong></p>
 <details><summary>
 Why is the green group only a sample?
-</summary><p>There are far more unflagged records than flagged ones; drawing up to
+</summary><p>There are far more records in total than flagged ones; drawing up to
 5,000 keeps the curve readable without changing its shape. The subtitle
 gives both sample sizes.</p>
 </details><details><summary>
@@ -1912,13 +1986,14 @@ Is it a problem that the two curves look alike?
 duration — they come from timestamp or format rules instead.</p>
 </details><details><summary>
 When is this figure not produced?
-</summary><p>When no flagged record has a usable sleep duration. The top of the
-figure index then says so.</p>
+</summary><p>When no flagged record has a usable sleep duration; the top of the
+figure index then says so. It is also not drawn when the review queue is
+empty (see §3).</p>
 </details><p><strong>Paper caption</strong></p>
 <blockquote>
-<p><strong>Figure S9.</strong> Density of sleep duration (hours) for
-records without auto-detection flags (green, random sample of up to
-5,000) and records flagged for review (red), before any manual
+<p><strong>Figure S9.</strong> Density of sleep duration (hours) for a
+random sample of up to 5,000 records (green; all records, flagged ones
+included) and for records flagged for review (red), before any manual
 correction.</p>
 </blockquote>
 <p><a id="f11-error-timeline"></a></p>
@@ -1927,15 +2002,19 @@ correction.</p>
 <h4 id="f11-error-timeline">F11 · Error Timeline<a class="anchor" aria-label="anchor" href="#f11-error-timeline"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F11.png</code> —
-generated at <code>sleep_visualization.R:2241</code></p>
+generated at <code>sleep_visualization.R:2259</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S10</p>
 <p><strong>What each part means</strong> Stacked columns, one per month,
-counting records that carry a temporal classification from Step 5/6:
-<code>order_error</code> (error) and the three “suspicious gap” types
+counting records that carry a temporal classification from Step 5/6: an
+<code>error_type</code> (<code>order_error</code>,
+<code>bed_sleep_diff_error</code>, <code>awake_getup_diff_error</code>,
+<code>sleep_awake_24h_error</code>, <code>multiple_errors</code>) or,
+failing that, an <code>unusual_type</code>
 (<code>bed_sleep_suspicious</code>, <code>sleep_awake_suspicious</code>,
-<code>awake_getup_suspicious</code>). Counted per month because there
-are only a few dozen such records in total; a per-day area chart would
-draw slanted blocks between isolated dates.</p>
+<code>awake_getup_suspicious</code>, <code>multiple_suspicious</code>).
+Only the types present in the run are drawn. Counted per month because
+there are only a few dozen such records in total; a per-day area chart
+would draw slanted blocks between isolated dates.</p>
 <p><strong>Healthy look</strong> Small counts spread across the study
 period, with no single month dominating — the unusual patterns are
 occasional, not tied to one period.</p>
@@ -1946,9 +2025,11 @@ a learning curve or unclear instructions.</p>
 </summary><ul>
 <li>
 <strong>Which records.</strong> Records that carry a temporal
-classification: an order error (<code>order_error</code>) or one of
-three “suspicious gap” types (bed→sleep, sleep→awake, awake→getup). Each
-needs a bed timestamp so it can be placed on the calendar.</li>
+classification: an error type (order error, bed→sleep gap, awake→getup
+gap, sleep span over 24 h, or several) or an unusual type (a suspicious
+bed→sleep, sleep→awake or awake→getup gap, or several). A record with
+both is counted under its error type. Each needs a bed timestamp so it
+can be placed on the calendar.</li>
 <li>
 <strong>Why monthly.</strong> There are only a few dozen such
 records in total. A daily area chart would draw slanted blocks between
@@ -1969,10 +2050,9 @@ technical problem, or a wave of new participants. Look at which pattern
 type the spike consists of and at the participants involved.</p>
 </details><details><summary>
 Why are the columns different colours?
-</summary><p>Each colour is a pattern type: <code>order_error</code>,
-<code>bed_sleep_suspicious</code>, <code>sleep_awake_suspicious</code>,
-<code>awake_getup_suspicious</code>. The legend under the plot names
-them.</p>
+</summary><p>Each colour is a pattern type, one of the five error types or four
+unusual types listed above. The legend under the plot names the ones
+present in your run.</p>
 </details><details><summary>
 Records of mine have no date. Are they missing from the plot?
 </summary><p>Yes. A record without a bed timestamp cannot be placed on the
@@ -1980,8 +2060,8 @@ calendar, so it is not drawn.</p>
 </details><p><strong>Paper caption</strong></p>
 <blockquote>
 <p><strong>Figure S10.</strong> Number of records per month with a
-temporal-order error or a suspicious-gap pattern (Step 6
-classification), by pattern type.</p>
+temporal error or a suspicious-gap pattern (Step 6 classification), by
+pattern type.</p>
 </blockquote>
 <p><a id="f12-common-error-patterns"></a></p>
 </div>
@@ -1989,12 +2069,12 @@ classification), by pattern type.</p>
 <h4 id="f12-common-error-patterns">F12 · Common Error Patterns<a class="anchor" aria-label="anchor" href="#f12-common-error-patterns"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F12.png</code> —
-generated at <code>sleep_visualization.R:2332</code></p>
+generated at <code>sleep_visualization.R:2350</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S11</p>
 <p><strong>What each part means</strong> Horizontal bars ranking the
 specific patterns found in the auto-detection review queue: temporal
 order error, unusual sleep pattern, SOL / sleep-efficiency / TST-TIB
-metric abnormal, <strong>SOL exceeds bed-to-sleep window</strong>, WASO
+metric abnormal, <strong>SOL estimate inconsistent</strong>, WASO
 estimate inconsistent, interval-format and timestamp-parse issues. A
 final bar, <strong>“Other / unclassified”</strong>, counts queued
 records that match none of the named patterns, so a reader can see what
@@ -2010,24 +2090,25 @@ some detection rule has no matching label in this figure.</p>
 <strong>What is ranked.</strong> The queue of records the automatic
 check flagged, sorted by the specific pattern found in its message:
 temporal order error, unusual sleep pattern, SOL / sleep-efficiency /
-TST-TIB metric abnormal, SOL exceeds the bed-to-sleep window, WASO
-estimate inconsistent, interval-format and timestamp-parse issues.</li>
+TST-TIB metric abnormal, SOL estimate inconsistent, WASO estimate
+inconsistent, interval-format and timestamp-parse issues.</li>
 <li>
 <strong>“Other / unclassified”.</strong> Flagged records that match
 none of the named patterns. The bar is always drawn last, so you can see
 what share the named patterns do not explain.</li>
 <li>
 <strong>When it is skipped.</strong> If every flagged record is
-“Other / unclassified”, or there is nothing in the queue (for example
-because everything was already reviewed), the figure is not drawn and
-the reason is listed at the top of the figure index.</li>
+“Other / unclassified”, the figure is not drawn and the reason is listed
+at the top of the figure index. If there is nothing in the queue (for
+example because everything was already reviewed), it is not drawn
+either, and the red block says “Reason not recorded” (see §3).</li>
 </ul></details><p><strong>FAQ</strong></p>
 <details><summary>
-What does “SOL exceeds bed-to-sleep window” mean?
-</summary><p>The self-reported time to fall asleep is longer than the time between
-the bedtime and sleep-onset timestamps, plus a small tolerance
-(<code>window_tolerance_minutes</code>, 15 min by default). The two
-reports contradict each other, so a person should look.</p>
+What does “SOL estimate inconsistent” mean?
+</summary><p>The self-reported time to fall asleep cannot be used: it is negative,
+or longer than the whole span from sleep time (when the person tried to
+go to sleep) to the final awakening. SOL is not compared with the gap
+between bedtime and sleep time, because SOL comes after sleep time.</p>
 </details><details><summary>
 Is a large “Other / unclassified” bar bad?
 </summary><p>It is a signal about this figure, not about your data: the detector
@@ -2050,7 +2131,7 @@ records that match no named pattern.</p>
 <h4 id="f13-top-participants-by-flag-rate">F13 · Top Participants by Flag Rate<a class="anchor" aria-label="anchor" href="#f13-top-participants-by-flag-rate"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F13.png</code> —
-generated at <code>sleep_visualization.R:2411</code></p>
+generated at <code>sleep_visualization.R:2429</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S12</p>
 <p><strong>What each part means</strong> Bar chart: top 15 participants
 by algorithm-flagged record RATE (flags ÷ days), with PID labels.</p>
@@ -2104,7 +2185,7 @@ counts, so participants with few diary days are not overrepresented.</p>
 <h4 id="f14-auto-detected-dashboard">F14 · Auto-Detected Dashboard<a class="anchor" aria-label="anchor" href="#f14-auto-detected-dashboard"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F14.png</code> —
-generated at <code>sleep_visualization.R:2513</code></p>
+generated at <code>sleep_visualization.R:2531</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S13</p>
 <p><strong>What each part means</strong> Left text panel “Key Metrics”:
 three numbers, each with its name under it — auto-detected (needs human
@@ -2114,10 +2195,12 @@ Issues / Amount/Input Flags / Interval Format Errors / Timestamp Format
 Errors / Other).</p>
 <p><strong>Healthy look</strong> Flagged records are far fewer than
 total records; the largest slice is usually Temporal or Metrics issues;
-the numbers match <code>correction_status_final.csv</code>.</p>
-<p><strong>Anomaly →</strong> Numbers that disagree with the CSV mean
-the ledger and table pipeline are out of sync; a large Amount/Input
-slice points to a substance-use coding problem.</p>
+total records and manually corrected match <code>n_total</code> and
+<code>n_corrected</code> in
+<code>correction_status_final.csv</code>.</p>
+<p><strong>Anomaly →</strong> A total or corrected count that disagrees
+with the CSV means the ledger and table pipeline are out of sync; a
+large Amount/Input slice points to a substance-use coding problem.</p>
 <details><summary><strong>Precise rules</strong>
 </summary><ul>
 <li>
@@ -2129,9 +2212,15 @@ already fixed by a human, and the total number of records.</li>
 source: Temporal, Metrics, Amount/Input, Interval Format, Timestamp
 Format, Other. Each slice shows its count and share.</li>
 <li>
-<strong>A consistency check.</strong> The numbers should match
-<code>correction_status_final.csv</code>; the console also checks that
-no corrected record is still flagged.</li>
+<strong>A consistency check.</strong> Total records and manually
+corrected should equal <code>n_total</code> and <code>n_corrected</code>
+in <code>correction_status_final.csv</code>. The flagged number is the
+open review queue and has no matching column there: the CSV’s flag
+columns (<code>timestamp_issue</code>, <code>duration_issue</code>,
+<code>amount_flag</code>, <code>self_reported_flag</code>) still count
+rows a reviewer has accepted and leave out others (see the CFE:flag
+question under F15), so the two need not agree. The console also checks
+that no corrected record is still flagged.</li>
 </ul></details><p><strong>FAQ</strong></p>
 <details><summary>
 Why is the flagged number not zero after all the manual work?
@@ -2154,9 +2243,9 @@ slices or F06.</p>
 </details><p><strong>Paper caption</strong></p>
 <blockquote>
 <p><strong>Figure S13.</strong> Key metrics panel (total records,
-flagged records, manually corrected records) alongside a stacked bar of
-the six review-source classes. Counts must match
-<code>correction_status_final.csv</code>.</p>
+flagged records, manually corrected records) alongside a pie chart of
+the flagged records by six review-source classes. Total and corrected
+counts must match <code>correction_status_final.csv</code>.</p>
 </blockquote>
 <p><a id="f15-step-flag-ledger"></a></p>
 </div>
@@ -2175,7 +2264,8 @@ pipeline step; columns are N (records in the run), DC:error / DC:unusual
 grey “—” means “not computable yet at that step”; the first number in a
 column is where it is generated. The key under the table spells out
 every abbreviation, and the numbers are centered under their headers.
-Read it like the CSV ledger (§5) rendered as a figure.</p>
+Read it like the CSV ledger (§5 of <a href="interpreting-output.html#s-5">Reading the Output</a>) rendered as
+a figure.</p>
 <p><strong>Healthy look</strong> Each column’s counts first appear at
 the step that computes it and then stay constant. From Step 6 on, the
 six <code>data_category</code> counts add up to <code>n_total</code>,
@@ -2183,17 +2273,19 @@ and the three <code>flag_severity</code> counts add up to
 <code>n_total</code> from Step 7 on.</p>
 <p><strong>Anomaly →</strong> Counts that change after the step that
 first computed them mean the pipeline is unstable (see the validation
-rules in §5).</p>
+rules in §5 of <a href="interpreting-output.html#s-5">Reading the
+Output</a>).</p>
 <details><summary><strong>Precise rules</strong>
 </summary><ul>
 <li>
-<strong>One row per pipeline step.</strong> The columns are the five
+<strong>One row per pipeline step.</strong> The columns are four
 evaluation systems, each computed once at a fixed step: <code>DC</code>
 (<code>data_category</code>, Step 5), <code>SEV</code>
 (<code>flag_severity</code>, Step 7), <code>CFE</code>
 (<code>checkforerrors</code>, Step 8), <code>MISentry</code>
-(<code>field_misentry</code>, Step 1.5), plus Corrected and
-Suppressed.</li>
+(<code>field_misentry</code>, Step 1.5), plus Corrected and Suppressed.
+The ledger’s fifth system, <code>duration_extreme</code>, is in the CSV
+but has no column in the figure.</li>
 <li>
 <strong>A dash means “not computable yet”.</strong> The first number
 in a column is where it is generated; after that the counts should stay
@@ -2202,7 +2294,7 @@ put.</li>
 <strong>The two identities worth checking.</strong> From Step 6 on,
 the six <code>data_category</code> counts add up to the number of
 records; from Step 7 on, the three <code>flag_severity</code> counts do
-too. The rule list is in §5.</li>
+too. The rule list is in §5 of <a href="interpreting-output.html#s-5">Reading the Output</a>.</li>
 </ul></details><p><strong>FAQ</strong></p>
 <details><summary>
 Why do the numbers stay the same in the later rows?
@@ -2227,15 +2319,15 @@ console summary for current counts. Steps before 8 show a dash because
 the check has not run yet.</p>
 </details><details><summary>
 Where is the same information as a file?
-</summary><p><code>output/step_flag_ledger.csv</code> (see §5). This figure is
-that table drawn as a picture.</p>
+</summary><p><code>output/step_flag_ledger.csv</code> (see §5 of <a href="interpreting-output.html#s-5">Reading the Output</a>). This figure
+is that table drawn as a picture.</p>
 </details><p><strong>Paper caption</strong></p>
 <blockquote>
 <p><strong>Figure S14.</strong> Per-step × per-standard × per-category
-record counts for the five evaluation systems (field mis-entry, data
-category, flag severity, duration extreme, check-for-errors). Each
-standard is computed once at a fixed pipeline step; counts must remain
-constant thereafter.</p>
+record counts for four evaluation systems (field mis-entry, data
+category, flag severity, check-for-errors), with the number of corrected
+records and of accepted flags. Each standard is computed once at a fixed
+pipeline step; counts must remain constant thereafter.</p>
 </blockquote>
 <p><a id="f16-participants-worth-a-second-look"></a></p>
 </div>
@@ -2243,7 +2335,7 @@ constant thereafter.</p>
 <h4 id="f16-participants-worth-a-second-look">F16 · Participants Worth a Second Look<a class="anchor" aria-label="anchor" href="#f16-participants-worth-a-second-look"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F16.png</code> —
-generated at <code>sleep_visualization.R:2683</code></p>
+generated at <code>sleep_visualization.R:2701</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S15</p>
 <p><strong>What each part means</strong> A table (not a bar chart) of
 the 20 participants with the highest flagged-record rate — participant
@@ -2346,7 +2438,7 @@ wrong.</p>
 <h4 id="f17-out-of-order-nights-by-mechanism">F17 · Out-of-Order Nights, by Mechanism<a class="anchor" aria-label="anchor" href="#f17-out-of-order-nights-by-mechanism"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F17.png</code> —
-generated at <code>sleep_visualization.R:3296</code></p>
+generated at <code>sleep_visualization.R:3314</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S20</p>
 <p><strong>Title and subtitle</strong> Title: <em>Nights with
 out-of-order times, by mechanism</em>. Subtitle lines: what the figure
@@ -2371,24 +2463,24 @@ the listed forms are pooled in “Other forms”.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>Dark grey</td>
+<td>Blue</td>
 <td>Two times exchanged (bed and sleep onset, or wake and get-up)</td>
 </tr>
 <tr class="even">
-<td>Light blue</td>
+<td>Orange</td>
 <td>One time 12 h away (typically an AM/PM slip)</td>
 </tr>
 <tr class="odd">
-<td>Dark blue</td>
+<td>Green</td>
 <td>Two times moved together by 12 h (whole night)</td>
 </tr>
 <tr class="even">
-<td>Orange</td>
+<td>Vermillion</td>
 <td>Visibly wrong: awakening before bedtime, gaps within rounding, an
 impossible get-up value</td>
 </tr>
 <tr class="odd">
-<td>Grey-blue</td>
+<td>Grey</td>
 <td>No simple explanation, or a form not listed</td>
 </tr>
 </tbody>
@@ -2447,7 +2539,7 @@ nights are in the subtitle.</p>
 <h4 id="f18-clock-time-rule-outcomes-sol-waso">F18 · Clock-Time Rule Outcomes (SOL / WASO)<a class="anchor" aria-label="anchor" href="#f18-clock-time-rule-outcomes-sol-waso"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F18.png</code> —
-generated at <code>sleep_visualization.R:3358</code></p>
+generated at <code>sleep_visualization.R:3376</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S21</p>
 <p><strong>Title and subtitle</strong> Title: <em>SOL / WASO entries
 read as a clock time or a mistyped duration</em>. Subtitle lines: what
@@ -2457,7 +2549,7 @@ how to read a bar, and the count N.</p>
 6.5 clock-time rule, for the SOL and WASO entries the interval parser
 had reinterpreted (read as minutes and seconds, or <code>dd:00</code>).
 The number at the end of a bar is the count; colour is the field (blue
-SOL, orange WASO). Source:
+SOL, vermillion WASO). Source:
 <code>output/duration_clock_rule_log.csv</code>, which lists every entry
 and what was done.</p>
 <table class="table">
@@ -2553,7 +2645,7 @@ each. N is in the subtitle.</p>
 <h4 id="f19-sol-clock-like-entries-vs-own-times">F19 · SOL Clock-Like Entries vs Own Times<a class="anchor" aria-label="anchor" href="#f19-sol-clock-like-entries-vs-own-times"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F19.png</code> —
-generated at <code>sleep_visualization.R:3391</code></p>
+generated at <code>sleep_visualization.R:3409</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S22</p>
 <p><strong>Title and subtitle</strong> Title: <em>SOL entries typed like
 a clock time, against the person’s own times</em>. Subtitle lines: what
@@ -2564,8 +2656,8 @@ like a clock time. The x axis is the typed time minus the person’s own
 bedtime, the y axis the typed time minus their own sleep onset, both in
 minutes on a 12-hour dial (no AM/PM was typed). The dashed box is the
 rule’s tolerance (vertical) and window (horizontal); dots inside it are
-recomputed. Green = recomputed, red = set to missing, grey = left for
-review.</p>
+recomputed. Green = recomputed, vermillion = set to missing, grey = left
+for review.</p>
 <p><strong>Healthy look</strong> Dots near zero on the y axis and 0 to
 60 on the x axis: the person typed about when they fell asleep.</p>
 <p><strong>Anomaly →</strong> Dots near zero on the x axis and away from
@@ -2620,7 +2712,7 @@ window.</p>
 <h4 id="f20-reversal-forms-in-a-synthetic-test">F20 · Reversal Forms in a Synthetic Test<a class="anchor" aria-label="anchor" href="#f20-reversal-forms-in-a-synthetic-test"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F20.png</code> —
-generated at <code>sleep_visualization.R:3443</code></p>
+generated at <code>sleep_visualization.R:3461</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S23</p>
 <p><strong>Title and subtitle</strong> Title: <em>Out-of-order nights in
 a synthetic test, by form</em>. Subtitle lines: what the figure answers
@@ -2672,6 +2764,11 @@ share, which is why a 3-row form spans almost the whole axis.</li>
 <li>
 <strong>Clean rows.</strong> 6,650 clean nights, none altered; the
 same run reports it in the subtitle.</li>
+<li>
+<strong>Switch.</strong>
+<code>visualization.detection_outcomes.enabled</code> (default true),
+the same switch as F08. When it is false the figure is not drawn and the
+red block says “Reason not recorded”.</li>
 </ul></details><p><strong>FAQ</strong></p>
 <details><summary>
 Why do the small forms have such wide intervals?
@@ -2700,7 +2797,7 @@ column: rows changed to a wrong value. Clean rows altered: 0 of
 <h4 id="f21-out-of-order-nights-before-and-after">F21 · Out-of-Order Nights, Before and After<a class="anchor" aria-label="anchor" href="#f21-out-of-order-nights-before-and-after"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F21.png</code> —
-generated at <code>sleep_visualization.R:3568</code></p>
+generated at <code>sleep_visualization.R:3586</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S24</p>
 <p><strong>Title and subtitle</strong> Title: <em>Out-of-order nights in
 this study, before and after the corrections</em>. Two panels. Panel A
@@ -2736,10 +2833,12 @@ final awakening &lt;= get-up fails. That count is the bar length.</li>
 <strong>After.</strong> The same night in the final columns
 (<code>time_*_corrected</code>), in one of the states below. In order
 means SOL &gt;= 0, TST &gt;= 0 and get-up &gt;= final awakening.
-Plausible adds SOL &lt;= 300 min, time in bed 120-960 min, TST 30-720
-min and wake-to-rise 0-300 min — the lenient limits
-<code><a href="../reference/classify_reversals.html">classify_reversals()</a></code> uses, which is why a night can be in
-order and still implausible.</li>
+Plausible adds SOL &lt;= 300 min, time in bed 120-960 min and TST 30-720
+min — the lenient limits <code><a href="../reference/classify_reversals.html">classify_reversals()</a></code> uses, which
+is why a night can be in order and still implausible.
+<code><a href="../reference/classify_reversals.html">classify_reversals()</a></code> also caps wake-to-rise at 300 min;
+this figure does not, so a night with a longer wake-to-rise still counts
+as plausible here.</li>
 <li>
 <strong>Families.</strong> The mechanism classes of F17, grouped:
 <code>swap*</code> = two times exchanged; <code>pm12h</code> = one time
@@ -2794,12 +2893,15 @@ time in bed 2-16 h, TST 0.5-12 h.</p>
 <div class="section level2">
 <h2 id="research-ready-figure-cards-research_ready">5. Research-ready figure cards (<code>research_ready/</code>)<a class="anchor" aria-label="anchor" href="#research-ready-figure-cards-research_ready"></a>
 </h2>
+<p>Every figure is documented as a self-contained card: what each part
+means, the exact rules it is built from, what healthy data look like,
+what anomalies mean, and a paper-ready caption.</p>
 <p><a id="f22-correction-impact"></a></p>
 <div class="section level4">
 <h4 id="f22-correction-impact">F22 · Correction Impact<a class="anchor" aria-label="anchor" href="#f22-correction-impact"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F22.png</code> — generated
-at <code>sleep_visualization.R:1094</code></p>
+at <code>sleep_visualization.R:1112</code></p>
 <p><strong>Paper use</strong> Methods, Figure 2</p>
 <p><strong>Purpose</strong> An audit of how much, and in which
 direction, corrections changed the data. It answers “how invasive was
@@ -2808,9 +2910,9 @@ each panel.</p>
 <p><strong>What each part means</strong> Three panels in a row, tagged
 a–c: (a) TST delta lollipops — one row per modified record, x = ΔTST
 (min); (b) same layout for SOL; (c) identity scatter of TST-before vs
-TST-after (all records). Below them, a summary table of TST/SOL mean ±
-SD before vs after. The caption states how many of how many records were
-modified.</p>
+TST-after (all records). Below them, tagged d, a summary table of
+TST/SOL mean ± SD before vs after. The caption states how many of how
+many records were modified.</p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -2930,11 +3032,11 @@ were modified.</p>
 <h4 id="f23-distribution-of-sleep-variables">F23 · Distribution of Sleep Variables<a class="anchor" aria-label="anchor" href="#f23-distribution-of-sleep-variables"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F23.png</code> — generated
-at <code>sleep_visualization.R:1139</code></p>
+at <code>sleep_visualization.R:1157</code></p>
 <p><strong>Paper use</strong> Results, Figure 3</p>
 <p><strong>What each part means</strong> Histograms + density curves for
-key sleep metrics (TST, SOL, WASO, SE) on the <strong>final
-corrected</strong> data.</p>
+five sleep metrics (TST, time in bed, WASO, SOL, SE) on the
+<strong>final corrected</strong> data.</p>
 <p><strong>Healthy look</strong> TST peaks at 6–8 h, SOL is right-skewed
 (most people fall asleep within 10–45 min, a few take much longer), WASO
 stays under about 60 min, and sleep efficiency sits above 85%. These are
@@ -2982,8 +3084,9 @@ the median and the spread easier to compare at a glance.</p>
 </details><p><strong>Paper caption</strong></p>
 <blockquote>
 <p><strong>Figure 3.</strong> Histograms with density curves for total
-sleep time (TST), sleep onset latency (SOL), wake after sleep onset
-(WASO), and sleep efficiency (SE) on the final corrected data.</p>
+sleep time (TST), time in bed, sleep onset latency (SOL), wake after
+sleep onset (WASO), and sleep efficiency (SE) on the final corrected
+data.</p>
 </blockquote>
 <p><a id="f24-tst-distribution"></a></p>
 </div>
@@ -2991,7 +3094,7 @@ sleep time (TST), sleep onset latency (SOL), wake after sleep onset
 <h4 id="f24-tst-distribution">F24 · TST Distribution<a class="anchor" aria-label="anchor" href="#f24-tst-distribution"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F24.png</code> — generated
-at <code>sleep_visualization.R:1190</code></p>
+at <code>sleep_visualization.R:1208</code></p>
 <p><strong>Paper use</strong> Results, Figure 4</p>
 <p><strong>What each part means</strong> Histogram + density of total
 sleep time (TST — see Terminology, above).</p>
@@ -3082,7 +3185,7 @@ period minus WASO (TST = TIB − SOL − WASO).</p>
 <h4 id="f25-sleep-duration-vs-time-in-bed">F25 · Sleep Duration vs Time in Bed<a class="anchor" aria-label="anchor" href="#f25-sleep-duration-vs-time-in-bed"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F25.png</code> — generated
-at <code>sleep_visualization.R:1245</code></p>
+at <code>sleep_visualization.R:1263</code></p>
 <p><strong>Paper use</strong> Results, Figure 5</p>
 <p><strong>What each part means</strong> Scatter of TIME IN BED (from
 getting into bed to getting out) vs SLEEP DURATION (time actually asleep
@@ -3146,7 +3249,7 @@ impossible.</p>
 <h4 id="f26-sol-vs-sleep-duration">F26 · SOL vs Sleep Duration<a class="anchor" aria-label="anchor" href="#f26-sol-vs-sleep-duration"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F26.png</code> — generated
-at <code>sleep_visualization.R:1297</code></p>
+at <code>sleep_visualization.R:1315</code></p>
 <p><strong>Paper use</strong> Results, Figure 6</p>
 <p><strong>What each part means</strong> Scatter of SOL (how long it
 took to fall asleep after getting into bed) vs TST. Each dot = one diary
@@ -3204,7 +3307,7 @@ pattern.</p>
 <h4 id="f27-variability-of-sleep-variables">F27 · Variability of Sleep Variables<a class="anchor" aria-label="anchor" href="#f27-variability-of-sleep-variables"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F27.png</code> — generated
-at <code>sleep_visualization.R:1347</code></p>
+at <code>sleep_visualization.R:1365</code></p>
 <p><strong>Paper use</strong> Results, Figure 7</p>
 <p><strong>What each part means</strong> Violin plots + inner boxplots,
 one per sleep variable, <strong>free Y axis per panel</strong>. Shows
@@ -3257,7 +3360,7 @@ compared by distribution shape, not absolute values.</p>
 <h4 id="f28-bedtime-vs-get-up-distribution">F28 · Bedtime vs Get-up Distribution<a class="anchor" aria-label="anchor" href="#f28-bedtime-vs-get-up-distribution"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F28.png</code> — generated
-at <code>sleep_visualization.R:1548</code></p>
+at <code>sleep_visualization.R:1566</code></p>
 <p><strong>Paper use</strong> Results, Figure 8</p>
 <p><strong>What each part means</strong> Two density curves over
 hour-of-day (0–24): bedtime distribution vs get-up distribution (final
@@ -3307,7 +3410,7 @@ morning get-ups) is the healthy circadian signature.</p>
 <h4 id="f29-sol-perception-bias">F29 · SOL Perception Bias<a class="anchor" aria-label="anchor" href="#f29-sol-perception-bias"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F29.png</code> — generated
-at <code>sleep_visualization.R:2741</code></p>
+at <code>sleep_visualization.R:2759</code></p>
 <p><strong>Paper use</strong> Results, Figure 9</p>
 <p><strong>Note:</strong> this figure measures something
 <em>different</em> from the SOL duration range in the quick reference
@@ -3317,12 +3420,9 @@ independent SOL estimates, not the length of SOL itself.</p>
 printed in the figure’s bottom-right caption as
 <code>bias = |computed SOL − self-reported SOL|</code> (minutes). Two
 reference lines, each now labeled with its basis: <strong>orange dashed
-at 15 min</strong> = small mismatch (close to the pipeline’s 15-min
-window tolerance,
-<code>classification.metric_validation.sol.window_tolerance_minutes</code>);
-<strong>red dashed at 60 min</strong> = large mismatch — a DISPLAY
-reference, not a pipeline rule; cases beyond it are worth a manual
-look.</p>
+at 15 min</strong> = small mismatch, a DISPLAY reference; <strong>red
+dashed at 60 min</strong> = large mismatch — a DISPLAY reference, not a
+pipeline rule; cases beyond it are worth a manual look.</p>
 <p><strong>Healthy look</strong> Most of the mass is near 0 with a small
 tail, and the mean bias is under about 30 min: self-reported and
 computed onset latency mostly agree.</p>
@@ -3336,8 +3436,9 @@ humps mean a subset of participants is using the field differently.</p>
 the corrected times,
 <code>time_sleep_corrected − time_bed_corrected</code>, in minutes.
 Subjective SOL is what the participant reported in
-<code>duration_totalmin_sol_estimate_am</code>.
-<code>bias = |objective − subjective|</code>.</li>
+<code>duration_totalmin_sol_estimate_am</code>, read only when written
+as hours:minutes (<code>H:MM</code> or <code>HH:MM</code>); other
+entries are left out. <code>bias = |objective − subjective|</code>.</li>
 <li>
 <strong>Who is included.</strong> Only records where both values
 exist.</li>
@@ -3383,7 +3484,7 @@ minutes.</p>
 <h4 id="f30-waso-perception-bias">F30 · WASO Perception Bias<a class="anchor" aria-label="anchor" href="#f30-waso-perception-bias"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F30.png</code> — generated
-at <code>sleep_visualization.R:2799</code></p>
+at <code>sleep_visualization.R:2817</code></p>
 <p><strong>Paper use</strong> Results, Figure 10</p>
 <p><strong>What each part means</strong> Histogram of the absolute
 difference between two different quantities: the self-reported nighttime
@@ -3429,14 +3530,20 @@ Does a large gap here mean the diary is wrong?
 get up quickly, or wake once and linger in bed. Both give a large gap
 without any error in either number.</p>
 </details><details><summary>
-Why are fewer records used than in F29?
-</summary><p>Only rows where the self-reported WASO is written as hours:minutes
-can be read, so some rows drop out.</p>
+Why is N different from F29?
+</summary><p>Both figures read the self-report the same way: only entries written
+as hours:minutes (<code>H:MM</code> or <code>HH:MM</code>) are used, and
+other entries drop out. The two N differ because a record can have its
+SOL answer in that form and its WASO answer not (or the other way
+round), and because each figure needs a different pair of corrected
+times. Each subtitle gives its N.</p>
 </details><p><strong>Paper caption</strong></p>
 <blockquote>
 <p><strong>Figure 10.</strong> Histogram of the absolute difference
-between computed wake-after-sleep-onset and the participant’s
-self-reported nighttime wakefulness, in minutes.</p>
+between the time from final awakening to getting up (get-up − awake,
+from the corrected timestamps) and the participant’s self-reported
+nighttime wakefulness (WASO), in minutes. The two cover different time
+windows.</p>
 </blockquote>
 <p><a id="f31-substance-use-availability"></a></p>
 </div>
@@ -3444,7 +3551,7 @@ self-reported nighttime wakefulness, in minutes.</p>
 <h4 id="f31-substance-use-availability">F31 · Substance Use Availability<a class="anchor" aria-label="anchor" href="#f31-substance-use-availability"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F31.png</code> — generated
-at <code>sleep_visualization.R:2871</code></p>
+at <code>sleep_visualization.R:2889</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S16</p>
 <p><strong>What each part means</strong> Bar chart: % of records with
 data per substance (caffeine, alcohol, nicotine, cannabis).</p>
@@ -3496,7 +3603,7 @@ how completely each substance domain was reported.</p>
 <h4 id="f32-substance-use-value-distribution">F32 · Substance Use Value Distribution<a class="anchor" aria-label="anchor" href="#f32-substance-use-value-distribution"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F32.png</code> — generated
-at <code>sleep_visualization.R:2974</code></p>
+at <code>sleep_visualization.R:2992</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S17</p>
 <p><strong>What each part means</strong> Boxplots (box = middle 50% of
 reports; line inside = median) with <strong>gray dots</strong> — each
@@ -3551,15 +3658,15 @@ standard drinks, nicotine and cannabis = doses.</p>
 <h4 id="f33-caffeine-consumption">F33 · Caffeine Consumption<a class="anchor" aria-label="anchor" href="#f33-caffeine-consumption"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F33.png</code> — generated
-at <code>sleep_visualization.R:3048</code></p>
+at <code>sleep_visualization.R:3066</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S18</p>
 <p><strong>What each part means</strong> Bar chart, <strong>one bar per
-distinct reported value</strong> (0, 1/3, 1/2, 1, 1 1/2, … cups/day —
-discrete x axis, bars never overlap), counts + % on top. Fractional
-answers (half a cup and so on) are kept exactly as reported and are
-labeled as fractions; the subtitle says so. A fractional value with only
-one record (e.g. 0.3) has a very short bar, but its count label is still
-printed.</p>
+distinct reported value</strong> (0, 1/4, 1/2, 1, 1 1/4, 1 1/2, …
+cups/day — discrete x axis, bars never overlap), counts + % on top.
+Fractional answers are kept exactly as reported (the subtitle says so);
+1/4, 1/2, 1 1/4 and 1 1/2 are labelled as fractions, other values as
+written. A fractional value with only one record (e.g. 0.3) has a very
+short bar, but its count label is still printed.</p>
 <p><strong>Healthy look</strong> Right-skewed, with most reports at 0–1
 cups — a few heavy days, mostly light ones.</p>
 <p><strong>Anomaly →</strong> A spike at implausible values (10 or more)
@@ -3586,9 +3693,9 @@ cans or servings).</li>
 <details><summary>
 Why does the axis have 1/2, 1 1/2 and 0.3?
 </summary><p>Because people answered with fractions and the figure keeps every
-reported value. Half a cup and one and a half cups are labelled as
-fractions; other values are shown as written in the data (for example
-0.3).</p>
+reported value. Quarters and halves (1/4, 1/2, 1 1/4, 1 1/2) are
+labelled as fractions; other values are shown as written in the data
+(for example 0.3).</p>
 </details><details><summary>
 A fractional value has a tiny bar. Did it disappear?
 </summary><p>No. A value reported by only one or a few records has a very short
@@ -3613,7 +3720,7 @@ expected; spikes at implausible values indicate unit confusion.</p>
 <h4 id="f34-alcohol-consumption">F34 · Alcohol Consumption<a class="anchor" aria-label="anchor" href="#f34-alcohol-consumption"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F34.png</code> — generated
-at <code>sleep_visualization.R:3083</code></p>
+at <code>sleep_visualization.R:3101</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S19</p>
 <p><strong>What each part means</strong> Bar chart, one bar per distinct
 reported value (drinks/day), same discrete construction as F33;
@@ -3666,7 +3773,7 @@ consumption (standard drinks/day).</p>
 <h4 id="f35-sleep-regularity-weekday-vs-weekend">F35 · Sleep Regularity — Weekday vs Weekend<a class="anchor" aria-label="anchor" href="#f35-sleep-regularity-weekday-vs-weekend"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F35.png</code> — generated
-at <code>sleep_visualization.R:3147</code></p>
+at <code>sleep_visualization.R:3165</code></p>
 <p><strong>Paper use</strong> Results, Figure 11</p>
 <p><strong>What each part means</strong> Two side-by-side panels —
 <strong>left = Bedtime, right = Get-up Time</strong> (bold labels on
@@ -3739,7 +3846,7 @@ h) weekend delay is expected; a large shift indicates social jetlag.</p>
 <h4 id="f36-sleep-composition-tib-breakdown">F36 · Sleep Composition — TIB Breakdown<a class="anchor" aria-label="anchor" href="#f36-sleep-composition-tib-breakdown"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F36.png</code> — generated
-at <code>sleep_visualization.R:3200</code></p>
+at <code>sleep_visualization.R:3218</code></p>
 <p><strong>Paper use</strong> Results, Figure 12</p>
 <p><strong>What each part means</strong> Stacked bar of Time in Bed
 composition; the figure subtitle defines every abbreviation: TIB = TST
@@ -3796,7 +3903,7 @@ construction. Healthy composition places TST at 80–90% of TIB.</p>
 <h4 id="f37-sleep-metrics-correlation-matrix">F37 · Sleep Metrics Correlation Matrix<a class="anchor" aria-label="anchor" href="#f37-sleep-metrics-correlation-matrix"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F37.png</code> — generated
-at <code>sleep_visualization.R:3229</code></p>
+at <code>sleep_visualization.R:3247</code></p>
 <p><strong>Paper use</strong> Results, Figure 13</p>
 <p><strong>What each part means</strong> Corrplot upper-triangle of
 pairwise Pearson correlations among TST, SOL, WASO, SE, TIB (final

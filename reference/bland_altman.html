@@ -133,6 +133,25 @@ validate_thresholds compares every configured cleaning
   <em>The Lancet</em>, 327(8476), 307-310.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">cfg</span> <span class="op">&lt;-</span> <span class="fu"><a href="load_config.html">load_config</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"synthetic_config.yaml"</span>, package <span class="op">=</span> <span class="st">"sleepcleanr"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">raw</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"synthetic_sleep_data.rds"</span>, package <span class="op">=</span> <span class="st">"sleepcleanr"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">owd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">setwd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/invisible.html" class="external-link">invisible</a></span><span class="op">(</span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/capture.output.html" class="external-link">capture.output</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">cleaned</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="run_cleaning_chain.html">run_cleaning_chain</a></span><span class="op">(</span><span class="va">raw</span>, cfg <span class="op">=</span> <span class="va">cfg</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">setwd</a></span><span class="op">(</span><span class="va">owd</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">ba</span> <span class="op">&lt;-</span> <span class="fu">bland_altman</span><span class="op">(</span><span class="va">cleaned</span>,</span></span>
+<span class="r-in"><span>                   reported_col <span class="op">=</span> <span class="st">"duration_totalmin_sol_estimate_am_mincalc"</span>,</span></span>
+<span class="r-in"><span>                   computed_col <span class="op">=</span> <span class="st">"self_diffcalc_sol_minutes"</span>,</span></span>
+<span class="r-in"><span>                   label <span class="op">=</span> <span class="st">"SOL (min)"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">ba</span><span class="op">$</span><span class="va">bias</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.4538462</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">ba</span><span class="op">$</span><span class="va">lower_loa</span>, <span class="va">ba</span><span class="op">$</span><span class="va">upper_loa</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] -17.29657  18.20426</span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

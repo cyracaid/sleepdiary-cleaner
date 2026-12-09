@@ -327,7 +327,8 @@ rounding; it does not hide real differences.</li>
 efficiency below 70%, sleep onset latency above 1 h, and wake after
 sleep onset above 1.5 h (defaults; set under
 <code>classification.flag_severity.*</code>). <code>Clean</code> = 0
-flags, <code>Minor</code> = 1 flag, <code>Major</code> = 2 or more.</p>
+flags, <code>Minor issues (1 flag)</code> = 1 flag,
+<code>Major issues (2+ flags)</code> = 2 or more.</p>
 <p>It is a <strong>different system</strong> from
 <code>data_category</code>: a record can be <code>clean</code> in
 <code>data_category</code> and <code>Major</code> in
@@ -383,7 +384,7 @@ by review files left in the working directory.</td>
 <tr class="odd">
 <td><code>skip_visualization</code></td>
 <td>
-<code>TRUE</code> skips the figures (Steps 9 and F05).</td>
+<code>TRUE</code> skips the figures (Steps 9 and 11).</td>
 </tr>
 <tr class="even">
 <td><code>finalize</code></td>
@@ -471,25 +472,33 @@ all).</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>second_review_checklist.csv</code></td>
-<td>Step 4.75 (<code>apply_second_review</code>)</td>
-<td>Locks the second-review consensus for records that were previously
-reviewed, before corrections are applied</td>
-<td>Started by hand; <code>apply_second_review</code> appends routed
-rows</td>
+<td>
+<code>second_review_checklist.csv</code>
+(<code>second_review</code>)</td>
+<td>Step 5.75 (<code>apply_second_review</code>)</td>
+<td>Sends each record a second reviewer agreed on to the file that
+should hold the decision, before corrections are applied</td>
+<td>By hand. Step 5.75 appends the rows routed to
+<code>manual_metric_review_acceptances</code>; for the other two routes
+it only prints <code>[VERIFY]</code> lines naming rows that should
+already be in that file</td>
 </tr>
 <tr class="even">
-<td><code>manual_error_corrections.csv</code></td>
+<td>
+<code>manual_error_corrections.csv</code>
+(<code>manual_error</code>)</td>
 <td>Step 6 (<code>step_apply_corrections</code>)</td>
 <td>Human correction decisions for records classified
 <code>error</code>
 </td>
 <td>Step 5 writes <code>[NEW]manual_error_correction_review.csv</code>;
-reviewers fill <code>new_value_*</code> and it is saved under this
+reviewers fill the human columns (below) and save it under this
 name</td>
 </tr>
 <tr class="odd">
-<td><code>manual_unusual_corrections.csv</code></td>
+<td>
+<code>manual_unusual_corrections.csv</code>
+(<code>manual_unusual</code>)</td>
 <td>Step 6 (<code>step_apply_corrections</code>)</td>
 <td>Human decisions for records classified <code>unusual</code>
 </td>
@@ -497,30 +506,42 @@ name</td>
 review-fill flow</td>
 </tr>
 <tr class="even">
-<td><code>manual_nap_exercise_corrections.csv</code></td>
+<td>
+<code>manual_nap_exercise_corrections.csv</code>
+(<code>manual_nap_exercise</code>)</td>
 <td>Step 6.5 (<code>apply_nap_exercise_corrections</code>)</td>
 <td>Corrections to nap and exercise durations</td>
-<td>Hand-created; <code>apply_second_review</code> may append</td>
+<td>By hand</td>
 </tr>
 <tr class="odd">
-<td><code>manual_sleep_metric_duration_corrections.csv</code></td>
+<td>
+<code>manual_sleep_metric_duration_corrections.csv</code>
+(<code>manual_metric_duration</code>)</td>
 <td>Step 6.5 (<code>apply_sleep_metric_duration_corrections</code>)</td>
-<td>Fixes internal inconsistencies in derived sleep durations</td>
-<td>Hand-created</td>
+<td>Replaces a self-reported SOL or WASO duration that was read as an
+impossible number of minutes</td>
+<td>By hand</td>
 </tr>
 <tr class="even">
-<td><code>manual_metric_review_acceptances.csv</code></td>
+<td>
+<code>manual_metric_review_acceptances.csv</code>
+(<code>manual_metric_accept</code>)</td>
 <td>Step 6.5 (<code>apply_metric_review_acceptances</code>)</td>
-<td>Manual accept/reject decisions for computed sleep metrics (TST, SOL,
-WASO, SE)</td>
-<td>Hand-created; <code>apply_second_review</code> may append</td>
+<td>Records that a person checked a metric warning (TST, SOL, WASO, SE)
+and accepted the row. The data are not changed; the warning is
+withdrawn</td>
+<td>By hand; Step 5.75 may append</td>
 </tr>
 <tr class="odd">
-<td><code>audit_dispositions.csv</code></td>
-<td>After Step 9 (<code>audit_data_integrity</code>)</td>
-<td>Audit ledger recording the disposition of every changed record, for
-reversibility</td>
-<td>Written by the pipeline itself</td>
+<td>
+<code>audit_dispositions.csv</code>
+(<code>audit_dispositions</code>)</td>
+<td>Step 10 (<code>finalize_columns</code>)</td>
+<td>Private ledger of the silent-error audit decisions, one row per
+field; rolled up into <code>audit_disposition</code> in Dataset B</td>
+<td>By hand (header in
+<code>inst/extdata/template_audit_dispositions.csv</code>); optional.
+The pipeline only reads it</td>
 </tr>
 </tbody>
 </table>
@@ -532,15 +553,193 @@ row). If you name a file that does not exist, the run stops rather than
 silently writing <code>"none"</code>. The consistency check against the
 manual metric-duration corrections uses the same file the run applied
 (<code>data.files.manual_metric_duration</code>).</p>
-<p><strong>Format:</strong> each file is a plain CSV; the error/unusual
-files carry
-<code>pid, day_num, row_id, variable, old_value_hhmm, old_value_ampm, new_value_hhmm, new_value_ampm, correction_type, confidence, reviewer_notes</code>
-(the <code>[NEW]</code> review files from Step 5 are pre-filled with
-diagnostics — fill the <code>new_value_*</code> and
-<code>reviewer_notes</code> columns). Column templates live in
-<code>templates/template_*.csv</code>;
+<p><strong>Format.</strong> Each file is a plain CSV. The pipeline reads
+only the columns below; any other column is kept but ignored. Column
+templates live in <code>templates/template_*.csv</code>;
 <code>inst/extdata/stub_*.csv</code> are shipped in the package as
-header-only format examples (no real data).</p>
+header-only copies of the same columns (no real data).</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>File</th>
+<th>Columns the pipeline reads</th>
+<th>How a row is used</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>error</td>
+<td>
+<code>pid</code>, <code>day_num</code>, <code>row_id</code>,
+<code>solution_humanidentified</code>, <code>column_to_correct</code>,
+<code>correct_value</code>, <code>column_to_correct_2</code>,
+<code>correct_value_2</code>; optional <code>review_resolution</code>,
+<code>resolved_at</code>, <code>resolved_by</code>
+</td>
+<td>With <code>column_to_correct</code> and <code>correct_value</code>
+filled, the pairs are applied (and a switch written in
+<code>solution_humanidentified</code>). With them empty, the text in
+<code>solution_humanidentified</code> is read as instructions
+(below)</td>
+</tr>
+<tr class="even">
+<td>unusual</td>
+<td>
+<code>pid</code>, <code>day_num</code>, <code>row_id</code>,
+<code>problem_humanidentified</code>,
+<code>solution_humanidentified</code>, <code>column_to_adjust</code>,
+<code>correction_value</code>, <code>column_to_adjust_2</code>,
+<code>correction_value_2</code>; optional
+<code>review_resolution</code>, <code>resolved_at</code>,
+<code>resolved_by</code>
+</td>
+<td>Applied only when <code>problem_humanidentified</code> contains
+<code>Manual unusual</code>. Write
+<code>Reasonable unusual record</code> there to accept the record as
+reported (<code>reasonable_unusual</code>). Other rows change
+nothing</td>
+</tr>
+<tr class="odd">
+<td>nap/exercise</td>
+<td>
+<code>pid</code>, <code>day_num</code>, <code>row_id</code>,
+<code>variable</code>, <code>corrected_mincalc</code>,
+<code>manually_corrected</code>,
+<code>problem_humanidentified</code>
+</td>
+<td>Applied only when <code>manually_corrected</code> is
+<code>TRUE</code> (or <code>verified_recode</code>).
+<code>variable</code> is the column name without <code>_mincalc</code>,
+for example <code>duration_totalmin_napstoday_PM</code>;
+<code>corrected_mincalc</code> is the new value in minutes</td>
+</tr>
+<tr class="even">
+<td>sleep-metric duration</td>
+<td>the nap/exercise columns plus
+<code>solution_humanidentified</code>
+</td>
+<td>Applied only when <code>manually_corrected</code> is
+<code>TRUE</code>. Leave <code>corrected_mincalc</code> empty to remove
+the value. Rows not applied are listed with a reason in
+<code>output/manual_corrections_not_applied.csv</code>
+</td>
+</tr>
+<tr class="odd">
+<td>metric acceptances</td>
+<td>
+<code>pid</code>, <code>day_num</code>, <code>row_id</code>,
+<code>human_metric_review_status</code>,
+<code>human_metric_review_note</code>;
+<code><a href="../reference/sync_human_review_status.html">sync_human_review_status()</a></code> also needs
+<code>review_resolution</code>, <code>resolved_at</code>,
+<code>resolved_by</code>
+</td>
+<td>Only <code>confirmed_not_error_do_not_correct</code> withdraws the
+warning (counted as <code>n_suppressed</code> in the ledger, §5)</td>
+</tr>
+<tr class="even">
+<td>second review</td>
+<td>
+<code>target_csv</code>, <code>pid</code>, <code>day_num</code>,
+<code>row_id</code>, <code>decision_type</code>
+</td>
+<td>
+<code>target_csv</code> is
+<code>manual_metric_review_acceptances</code>,
+<code>manual_error_corrections</code> or
+<code>manual_nap_exercise_corrections</code> (no <code>.csv</code>); any
+other value stops the run. <code>pid</code> and <code>day_num</code>
+must be numbers</td>
+</tr>
+</tbody>
+</table>
+<p>The error and unusual files find the record by <code>pid</code> and
+<code>day_num</code>; the other files by <code>pid</code>,
+<code>day_num</code> and <code>row_id</code>.</p>
+<p>Step 5.75 writes the rows it routes to
+<code>manual_metric_review_acceptances.csv</code> in the working
+directory with the columns <code>pid</code>, <code>day_num</code>,
+<code>row_id</code>, <code>reason</code> (copied from
+<code>decision_type</code>), <code>source</code> and
+<code>date_added</code>. Their <code>human_metric_review_status</code>
+is empty, so they withdraw nothing until you write
+<code>confirmed_not_error_do_not_correct</code> in it. If the file did
+not exist, add the <code>human_metric_review_status</code> column
+yourself.</p>
+<p><strong>Values for <code>correct_value</code> /
+<code>correction_value</code> (and <code>_2</code>).</strong> The column
+named in <code>column_to_correct</code> / <code>column_to_adjust</code>
+is one of <code>time_bed_corrected</code>,
+<code>time_sleep_corrected</code>, <code>time_awake_corrected</code>,
+<code>time_getup_corrected</code>; several may be written in one cell,
+separated by <code>+</code>, a comma or a space, and all get the same
+value.</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Value</th>
+<th>Effect</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>
+<code>HH:MM</code> or <code>HH:MM:SS</code>
+</td>
+<td>sets the clock time (24-hour), keeps the date</td>
+</tr>
+<tr class="even">
+<td>
+<code>Same day HH:MM</code>, <code>Same day HH:MM AM</code>,
+<code>Same day HH:MM PM</code>
+</td>
+<td>the same, and accepts AM/PM</td>
+</tr>
+<tr class="odd">
+<td>
+<code>Plus 12 hours</code>, <code>Minus 12 hours</code>
+</td>
+<td>moves the time by 12 hours (the date can change)</td>
+</tr>
+<tr class="even">
+<td>
+<code>YYYY-MM-DD HH:MM</code> or
+<code>YYYY-MM-DD HH:MM:SS</code>
+</td>
+<td>sets date and time</td>
+</tr>
+<tr class="odd">
+<td><code>Set to missing</code></td>
+<td>blanks the time</td>
+</tr>
+</tbody>
+</table>
+<p>Write <code>Set to missing</code>, not <code>NA</code>: a cell that
+says NA is read as empty, so the row becomes a column name without a
+value and is skipped.</p>
+<p><strong>Instructions in
+<code>solution_humanidentified</code></strong> (error file, when no
+column/value pair is filled): <code>Undo correction</code> (back to the
+raw entries; any other instruction in the row is applied on top),
+<code>bed-sleep switch</code>, <code>awake-getup switch</code>,
+<code>sleep-awake switch</code>, <code>bed time AM/PM conversion</code>
+(also <code>sleep</code>, <code>awake</code>, <code>getup</code>),
+<code>Align sleep time's hour to bed time's hour</code>,
+<code>Change bed time into HH:MM</code>, <code>Plus 12 hours</code> /
+<code>Minus 12 hours</code> (all four times). In the unusual file the
+text is read for <code>Undo correction</code>, the switches and the
+AM/PM conversions.</p>
+<p>A value, column name or instruction the pipeline cannot read is
+skipped, never guessed. The run prints
+<code>WARNING: N instruction(s) in the manual files could not be read and were skipped</code>,
+lists each in <code>output/manual_corrections_not_applied.csv</code>,
+and puts the record in <code>needs_review</code> in
+<code>review_status.csv</code> (§3).</p>
 <p><a id="s-2-1"></a></p>
 <div class="section level3">
 <h3 id="sample-and-template-files">2.1 Sample and template files<a class="anchor" aria-label="anchor" href="#sample-and-template-files"></a>
@@ -706,9 +905,10 @@ pattern?</td>
 </tr>
 <tr class="even">
 <td><code>cross_participant_field_misentries.csv</code></td>
-<td>Step 8.5</td>
-<td>Rows where the SOL or WASO number looks like it was typed into
-another time field</td>
+<td>Step 1.5</td>
+<td>Rows where the SOL field holds the same clock time as the bed or
+sleep time, or the WASO field the same clock time as the wake or get-up
+time: a clock time typed into a duration field</td>
 <td>Review as a possible mis-entered field</td>
 </tr>
 </tbody>
@@ -730,7 +930,9 @@ The cycle works like this:</p>
 <pre><code>Step 5: classify ALL records → write [NEW]manual_error_correction_review.csv
                                  and [NEW]manual_unusual_review.csv
    ↓
-Human review: fill in `column_to_correct` + `correct_value` (+ notes)
+Human review: fill in `column_to_correct` + `correct_value` (error sheet) or
+              `column_to_adjust` + `correction_value` (unusual sheet),
+              or an instruction in `solution_humanidentified` (§2)
    ↓
 Remove the [NEW] prefix → save as manual_error_corrections.csv /
                             manual_unusual_corrections.csv
@@ -815,7 +1017,7 @@ section).</p>
 <td>The numbers the rules above fired on</td>
 </tr>
 <tr class="odd">
-<td>Machine verdict</td>
+<td>Machine verdict (error sheet)</td>
 <td>
 <code>error_type</code>, <code>corrected</code>,
 <code>correction_type</code>
@@ -823,14 +1025,39 @@ section).</p>
 <td>Which rule fired; whether the algorithm already fixed it</td>
 </tr>
 <tr class="even">
-<td><strong>Human fills in</strong></td>
+<td>Machine verdict (unusual sheet)</td>
+<td>
+<code>unusual_type</code>, <code>bed_sleep_suspicious</code>,
+<code>sleep_awake_suspicious</code>,
+<code>awake_getup_suspicious</code>
+</td>
+<td>Which gap rule fired. The unusual sheet also shows the self-reported
+SOL, WASO and nap durations after the identity columns</td>
+</tr>
+<tr class="odd">
+<td>
+<strong>Human fills in</strong> (error sheet)</td>
 <td>
 <code>problem_humanidentified</code>,
 <code>solution_humanidentified</code>, <code>column_to_correct</code>,
 <code>correct_value</code>, <code>manually_corrected</code>
 </td>
 <td>Blank columns — write which column is wrong, what the right value
-is, and whether you fixed it</td>
+is, and whether you fixed it. The format and accepted values are in
+§2</td>
+</tr>
+<tr class="even">
+<td>
+<strong>Human fills in</strong> (unusual sheet)</td>
+<td>
+<code>problem_humanidentified</code>,
+<code>solution_humanidentified</code>, <code>column_to_adjust</code>,
+<code>correction_value</code>, <code>manually_corrected</code>
+</td>
+<td>Write <code>Manual unusual</code> in
+<code>problem_humanidentified</code> to have the adjustment applied, or
+<code>Reasonable unusual record</code> to accept the record as reported
+(§2)</td>
 </tr>
 <tr class="odd">
 <td>
@@ -972,10 +1199,12 @@ never changes them during a run.</p>
 <td><code>needs_review</code></td>
 <td>became an error after the corrections; or marked pending
 (<code>flagged_unresolved</code> / <code>resolved_by</code> =
-<code>pending</code>) in the manual file; or still fails the re-check;
-or has a time missing after the corrections, so the order cannot be
-re-checked (unless it is in a manual file and
-<code>review.missing_times_ok_after_manual: true</code>); or — only if
+<code>pending</code>) in the manual file; or an instruction for it in a
+manual file could not be read and was skipped (§2); or has a time
+missing after the corrections, so the order cannot be re-checked (unless
+it is in a manual file and
+<code>review.missing_times_ok_after_manual: true</code>); or still fails
+the re-check; or — only if
 <code>review.step8_flags_need_review: true</code> — has a Step 8
 flag</td>
 </tr>
@@ -1247,7 +1476,15 @@ step)</td>
 </tr>
 <tr class="odd">
 <td><code>n_corrected</code></td>
-<td>Records manually corrected at this step</td>
+<td>Records marked <code>manually_corrected</code> at this point (data
+changed)</td>
+</tr>
+<tr class="even">
+<td><code>n_suppressed</code></td>
+<td>Records whose metric warning a person accepted
+(<code>human_metric_review_status</code> =
+<code>confirmed_not_error_do_not_correct</code>); the data are
+unchanged. NA before that column exists</td>
 </tr>
 </tbody>
 </table>
@@ -1283,8 +1520,9 @@ step)</td>
 <td>Temporal order and plausibility of the bed → sleep → awake → getup
 sequence</td>
 <td>
-<code>clean</code>, <code>error</code>, <code>unusual</code>,
-<code>equal_time_ok</code>, <code>skipped_na</code>
+<code>clean</code>, <code>unusual</code>,
+<code>reasonable_unusual</code>, <code>equal_time_ok</code>,
+<code>error</code>, <code>skipped_na</code>
 </td>
 </tr>
 <tr class="odd">
@@ -1293,8 +1531,8 @@ sequence</td>
 <td>How many derived-metric flags (low SE, high SOL, high WASO) each
 record triggered</td>
 <td>
-<code>Clean</code>, <code>Minor (1 flag)</code>,
-<code>Major (2+ flags)</code>
+<code>Clean</code>, <code>Minor issues (1 flag)</code>,
+<code>Major issues (2+ flags)</code>
 </td>
 </tr>
 <tr class="even">
@@ -1302,8 +1540,8 @@ record triggered</td>
 <td align="center">7</td>
 <td>Total sleep time outside physiologically plausible bounds</td>
 <td>
-<code>OK</code>, <code>Too short (&lt; 3 h)</code>,
-<code>Too long (&gt; 12 h)</code>
+<code>OK</code>, <code>Too short (&lt;3h)</code>,
+<code>Too long (&gt;12h)</code>
 </td>
 </tr>
 <tr class="odd">
@@ -1311,6 +1549,7 @@ record triggered</td>
 <td align="center">8</td>
 <td>Summary of all auto-detection flags assembled in Step 8</td>
 <td>
+<code>CLEAN</code>, <code>NEEDS_REVIEW</code>,
 <code>TIMESTAMP_ISSUE</code>, <code>DURATION_ISSUE</code>,
 <code>AMOUNT_FLAG</code>, <code>SELF_REPORTED_FLAG</code>
 </td>
@@ -1342,8 +1581,9 @@ should be &lt; 5% of <code>n_total</code>.</li>
 <p><strong>Example (synthetic data, 280 rows):</strong></p>
 <pre><code>Step 7 (Compute metrics):
   data_category:    equal_time_ok = 266, skipped_na = 14        266 + 14 = 280 ✓
-  flag_severity:    Clean = 251, Minor = 28, Major = 1         251 + 28 + 1 = 280 - 14 ✓
-  duration_extreme: OK = 262, Too short = 1, Too long = 0</code></pre>
+  flag_severity:    Clean = 251, Minor issues (1 flag) = 28,
+                    Major issues (2+ flags) = 1                251 + 28 + 1 = 280 ✓
+  duration_extreme: OK = 262, Too short (&lt;3h) = 1, Too long (&gt;12h) = 0</code></pre>
 <p><a id="s-6"></a></p>
 </div>
 </div>

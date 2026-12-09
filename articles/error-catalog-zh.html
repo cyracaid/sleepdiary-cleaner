@@ -129,14 +129,15 @@
 <strong>1
 个阴性对照</strong>（<code>no_error_control</code>）：行保持原样，用来测误报。</li>
 <li>
-<strong>16 个错误类型</strong>。其中 <strong>14
-个在已提交的合成基准里注入</strong>（7,000 行，5,391 行被注入错误，
-1,609
-行为干净对照）。另外两个不在这次跑里：<code>awake_misread_as_waso</code>
+<strong>16 个错误类型</strong>。其中 <strong>13
+个在已提交的合成基准里注入</strong>（7,000 行，5,110 行被注入错误，
+1,890
+行为干净对照）。另外三个不在这次跑里：<code>sol_window_contradiction</code>
+已不再算错误（见下表）；<code>awake_misread_as_waso</code>
 只有文档、还没有注入函数； <code>awake_is_getup</code>
 是可选项，单独跑过（见下）。</li>
 </ul>
-<p>所以 README 里的”14 类错误”和<a href="validation-methodology-zh.html">验证方法学</a>里 2026-09-02
+<p>2026-12-09 之前基准注入 14 类。所以之前 README 里的”14 类错误”和<a href="validation-methodology-zh.html">验证方法学</a>里 2026-09-02
 重跑所说的 “15 类”是同一个基准：14
 个注入的错误类型；把干净对照也算一类就是 15。</p>
 </div>
@@ -166,7 +167,7 @@
 </tbody>
 </table>
 <p>第三类来源是普通人填表时的行为：AM/PM
-选错、把起床时间填成下床时间、在问时长的地方打了钟点。
+选错、把醒来时间填成下床时间、在问时长的地方打了钟点。
 已发表研究给了比率的，在下面注明；没有的，清单照实说，不补数字。</p>
 </div>
 <div class="section level2">
@@ -205,7 +206,7 @@
 <td><code>adjacent_swap_sleep_awake</code></td>
 <td>入睡和最后醒来对调，间隔不到 3 小时</td>
 <td>observed, literature</td>
-<td>第 4 步换回来</td>
+<td>标记审核，不换回；基准里 400 条全部被标记，没有一条被恢复</td>
 </tr>
 <tr class="even">
 <td><code>adjacent_swap_awake_getup</code></td>
@@ -217,7 +218,8 @@
 <td><code>adjacent_swap_large_gap_left_clean</code></td>
 <td>对调且间隔超过 3 小时，换序规则有意不碰</td>
 <td>observed, blind_spot</td>
-<td>交给顺序检查去标记</td>
+<td>交给顺序检查去标记；基准里 400 条中 243 条最终为真值，157
+条被标记</td>
 </tr>
 <tr class="even">
 <td><code>compound_ampm_and_swap</code></td>
@@ -262,13 +264,14 @@
 <td>在问入睡潜伏期的地方打了钟点</td>
 <td>observed, blind_spot</td>
 <td>第 1.5 步检查；1.8.0 起第 6.5
-步在所填时间贴近记录的入睡时间时重算潜伏期</td>
+步在所填时间贴近记录的入睡时间时重算潜伏期；与当晚上床或睡觉时间完全相同的值标记待审</td>
 </tr>
 <tr class="even">
 <td><code>field_misentry_waso</code></td>
 <td>在问入睡后清醒时间的地方打了钟点</td>
 <td>blind_spot</td>
-<td>第 1.5 步检查；1.8.0 起像钟点的值置为缺失</td>
+<td>第 1.5 步检查；1.8.0
+起像钟点的值置为缺失；与当晚最终醒来或下床时间完全相同的值标记待审</td>
 </tr>
 <tr class="odd">
 <td><code>format_no_colon</code></td>
@@ -286,7 +289,8 @@
 <td><code>mmss_confusion</code></td>
 <td>很短的时长，文本可以读成分:秒</td>
 <td>observed</td>
-<td>MM:SS 规则可能读错；该条被标记审核</td>
+<td>MM:SS 规则可能读错；基准里 400 条中 363 条读对，28 条被标记，9
+条被改成错误值</td>
 </tr>
 <tr class="even">
 <td><code>implausible_duration</code></td>
@@ -298,13 +302,15 @@
 <td><code>cross_participant_spike</code></td>
 <td>格式正确，但远超本人通常范围</td>
 <td>observed</td>
-<td>第 8.5 步</td>
+<td>第 8.5 步标记；基准里 310 条中 257 条被标记，53 条最终为错误值</td>
 </tr>
 <tr class="even">
 <td><code>sol_window_contradiction</code></td>
 <td>所报潜伏期放不进上床与入睡之间</td>
 <td>observed, blind_spot</td>
-<td>第 8 步标记</td>
+<td>2026-12-09
+起不再算错误：睡觉时间这一题问的是开始尝试入睡的时间（Carney et al.,
+2012），所以不拿 SOL 和这个间隔比较；不再注入</td>
 </tr>
 </tbody>
 </table>
@@ -368,7 +374,7 @@
 </tbody>
 </table>
 <p>包里的 <code><a href="../reference/classify_reversals.html">classify_reversals()</a></code>
-把每一晚归入其中一类，<code><a href="../reference/reversal_summary.html">reversal_summary()</a></code> 统计数量，图 33
+把每一晚归入其中一类，<code><a href="../reference/reversal_summary.html">reversal_summary()</a></code> 统计数量，F17
 画出结果。 具体类别和阈值见函数帮助。</p>
 <p>研究数据里，自动规则修好了 140 晚中的 89 晚，人工审核修了另 49
 晚。入睡一栏差 12 小时和一对对调， 规则几乎全中；上床差 12
@@ -378,15 +384,17 @@
 <h2 id="基准和外部比率给出了什么">基准和外部比率给出了什么<a class="anchor" aria-label="anchor" href="#%E5%9F%BA%E5%87%86%E5%92%8C%E5%A4%96%E9%83%A8%E6%AF%94%E7%8E%87%E7%BB%99%E5%87%BA%E4%BA%86%E4%BB%80%E4%B9%88"></a>
 </h2>
 <ul>
-<li>已提交的合成基准里，“检出”指这一行被标记，不是数值被恢复。修正另外按类型报告，见
-<a href="validation-methodology-zh.html">验证报告</a>。</li>
+<li>已提交的合成基准里，“检出”指这一行被标记或数值被恢复到真值；被改成错误值的行算漏检。修正另外按类型报告，见
+<a href="https://github.com/cyracaid/sleepdiary-cleaner/blob/main/VALIDATION_REPORT-zh.md" class="external-link">验证报告</a>里的分类别表。</li>
 <li>两项已发表研究给出的比率不来自本项目数据。SHUTi 报告 45,598
 份日记中有 487 份（1.07%） 需要日期或 AM/PM 修正。RESTING（3,382
-个日记日）报告起床时间与下床时间混淆是最常见的录入错误 （150
+个日记日）报告醒来时间与下床时间混淆是最常见的录入错误 （150
 个日记日），另有 28 个 AM/PM 错误。据此建了两种按 5%
-行数的错误混合，注入本项目的合成日记数据。
-第一种（醒来与下床对调）：每个被注入的行都被修正。第二种（下床时间填进两栏）：一个都没检出，
-因为相等的时间是合法的；在所述假设下，它可能带来的平均总睡眠时间偏差上限约
+行数的错误混合，注入本项目的合成日记数据。 第一种（醒来与下床对调）：282
+对对调全部被修正；混合里另有 68 条 AM/PM 行，40 条被修正、28 条被标记。
+第二种（下床时间填进两栏）：这 236
+行一个都没检出，因为相等的时间是合法的（其 68 条 AM/PM
+行结果与第一种相同）；在所述假设下，它可能带来的平均总睡眠时间偏差上限约
 0.8 分钟。 两种混合都没有改动干净行。</li>
 </ul>
 </div>
@@ -420,7 +428,10 @@
 </tr>
 <tr class="odd">
 <td>外部比率的混合</td>
-<td><code>validation/synthetic/prevalence_grid.R</code></td>
+<td>
+<code>validation/synthetic/prevalence_grid.R</code>，按形式拆分见
+<code>external_mix_by_form.R</code>
+</td>
 </tr>
 <tr class="even">
 <td>顺序颠倒的分类</td>

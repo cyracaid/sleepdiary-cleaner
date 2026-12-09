@@ -32,3 +32,22 @@ step_process_timestamps(
 ## Value
 
 A `sleep_diary` object.
+
+## Examples
+
+``` r
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+owd <- setwd(tempdir())
+x <- new_sleep_diary(raw, cfg = cfg)
+x <- step_process_timestamps(x)
+#>   [log_step 2   ] Process timestamps                     n=280 | computable: field_misentry
+setwd(owd)
+x
+#> <sleep_diary> after step 2 (Process timestamps)
+#>   280 records x 34 columns  |  316 ms
+#>   new columns: time_bed_am_hhmm_ampm, time_bed_am_checkforerrors, time_sleep_am_hhmm_ampm, time_sleep_am_checkforerrors (+4 more)
+#>   chain: 1 step(s) recorded
+x$step$label
+#> [1] "Process timestamps"
+```

@@ -150,11 +150,24 @@ adjust thresholds without modifying any R code.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.copy</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"config_template.yaml"</span>, package <span class="op">=</span> <span class="st">"sleepcleanr"</span><span class="op">)</span>,</span>
 <span>          <span class="st">"my_study.yaml"</span><span class="op">)</span></span></code></pre></div>
 <p><strong>Step 2: Edit <code>my_study.yaml</code></strong></p>
-<p>The file starts with the only two things you must change:</p>
+<p>The file starts with the <code>data</code> section. Check all four
+settings:</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">data</span><span class="kw">:</span></span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="at">  </span><span class="fu">files</span><span class="kw">:</span></span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="at">    </span><span class="fu">main</span><span class="kw">:</span><span class="at"> </span><span class="st">"your_data.rds"</span><span class="co">        # Your sleep diary file (.rds or .csv)</span></span>
-<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="at">    </span><span class="fu">extra</span><span class="kw">:</span><span class="at"> </span><span class="st">""</span><span class="co">                    # Leave empty unless StartDate lives in a separate file</span></span></code></pre></div>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="at">  </span><span class="fu">tag</span><span class="kw">:</span><span class="at"> </span><span class="st">"real"</span><span class="co">                    # real (participant data), synth (synthetic or test data) or unknown</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="at">  </span><span class="fu">timezone</span><span class="kw">:</span><span class="at"> </span><span class="st">"America/Los_Angeles"</span><span class="co"> # IANA time zone the diary times were written in</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="at">  </span><span class="fu">files</span><span class="kw">:</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="at">    </span><span class="fu">main</span><span class="kw">:</span><span class="at"> </span><span class="st">"your_data.rds"</span><span class="co">        # Your sleep diary file (.rds or .csv)</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="at">    </span><span class="fu">extra</span><span class="kw">:</span><span class="at"> </span><span class="st">""</span><span class="co">                    # Leave empty unless StartDate lives in a separate file</span></span></code></pre></div>
+<ul>
+<li>
+<code>tag</code> decides where figures go: only <code>real</code>
+goes under <code>output/</code>. If it is empty, an interactive run asks
+and a script stops with a message.</li>
+<li>
+<code>timezone</code> is the zone every diary time is parsed in
+(since 1.9.0). A study collected outside the US Pacific zone must set
+it, or its times are read as Pacific time.</li>
+</ul>
 <p>Three common scenarios: - <strong>Everything in one file</strong>
 (most datasets): <code>main: "my_data.rds"</code>,
 <code>extra: ""</code> - <strong>Data split across two files</strong>:
@@ -208,14 +221,22 @@ populations.</p>
 <div class="section level3">
 <h3 id="timestamp-format">Timestamp Format<a class="anchor" aria-label="anchor" href="#timestamp-format"></a>
 </h3>
+<p>Clock times are read as 12-hour <code>HH:MM</code> values, each with
+its own AM/PM column (<code>time_bed_am_hhmm</code> +
+<code>time_bed_am_ampm</code>, and so on). The only timestamp-format key
+the code reads is:</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">timestamp</span><span class="kw">:</span></span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="at">  </span><span class="fu">input_format</span><span class="kw">:</span><span class="at"> </span><span class="st">"hh:mm AM/PM"</span><span class="co">   # or "HH:MM", "HH:MM:SS"</span></span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="at">  </span><span class="fu">ampm</span><span class="kw">:</span></span>
-<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="at">    </span><span class="fu">enabled</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
-<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="at">    </span><span class="fu">pm_keywords</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="st">"PM"</span><span class="kw">,</span><span class="at"> </span><span class="st">"pm"</span><span class="kw">]</span></span></code></pre></div>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="at">  </span><span class="fu">ampm</span><span class="kw">:</span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="at">    </span><span class="fu">enabled</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span><span class="co">   # false: the schema check no longer requires the AM/PM columns</span></span></code></pre></div>
+<p>It is read by the schema check only. The time parser still skips any
+time whose AM/PM column is missing, so <code>false</code> does not make
+24-hour data usable. The keys <code>timestamp.input_format</code>,
+<code>timestamp.ampm.pm_keywords</code> and
+<code>timestamp.ampm.am_keywords</code>, which the bundled default
+config still contains, are not read by any code.</p>
 <p><strong>Step 3: Run with your configuration</strong></p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/run_pipeline.html">run_pipeline</a></span><span class="op">(</span>config <span class="op">=</span> <span class="st">"my_study_config.yaml"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/run_pipeline.html">run_pipeline</a></span><span class="op">(</span>config <span class="op">=</span> <span class="st">"my_study.yaml"</span><span class="op">)</span></span></code></pre></div>
 <p>All pipeline scripts automatically read the config; no R code changes
 needed.</p>
 </div>
@@ -269,7 +290,7 @@ duration_totalmin_waso_estimate_am</td>
 <tr class="even">
 <td>Nap/Exercise</td>
 <td>duration_totalmin_napstoday_PM,
-exercise_PM_totalmin_[Light|Moderate|Vigorous|Strength]</td>
+exercisetoday_PM_totalmin_[Light|Moderate|Vigorous|Strength]</td>
 <td>Self-reported nap and exercise durations</td>
 </tr>
 <tr class="odd">
@@ -334,6 +355,23 @@ cannabis_amount_pm_doses</td>
 </tr>
 </tbody>
 </table>
+<p>The engine reads these columns from the two timestamp files:</p>
+<ul>
+<li>
+<strong>Error file</strong>: <code>column_to_correct</code> and
+<code>correct_value</code>, plus <code>column_to_correct_2</code> and
+<code>correct_value_2</code> for a second change in the same row.</li>
+<li>
+<strong>Unusual file</strong>: <code>column_to_adjust</code> and
+<code>correction_value</code>, plus <code>column_to_adjust_2</code> and
+<code>correction_value_2</code>.</li>
+</ul>
+<p>The Step 5 <code>[NEW]</code> worksheets already carry the first pair
+of these columns. To blank a time, write <code>Set to missing</code> as
+the value. Do not write <code>NA</code>: <code><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv()</a></code> turns a
+cell that says NA into an empty cell, and an empty value is not applied.
+The full format, with every accepted value, is in <a href="interpreting-output.html">Reading the output and the review loop,
+§2</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="rules-you-can-change">Rules you can change<a class="anchor" aria-label="anchor" href="#rules-you-can-change"></a>
@@ -355,10 +393,15 @@ prints the values it used and saves them in
 <span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="at">      </span><span class="fu">awake_to_getup_max_hours</span><span class="kw">:</span><span class="at"> </span><span class="dv">3</span></span>
 <span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="fu">review</span><span class="kw">:</span></span>
 <span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a><span class="at">  </span><span class="fu">clean_categories</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="st">"clean"</span><span class="kw">,</span><span class="at"> </span><span class="st">"equal_time_ok"</span><span class="kw">,</span><span class="at"> </span><span class="st">"reasonable_unusual"</span><span class="kw">]</span><span class="co">   # what "now passes" means in the status table</span></span>
-<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a><span class="fu">manual_corrections</span><span class="kw">:</span></span>
-<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a><span class="at">  </span><span class="fu">manual_overrides_parser</span><span class="kw">:</span><span class="at"> </span><span class="ch">false</span><span class="co">    # true: a manual sleep-metric-duration row wins over the interval parser</span></span>
-<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a><span class="fu">second_review</span><span class="kw">:</span></span>
-<span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a><span class="at">  </span><span class="fu">on_invalid_rows</span><span class="kw">:</span><span class="at"> skip</span><span class="co">             # skip: leave out second-review rows whose pid/day_num is not a number and list them; stop: stop the run</span></span></code></pre></div>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a><span class="fu">timestamp</span><span class="kw">:</span></span>
+<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a><span class="at">  </span><span class="fu">interval</span><span class="kw">:</span><span class="co">                         # a self-reported duration above its ceiling goes to review</span></span>
+<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a><span class="at">    </span><span class="fu">max_plausible_minutes</span><span class="kw">:</span><span class="at"> </span><span class="dv">10000</span><span class="co">    # any duration</span></span>
+<span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a><span class="at">    </span><span class="fu">max_nap_minutes</span><span class="kw">:</span><span class="at"> </span><span class="dv">720</span><span class="co">            # naps (12 hours)</span></span>
+<span id="cb9-18"><a href="#cb9-18" tabindex="-1"></a><span class="at">    </span><span class="fu">max_exercise_minutes</span><span class="kw">:</span><span class="at"> </span><span class="dv">360</span><span class="co">       # each exercise column (6 hours)</span></span>
+<span id="cb9-19"><a href="#cb9-19" tabindex="-1"></a><span class="fu">manual_corrections</span><span class="kw">:</span></span>
+<span id="cb9-20"><a href="#cb9-20" tabindex="-1"></a><span class="at">  </span><span class="fu">manual_overrides_parser</span><span class="kw">:</span><span class="at"> </span><span class="ch">false</span><span class="co">    # true: a manual sleep-metric-duration row wins over the interval parser</span></span>
+<span id="cb9-21"><a href="#cb9-21" tabindex="-1"></a><span class="fu">second_review</span><span class="kw">:</span></span>
+<span id="cb9-22"><a href="#cb9-22" tabindex="-1"></a><span class="at">  </span><span class="fu">on_invalid_rows</span><span class="kw">:</span><span class="at"> skip</span><span class="co">             # skip: leave out second-review rows whose pid/day_num is not a number and list them; stop: stop the run</span></span></code></pre></div>
 <p>A value that is present but not a single number stops the run with a
 message; it is never replaced silently.</p>
 <p>Where these defaults come from: the Step 5 limits (7, 7 and 24 hours
@@ -368,6 +411,10 @@ values since the first release (July 2026) until they became
 configuration. To reproduce the study’s results, keep the defaults. All
 thresholds, with their rationale, are on the <a href="https://cyracaid.github.io/sleepdiary-cleaner/THRESHOLDS.html">Thresholds</a>
 page.</p>
+<p>The three <code>timestamp.interval</code> ceilings have taken effect
+since 1.10.0; before that, Step 3 used the fixed values 10000, 720 and
+360 minutes and ignored the keys. The defaults are the same values, so a
+run with the default configuration gives the same results.</p>
 <p>The keys <code>classification.temporal.*</code> that older default
 configs contained were never read by the code and have been removed.</p>
 </div>
@@ -432,6 +479,13 @@ run. They hold real participant rows; never commit them. Details:
 </tr></thead>
 <tbody>
 <tr class="odd">
+<td><code>cross_participant_field_misentries.csv</code></td>
+<td>Step 1.5</td>
+<td>Rows where a clock time (bedtime or sleep onset for SOL, awakening
+or get-up for WASO) was typed into the SOL or WASO field. Checked on the
+raw data</td>
+</tr>
+<tr class="even">
 <td><code>[NEW]manual_error_correction_review.csv</code></td>
 <td>Step 5, rewritten after Step 8.5</td>
 <td>One status table: every Step 5 <code>error</code> row plus records
@@ -439,47 +493,42 @@ that became errors after the corrections, each with
 <code>status_after_corrections</code>, <code>in_manual_file</code>,
 category before/after and Step 8 flags</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>[NEW]manual_unusual_review.csv</code></td>
 <td>Step 5</td>
 <td>
 <code>unusual</code> records for a person to fill in</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>review_status.csv</code></td>
 <td>After Step 8.5</td>
 <td>Both worksheets in one table, each row <code>needs_review</code> /
 <code>not_incorporated</code> / <code>incorporated</code> by the
 config’s <code>review:</code> rules</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>manual_error_correction_updated.csv</code></td>
 <td>Step 6</td>
 <td>Record of the corrections applied: your
 <code>manual_error_corrections.csv</code> as the pipeline incorporated
 it, <code>manually_corrected</code> marks the rows actually used</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>reasonable_unusual_records.csv</code></td>
 <td>Step 6</td>
 <td>
 <code>unusual</code> rows accepted as “reasonable unusual
 record”</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>cross_participant_flagged_rows.csv</code></td>
 <td>Step 8.5</td>
 <td>Days far from the participant’s own median SOL/WASO</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>cross_participant_suspicious_slices.csv</code></td>
 <td>Step 8.5</td>
 <td>All days of the participants in the file above, for context</td>
-</tr>
-<tr class="even">
-<td><code>cross_participant_field_misentries.csv</code></td>
-<td>Step 8.5</td>
-<td>Rows where SOL/WASO looks typed into another time field</td>
 </tr>
 </tbody>
 </table>

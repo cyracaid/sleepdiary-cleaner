@@ -140,7 +140,8 @@ Sleep Time）、<strong>SE</strong>（睡眠效率，Sleep Efficiency）。下�
                                                                                              (读取 manual_error_corrections.csv)
                                                                                                       │
                                                                                              Step 6.5: 应用时长修正
-                                                                                             (nap, exercise, SOL/WASO corrections)
+                                                                                             (nap, exercise, SOL/WASO corrections,
+                                                                                              SOL/WASO 文本的时钟时间规则)
                                                                                                       │
                                                                                              Step 7: 计算睡眠指标
                                                                                              (TST, SOL, WASO, SE, TIB)
@@ -251,7 +252,8 @@ vignette）。这是管线 真正干活的部分——上面的步骤是围绕�
 <td><strong>自由文本时长解析</strong></td>
 <td>SOL/WASO 以文本输入（<code>90:00</code> 意为 90
 分钟、<code>0130</code>、<code>p</code> 表 0）</td>
-<td>FLAG（时钟形态永不自动修）</td>
+<td>FLAG；自 1.8.0 起，Step 6.5
+的时钟时间规则会处理其中一小部分像时钟时间的条目（见下）</td>
 </tr>
 <tr class="even">
 <td><strong>内部一致性检查</strong></td>
@@ -280,6 +282,16 @@ vignette）。这是管线 真正干活的部分——上面的步骤是围绕�
 </tr>
 </tbody>
 </table>
+<p><strong>时钟时间规则（Step 6.5，自 1.8.0 起）。</strong>
+只看解析器已经重新解读过（MM:SS 或 <code>dd:00</code>）的 SOL/WASO
+文本，人工修正过的行一律不碰。SOL 填的是入睡时刻（与记录的 入睡时间相差
+5 分钟以内，且在就寝后 0–60 分钟）→ 重算为该时刻减就寝时间；SOL 填
+的是就寝时刻、以及看起来是时钟时间的 WASO → 置为缺失；以
+<code>:00</code> 结尾的文本仍按 分钟读；其余保持解析值，仍由 Step 8
+标记。每个判定写入
+<code>output/duration_clock_rule_log.csv</code>。阈值：<code>duration_clock_rule.tolerance_min</code>、
+<code>window_min</code>、<code>near_min</code>；<code>duration_clock_rule.enabled = FALSE</code>
+可关闭。</p>
 <p><strong>决策三态：</strong></p>
 <table class="table">
 <colgroup>
@@ -339,7 +351,10 @@ vignette 第 7 步）。</p>
 <tr class="odd">
 <td><code>flag_severity</code></td>
 <td>Step 7（指标）</td>
-<td>Clean, Minor（1 标记）, Major（2+ 标记）</td>
+<td>
+<code>Clean</code>, <code>Minor issues (1 flag)</code>,
+<code>Major issues (2+ flags)</code>
+</td>
 </tr>
 <tr class="even">
 <td><code>checkforerrors_summary</code></td>
@@ -366,11 +381,11 @@ CLEAN</td>
 <tbody>
 <tr class="odd">
 <td><code>pipeline_cleaning/</code></td>
-<td>管线流程图、数据质量仪表板、标记构成、逐被试标记率、步骤标记账本</td>
+<td>F01–F21：管线流程图、数据质量仪表板、标记构成、逐被试标记率、步骤标记账本（F01–F16）；按机制分的顺序颠倒夜晚及修正前后（F17、F21）、时钟时间规则结果（F18、F19）、合成测试中的颠倒形式（F20）</td>
 </tr>
 <tr class="even">
 <td><code>research_ready/</code></td>
-<td>修正影响（前后对比）、睡眠变量分布、知觉偏差、物质使用、睡眠规律性、相关矩阵</td>
+<td>F22–F37：修正影响（前后对比）、睡眠变量分布、知觉偏差、物质使用、睡眠规律性、相关矩阵</td>
 </tr>
 </tbody>
 </table>
@@ -402,7 +417,7 @@ CLEAN</td>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">clean_data</span> <span class="op">&lt;-</span> <span class="va">corrected_ema_data</span><span class="op">[</span><span class="va">corrected_ema_data</span><span class="op">$</span><span class="va">data_category</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"clean"</span>, <span class="st">"equal_time_ok"</span><span class="op">)</span>, <span class="op">]</span></span></code></pre></div>
 <p><strong>一个例外：</strong>
-四个睡眠时间戳全部缺失的记录（<code>data_category = "skipped_na"</code>）保留在文件里，但
+四个睡眠时间戳（就寝、入睡、醒来、起床）中任一缺失的记录（<code>data_category = "skipped_na"</code>）保留在文件里，但
 TST/SOL/WASO 指标是
 <code>NA</code>——时间戳缺失无法计算睡眠指标。它们可用于依从性/流失分析（如”每个被试完成了多少天”），但不能用于睡眠指标分析。</p>
 <table class="table">

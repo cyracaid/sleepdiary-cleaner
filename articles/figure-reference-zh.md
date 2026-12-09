@@ -91,10 +91,10 @@ QC。这里出现的每个图号（比如 “F01”、“F09”）都是文件�
 | 步骤 | 图（卡片） | 应该长这样 | 若不是？ |
 |:--:|----|----|----|
 | 1 | **F01 管线记录流** (§4) | 流程平缓收窄；Clean 占主导；Error + Unusual 很小（\< 5%） | 0 处有尖峰或 Error/Unusual 占比巨大 → 上游解析/AM-PM 失败 |
-| 2 | **F15 逐步标记账本** (§4) | Corrected 柱只在 Step 6.5 出现，之后持平 | Step 6.5 之后再变化 = 不稳定 |
-| 3 | **F14 自动检测仪表板** (§4) | 标记计数与 `correction_status_final.csv` 一致 | 不一致 = 错位 |
+| 2 | **F15 逐步标记账本** (§4) | 这是一张表：Corrected 列只在 Step 6 和 Step 6.5（两个修正步骤）变化；每一列在首次出数的那一步之后都保持不变 | Step 6.5 之后再变化 = 不稳定 |
+| 3 | **F14 自动检测仪表板** (§4) | 总记录数和人工修正数与 `correction_status_final.csv` 的 `n_total`、`n_corrected` 一致（被标记数是未处理的待审队列，那里没有对应列） | 不一致 = 错位 |
 | 4 | **F23 睡眠变量分布** (§5) | TST 峰值在 6–8 h，SOL 右偏，WASO \< 60，SE \> 85% | SOL 平/双峰 = AM/PM 混淆未修正 |
-| 5 | **F06 错误类别分布** (§4) | 多数记录 Clean/Minor；Error+Unusual \< 5% | 偏高 → 审查人工 CSV |
+| 5 | **F06 错误类别分布** (§4) | 一两个类别（通常是 Metric Threshold 或某个 Temporal 类别）占了被标记记录的大头；副标题里的总数只占全部记录的一小部分 | Timestamp Format 或 Interval Format 的柱子很高 = 时间用了非标准格式填写；先检查解析规则 |
 
 ## 2. 输出文件夹里有什么
 
@@ -135,51 +135,54 @@ QC。这里出现的每个图号（比如 “F01”、“F09”）都是文件�
 
 | \# | 论文图 | 用途 | 文件 | 代码来源 | 卡片 | 最后核对 |
 |----|:--:|----|----|----|----|----|
-| **F01** | 图 1 | Methods | `pipeline_cleaning/F01.png` | `sleep_visualization.R:940` | [§4 · 管线记录流](#c-01) | 2026-11-24 |
-| **F02** | 图 S1 | Supplement | `pipeline_cleaning/F02.png` | `sleep_visualization.R:1425` | [§4 · 修正后睡眠时长](#c-06) | 2026-11-24 |
-| **F03** | 图 S2 | Supplement | `pipeline_cleaning/F03.png` | `sleep_visualization.R:1494` | [§4 · 标记构成堆叠图](#c-07) | 2026-11-24 |
-| **F04** | 图 S3 | Supplement | `pipeline_cleaning/F04.png` | `sleep_visualization.R:1604` | [§4 · 极端睡眠时长](#c-10) | 2026-11-24 |
-| **F05** | 图 S4 | Supplement | `pipeline_cleaning/F05.png` | `sleep_visualization.R:1691` | [§4 · 标记共现图](#c-11) | 2026-11-24 |
-| **F06** | 图 S5 | Supplement | `pipeline_cleaning/F06.png` | `sleep_visualization.R:1881` | [§4 · 错误类别分布](#c-13) | 2026-11-24 |
-| **F07** | 图 S6 | Supplement | `pipeline_cleaning/F07.png` | `sleep_visualization.R:1964` | [§4 · 相邻时间戳间隔](#c-13b) | 2026-11-24 |
-| **F08** | 图 S7 | Supplement | `pipeline_cleaning/F08.png` | `sleep_visualization.R:2037` | [§4 · 检测结果热力图](#c-13c) | 2026-11-24 |
-| **F09** | 图 S8 | Supplement | `pipeline_cleaning/F09.png` | `sleep_visualization.R:2084` | [§4 · 阈值 vs 测量噪声](#c-13d) | 2026-11-24 |
-| **F10** | 图 S9 | Supplement | `pipeline_cleaning/F10.png` | `sleep_visualization.R:2155` | [§4 · 修正前睡眠时长](#c-14) | 2026-11-24 |
-| **F11** | 图 S10 | Supplement | `pipeline_cleaning/F11.png` | `sleep_visualization.R:2241` | [§4 · 错误时间线](#c-15) | 2026-11-24 |
-| **F12** | 图 S11 | Supplement | `pipeline_cleaning/F12.png` | `sleep_visualization.R:2332` | [§4 · 常见错误模式](#c-16) | 2026-11-24 |
-| **F13** | 图 S12 | Supplement | `pipeline_cleaning/F13.png` | `sleep_visualization.R:2411` | [§4 · 标记率最高的参与者](#c-17) | 2026-11-24 |
-| **F14** | 图 S13 | Supplement | `pipeline_cleaning/F14.png` | `sleep_visualization.R:2513` | [§4 · 自动检测仪表板](#c-18) | 2026-11-24 |
+| **F01** | 图 1 | Methods | `pipeline_cleaning/F01.png` | `sleep_visualization.R:958` | [§4 · 管线记录流](#c-01) | 2026-11-24 |
+| **F02** | 图 S1 | Supplement | `pipeline_cleaning/F02.png` | `sleep_visualization.R:1443` | [§4 · 修正后睡眠时长](#c-06) | 2026-11-24 |
+| **F03** | 图 S2 | Supplement | `pipeline_cleaning/F03.png` | `sleep_visualization.R:1512` | [§4 · 标记构成堆叠图](#c-07) | 2026-11-24 |
+| **F04** | 图 S3 | Supplement | `pipeline_cleaning/F04.png` | `sleep_visualization.R:1622` | [§4 · 极端睡眠时长](#c-10) | 2026-11-24 |
+| **F05** | 图 S4 | Supplement | `pipeline_cleaning/F05.png` | `sleep_visualization.R:1709` | [§4 · 标记共现图](#c-11) | 2026-11-24 |
+| **F06** | 图 S5 | Supplement | `pipeline_cleaning/F06.png` | `sleep_visualization.R:1899` | [§4 · 错误类别分布](#c-13) | 2026-11-24 |
+| **F07** | 图 S6 | Supplement | `pipeline_cleaning/F07.png` | `sleep_visualization.R:1982` | [§4 · 相邻时间戳间隔](#c-13b) | 2026-11-24 |
+| **F08** | 图 S7 | Supplement | `pipeline_cleaning/F08.png` | `sleep_visualization.R:2055` | [§4 · 检测结果热力图](#c-13c) | 2026-11-24 |
+| **F09** | 图 S8 | Supplement | `pipeline_cleaning/F09.png` | `sleep_visualization.R:2102` | [§4 · 阈值 vs 测量噪声](#c-13d) | 2026-11-24 |
+| **F10** | 图 S9 | Supplement | `pipeline_cleaning/F10.png` | `sleep_visualization.R:2173` | [§4 · 修正前睡眠时长](#c-14) | 2026-11-24 |
+| **F11** | 图 S10 | Supplement | `pipeline_cleaning/F11.png` | `sleep_visualization.R:2259` | [§4 · 错误时间线](#c-15) | 2026-11-24 |
+| **F12** | 图 S11 | Supplement | `pipeline_cleaning/F12.png` | `sleep_visualization.R:2350` | [§4 · 常见错误模式](#c-16) | 2026-11-24 |
+| **F13** | 图 S12 | Supplement | `pipeline_cleaning/F13.png` | `sleep_visualization.R:2429` | [§4 · 标记率最高的参与者](#c-17) | 2026-11-24 |
+| **F14** | 图 S13 | Supplement | `pipeline_cleaning/F14.png` | `sleep_visualization.R:2531` | [§4 · 自动检测仪表板](#c-18) | 2026-11-24 |
 | **F15** | 图 S14 | Supplement | `pipeline_cleaning/F15.png` | `figure12_step_flag_table.R:15` | [§4 · 逐步标记账本](#c-a1) | 2026-11-24 |
-| **F16** | 图 S15 | Supplement | `pipeline_cleaning/F16.png` | `sleep_visualization.R:2683` | [§4 · 值得二次检查的参与者](#c-p26) | 2026-11-24 |
-| **F17** | 图 S20 | Supplement | `pipeline_cleaning/F17.png` | `sleep_visualization.R:3296` | [§4 · 时间顺序反了的夜晚，按机制](#c-f17) | 2026-11-24 |
-| **F18** | 图 S21 | Supplement | `pipeline_cleaning/F18.png` | `sleep_visualization.R:3358` | [§4 · 钟点规则的处理结果](#c-f18) | 2026-11-24 |
-| **F19** | 图 S22 | Supplement | `pipeline_cleaning/F19.png` | `sleep_visualization.R:3391` | [§4 · 像钟点的 SOL 与本人时间](#c-f19) | 2026-11-24 |
-| **F20** | 图 S23 | Supplement | `pipeline_cleaning/F20.png` | `sleep_visualization.R:3443` | [§4 · 合成测试里的反序形态](#c-f20) | 2026-11-24 |
-| **F21** | 图 S24 | Supplement | `pipeline_cleaning/F21.png` | `sleep_visualization.R:3568` | [§4 · 顺序颠倒的夜晚，改正前后](#c-f21) | 2026-11-24 |
-| **F22** | 图 2 | Methods | `research_ready/F22.png` | `sleep_visualization.R:1094` | [§5 · 修正影响](#c-02) | 2026-11-24 |
-| **F23** | 图 3 | Results | `research_ready/F23.png` | `sleep_visualization.R:1139` | [§5 · 睡眠变量分布](#c-02b) | 2026-11-24 |
-| **F24** | 图 4 | Results | `research_ready/F24.png` | `sleep_visualization.R:1190` | [§5 · TST 分布](#c-03) | 2026-11-24 |
-| **F25** | 图 5 | Results | `research_ready/F25.png` | `sleep_visualization.R:1245` | [§5 · 睡眠时长 vs 卧床时间](#c-04) | 2026-11-24 |
-| **F26** | 图 6 | Results | `research_ready/F26.png` | `sleep_visualization.R:1297` | [§5 · SOL vs 睡眠时长](#c-04b) | 2026-11-24 |
-| **F27** | 图 7 | Results | `research_ready/F27.png` | `sleep_visualization.R:1347` | [§5 · 睡眠变量的变异性](#c-05) | 2026-11-24 |
-| **F28** | 图 8 | Results | `research_ready/F28.png` | `sleep_visualization.R:1548` | [§5 · 就寝 vs 起床时间分布](#c-09) | 2026-11-24 |
-| **F29** | 图 9 | Results | `research_ready/F29.png` | `sleep_visualization.R:2741` | [§5 · SOL 感知偏差](#c-20) | 2026-11-24 |
-| **F30** | 图 10 | Results | `research_ready/F30.png` | `sleep_visualization.R:2799` | [§5 · WASO 感知偏差](#c-20b) | 2026-11-24 |
-| **F31** | 图 S16 | Supplement | `research_ready/F31.png` | `sleep_visualization.R:2871` | [§5 · 物质使用数据可得性](#c-21) | 2026-11-24 |
-| **F32** | 图 S17 | Supplement | `research_ready/F32.png` | `sleep_visualization.R:2974` | [§5 · 物质使用数值分布](#c-22) | 2026-11-24 |
-| **F33** | 图 S18 | Supplement | `research_ready/F33.png` | `sleep_visualization.R:3048` | [§5 · 咖啡因摄入](#c-23) | 2026-11-24 |
-| **F34** | 图 S19 | Supplement | `research_ready/F34.png` | `sleep_visualization.R:3083` | [§5 · 酒精摄入](#c-24) | 2026-11-24 |
-| **F35** | 图 11 | Results | `research_ready/F35.png` | `sleep_visualization.R:3147` | [§5 · 睡眠规律性——工作日 vs 周末](#c-r25) | 2026-11-24 |
-| **F36** | 图 12 | Results | `research_ready/F36.png` | `sleep_visualization.R:3200` | [§5 · 睡眠构成——TIB 拆分](#c-r26) | 2026-11-24 |
-| **F37** | 图 13 | Results | `research_ready/F37.png` | `sleep_visualization.R:3229` | [§5 · 睡眠指标相关矩阵](#c-r27) | 2026-11-24 |
+| **F16** | 图 S15 | Supplement | `pipeline_cleaning/F16.png` | `sleep_visualization.R:2701` | [§4 · 值得二次检查的参与者](#c-p26) | 2026-11-24 |
+| **F17** | 图 S20 | Supplement | `pipeline_cleaning/F17.png` | `sleep_visualization.R:3314` | [§4 · 时间顺序反了的夜晚，按机制](#c-f17) | 2026-11-24 |
+| **F18** | 图 S21 | Supplement | `pipeline_cleaning/F18.png` | `sleep_visualization.R:3376` | [§4 · 钟点规则的处理结果](#c-f18) | 2026-11-24 |
+| **F19** | 图 S22 | Supplement | `pipeline_cleaning/F19.png` | `sleep_visualization.R:3409` | [§4 · 像钟点的 SOL 与本人时间](#c-f19) | 2026-11-24 |
+| **F20** | 图 S23 | Supplement | `pipeline_cleaning/F20.png` | `sleep_visualization.R:3461` | [§4 · 合成测试里的反序形态](#c-f20) | 2026-11-24 |
+| **F21** | 图 S24 | Supplement | `pipeline_cleaning/F21.png` | `sleep_visualization.R:3586` | [§4 · 顺序颠倒的夜晚，改正前后](#c-f21) | 2026-11-24 |
+| **F22** | 图 2 | Methods | `research_ready/F22.png` | `sleep_visualization.R:1112` | [§5 · 修正影响](#c-02) | 2026-11-24 |
+| **F23** | 图 3 | Results | `research_ready/F23.png` | `sleep_visualization.R:1157` | [§5 · 睡眠变量分布](#c-02b) | 2026-11-24 |
+| **F24** | 图 4 | Results | `research_ready/F24.png` | `sleep_visualization.R:1208` | [§5 · TST 分布](#c-03) | 2026-11-24 |
+| **F25** | 图 5 | Results | `research_ready/F25.png` | `sleep_visualization.R:1263` | [§5 · 睡眠时长 vs 卧床时间](#c-04) | 2026-11-24 |
+| **F26** | 图 6 | Results | `research_ready/F26.png` | `sleep_visualization.R:1315` | [§5 · SOL vs 睡眠时长](#c-04b) | 2026-11-24 |
+| **F27** | 图 7 | Results | `research_ready/F27.png` | `sleep_visualization.R:1365` | [§5 · 睡眠变量的变异性](#c-05) | 2026-11-24 |
+| **F28** | 图 8 | Results | `research_ready/F28.png` | `sleep_visualization.R:1566` | [§5 · 就寝 vs 起床时间分布](#c-09) | 2026-11-24 |
+| **F29** | 图 9 | Results | `research_ready/F29.png` | `sleep_visualization.R:2759` | [§5 · SOL 感知偏差](#c-20) | 2026-11-24 |
+| **F30** | 图 10 | Results | `research_ready/F30.png` | `sleep_visualization.R:2817` | [§5 · WASO 感知偏差](#c-20b) | 2026-11-24 |
+| **F31** | 图 S16 | Supplement | `research_ready/F31.png` | `sleep_visualization.R:2889` | [§5 · 物质使用数据可得性](#c-21) | 2026-11-24 |
+| **F32** | 图 S17 | Supplement | `research_ready/F32.png` | `sleep_visualization.R:2992` | [§5 · 物质使用数值分布](#c-22) | 2026-11-24 |
+| **F33** | 图 S18 | Supplement | `research_ready/F33.png` | `sleep_visualization.R:3066` | [§5 · 咖啡因摄入](#c-23) | 2026-11-24 |
+| **F34** | 图 S19 | Supplement | `research_ready/F34.png` | `sleep_visualization.R:3101` | [§5 · 酒精摄入](#c-24) | 2026-11-24 |
+| **F35** | 图 11 | Results | `research_ready/F35.png` | `sleep_visualization.R:3165` | [§5 · 睡眠规律性——工作日 vs 周末](#c-r25) | 2026-11-24 |
+| **F36** | 图 12 | Results | `research_ready/F36.png` | `sleep_visualization.R:3218` | [§5 · 睡眠构成——TIB 拆分](#c-r26) | 2026-11-24 |
+| **F37** | 图 13 | Results | `research_ready/F37.png` | `sleep_visualization.R:3247` | [§5 · 睡眠指标相关矩阵](#c-r27) | 2026-11-24 |
 
 F05（标记共现图）在完整数据的标记列少于两列、或没有任何一对标记同时出现时跳过，原因会写在
-`figure_index.png` 顶部的红色区块里。F14、F15 和 F16
-在有东西可画时都会生成（见下面的卡片）；某次运行确实没东西可展示时（例如待审队列已清空，因为一切都已审查过），跳过原因会明确说明。
+`figure_index.png` 顶部的红色区块里。F06–F14
+只在待审队列里有记录时才画。队列为空时（例如一切都已审查过），这九张图都不画，红色区块也不给原因（显示
+“Reason not
+recorded”）；运行结束时控制台的汇总会说明队列为空以及原因。F15 和 F16
+缺失时同样显示 “Reason not recorded”，原因见它们各自的控制台输出。
 
 ### 3.1 图是怎么编号的
 
-- **只有一套编号：`F01`-`F37`。** 自 1.7.1
+- **只有一套编号：`F01`-`F37`。** 自 1.10.0
   起，文件名、图内标题、卡片标题和本索引里的编号是同一个数。没有缺号，也没有字母后缀：1.6.0
   重新分类时退役的编号已重新分配，而不是留空。
 - **按文件夹分族。** `pipeline_cleaning/` 放
@@ -229,7 +232,7 @@ F37，其余进补充材料的审计轨迹部分。** 每一张的图注都已�
 #### F01 · 管线记录流
 
 **文件** `pipeline_cleaning/F01.png` — 生成于
-`sleep_visualization.R:940`
+`sleep_visualization.R:958`
 
 **论文用途** Methods，图 1
 
@@ -308,7 +311,7 @@ unusual：审阅者标为合理的异常模式，算作有效。副标题给出�
 #### F02 · 修正后睡眠时长
 
 **文件** `pipeline_cleaning/F02.png` — 生成于
-`sleep_visualization.R:1425`
+`sleep_visualization.R:1443`
 
 **论文用途** Supplement，图 S1
 
@@ -365,7 +368,7 @@ Clean，不一样也不代表它们是错的。
 #### F03 · 标记构成堆叠图
 
 **文件** `pipeline_cleaning/F03.png` — 生成于
-`sleep_visualization.R:1494`
+`sleep_visualization.R:1512`
 
 **论文用途** Supplement，图 S2
 
@@ -401,8 +404,8 @@ Quality”。展示质量问题是否集中在极端时长处。
   每根柱子数的是睡眠时长落在该区间的记录数；颜色把每根柱子按严重程度拆开。
 - **被截掉的部分。** x 轴显示 0 到 16 小时；时长为 0 或 20
   小时及以上的记录没有画。
-- **角落里的框** 重复写明了阈值以及 Minor、Major
-  的记录数，所以不看本页也能读懂这张图。
+- **角落里的框** 以固定文字写出默认阈值（SE \< 70%、SOL \> 1 h、WASO \>
+  1.5 h），并给出本次运行的 Minor、Major 记录数。
 
 **常见问题**
 
@@ -418,8 +421,10 @@ Quality”。展示质量问题是否集中在极端时长处。
 
 可以改阈值吗？
 
-可以，在配置文件的 `classification.flag_severity.*`
-下。图角落的框读的是当前值，所以始终是对的。
+可以，在配置文件的 `classification.flag_severity.*` 下。颜色和 Minor /
+Major
+计数会跟着你设的值走，但角落框里的阈值是固定文字，仍显示默认值（70%、1
+h、1.5 h）。改了阈值的话，请在图注里写明。
 
 **论文图注**
 
@@ -431,7 +436,7 @@ Quality”。展示质量问题是否集中在极端时长处。
 #### F04 · 极端睡眠时长
 
 **文件** `pipeline_cleaning/F04.png` — 生成于
-`sleep_visualization.R:1604`
+`sleep_visualization.R:1622`
 
 **论文用途** Supplement，图 S3
 
@@ -492,7 +497,7 @@ TST = 0 或 24 小时的点，则指向解析失败。
 #### F05 · 标记共现图
 
 **文件** `pipeline_cleaning/F05.png` — 生成于
-`sleep_visualization.R:1691`
+`sleep_visualization.R:1709`
 
 **论文用途** Supplement，图 S4
 
@@ -612,14 +617,17 @@ SOL
 #### F06 · 错误类别分布
 
 **文件** `pipeline_cleaning/F06.png` — 生成于
-`sleep_visualization.R:1881`
+`sleep_visualization.R:1899`
 
 **论文用途** Supplement，图 S5
 
 **每部分是什么意思**
-自动检测的错误/审查类别柱状图，带计数和百分比标签。类别对应
-`auto_error_desc` 前缀（Temporal / Metrics / Amount / Interval /
-Timestamp）。
+自动检查待审队列里的记录，按错误类别一类一根柱子，带计数和百分比标签。类别最多
+11 个，由检查信息（`auto_error_desc`）决定：SOL Interval Format、WASO
+Interval Format、五个 Temporal 类别（Time Order、Sleep
+Latency、Awake-Getup、Duration \>24h、Unusual Pattern）、Metric
+Threshold、Timestamp Format、Substance Input，以及 Other Issue。它比 F14
+的六个大类分得更细。
 
 **健康外观** 一两个类别占大头（通常是 Metric Threshold 或
 Temporal），而且每个类别的绝对数量都不大——待审队列很短，原因集中在少数几种。
@@ -630,13 +638,18 @@ Temporal），而且每个类别的绝对数量都不大——待审队列很短
 **精确规则**
 
 - **柱子数的是什么。** 在做任何人工修正之前，Step 8
-  的自动检查标记出的记录，按问题种类分组。种类由检查信息的前缀决定：`[Temporal]`
-  时序问题，`[Metrics]` 指标阈值，`[Amount]` 数量/输入标记，`[Interval]`
-  时长格式，`[Timestamp]` 时间戳格式；其余为”Other”。
+  自动检查的待审队列里的记录，按问题种类分组。种类由检查信息决定，按下面的顺序判断，先匹配的为准：`[Interval]`
+  且含 SOL → SOL Interval Format；`[Interval]` 且含 WASO → WASO Interval
+  Format；`[Temporal] Error:` 且含
+  `order_error`、`bed_sleep`、`awake_getup` 或 `24h` → Temporal: Time
+  Order、Sleep Latency、Awake-Getup 或 Duration
+  \>24h；`[Temporal] Unusual:` → Temporal: Unusual Pattern；`[Metrics]`
+  → Metric Threshold；`[Timestamp]` → Timestamp Format；`[Amount]` →
+  Substance Input；其余 → Other Issue。
 - **副标题** 写明了喂给 Metric Threshold 这一组的指标规则：SOL 超过 120
   分钟、睡眠效率低于 0 或高于 100%、TST/TIB 比值低于 0.5。
 - **柱子下面的两张表**
-  解释类别：第一张列出每个类别、严重程度和通俗说明；第二张按检查结果给记录计数（比如
+  解释类别：第一张列出十个有名字的类别、严重程度和通俗说明；第二张按检查结果给记录计数（比如
   SELF_REPORTED_FLAG、CLEAN）。
 
 **常见问题**
@@ -656,19 +669,22 @@ Temporal），而且每个类别的绝对数量都不大——待审队列很短
 
 “Other Issue”是什么？
 
-它收集的是检查信息不以五个已知前缀之一开头的被标记记录。实际上这些通常是被”时长重新解读”检查标记出来的记录（信息前缀
+它收集的是检查信息不属于上面十个有名字类别中任何一个的被标记记录。实际上这些通常是被”时长重新解读”检查标记出来的记录（信息前缀
 `[DurationReinterp]`）：某个 SOL 或 WASO
 的值，可能是用错了格式填的（比如把”分:秒”当成了”时:分”）。
 
 **论文图注**
 
 > **Figure S5.**
-> 修正后自动检测流程标记的记录柱状图，按标记描述派生的六个审查类别分组：时序问题、指标问题、数量/录入标记、区间格式错误、时间戳格式错误、其他。计数是修正前的——展示的是管线要承担的负担。
+> 自动检查待审队列中记录的柱状图，按标记描述派生的最多十一个错误类别分组：SOL
+> 与 WASO
+> 区间格式、五个时序类别（时间顺序、入睡潜伏期、醒来到起床、时长超过 24
+> 小时、异常模式）、指标阈值、时间戳格式、物质摄入录入，以及其他。计数取自人工修正之前——展示的是审查要承担的负担。
 
 #### F07 · 相邻时间戳间隔
 
 **文件** `pipeline_cleaning/F07.png` — 生成于
-`sleep_visualization.R:1964`
+`sleep_visualization.R:1982`
 
 **论文用途** Supplement，图 S6
 
@@ -676,8 +692,10 @@ Temporal），而且每个类别的绝对数量都不大——待审队列很短
 awake→getup）之间的间隔小时数直方图，用的是**修正前的原始时间**。负间隔
 = 后一个事件的时钟时间早于前一个。0 处有竖直参考线。
 
-**健康外观** 多数间隔落在 +0.5 到 +2
-小时之间——正数表示事件顺序符合预期。有一小段负数尾巴是正常的：负间隔表示后一个事件的钟点比前一个还早，是顺序错误或
+**健康外观** 几乎所有间隔都是正数，表示事件顺序符合预期：bed→sleep 和
+awake→getup 的间隔大多在一两个小时以内，sleep→awake
+的间隔约为一夜的睡眠（约 6–10
+小时）。有一小段负数尾巴是正常的：负间隔表示后一个事件的钟点比前一个还早，是顺序错误或
 12 小时制 AM/PM 弄反的特征。
 
 **异常 →**
@@ -718,6 +736,10 @@ AM/PM
   小时的负值堆，指向顺序互换（由互换步骤修复）；在 ±12
   小时附近出现两个堆，指向把 PM 时间填成了 AM（由 12
   小时翻转步骤修复）。
+- **开关与跳过。** 只在待审队列里有记录（见 §3）且
+  `visualization.gap_analysis.enabled` 为 true（默认）时才画。开关为
+  false、或缺少原始时间列时，图不画，红色区块显示 “Reason not
+  recorded”；控制台那一行会说明是哪种情况。
 
 **常见问题**
 
@@ -747,7 +769,7 @@ AM/PM
 #### F08 · 检测结果热力图
 
 **文件** `pipeline_cleaning/F08.png` — 生成于
-`sleep_visualization.R:2037`
+`sleep_visualization.R:2055`
 
 **论文用途** Supplement，图 S7
 
@@ -765,14 +787,20 @@ AM/PM
 
 **精确规则**
 
-- **数据从哪来。**
-  合成错误注入基准（`validation/synthetic/results/detection_outcomes_v4_current.csv`）：把已知的错误注入干净数据，再在结果上跑管线。因为正确答案是已知的，每个结果都能被打上标签。
+- **数据从哪来。** 合成错误注入基准
+  `detection_outcomes_v4_current.csv`：把已知的错误注入干净数据，再在结果上跑管线。因为正确答案是已知的，每个结果都能被打上标签。这张表随包发在
+  `inst/extdata/`，先从已安装的包里读；仓库里的
+  `validation/synthetic/results/detection_outcomes_v4_current.csv`
+  是后备。
 - **一个格子是什么。** 对某种注入的错误类型，`n` 是注入的行数；格子是
   `count / n × 100`。所以每一行加起来约为 100%。
 - **五种结果。** `CORRECT` 修对了；`FLAGGED_UNRESOLVED`
   检测到但交给人处理、没有修；`MISREPAIRED` 修错了；`MISSED`
   没检测到；`NO_MATCH` 这条注入的行没能和管线输出里的某一行一一对上。
-- **文件缺失时**（工作目录里没有它），这张图会被跳过，原因显示在图索引的顶部。
+- **文件缺失时**（两处都没有），这张图会被跳过，原因连同查找过的路径显示在图索引的顶部。
+- **开关。** `visualization.detection_outcomes.enabled`（默认 true；F20
+  也用同一个开关）。为 false 时图不画，红色区块显示 “Reason not
+  recorded”。和 F06–F14 一样，F08 只在待审队列里有记录时才画（见 §3）。
 
 **常见问题**
 
@@ -801,7 +829,7 @@ MISSED：错误留在数据里没被发现。
 #### F09 · 阈值 vs 测量噪声
 
 **文件** `pipeline_cleaning/F09.png` — 生成于
-`sleep_visualization.R:2084`
+`sleep_visualization.R:2102`
 
 **论文用途** Supplement，图 S8
 
@@ -830,6 +858,10 @@ Bland-Altman 95% 一致性界限的半宽。虚线标出 2×（临界）和 3×�
   落在噪声之内。虚线在 2× 和 3×。
 - **用的是现场数字。** 由
   [`validate_thresholds()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/validate_thresholds.md)（`R/bland_altman.R`）用本次运行的数据计算，不是来自合成基准。
+- **开关与跳过。** 只在待审队列里有记录（见 §3）且
+  `visualization.threshold_noise.enabled` 为 true（默认）时才画。开关为
+  false、或没有任何阈值有噪声估计时，图不画，红色区块显示 “Reason not
+  recorded”；控制台那一行会说明是哪种情况。
 
 **常见问题**
 
@@ -854,24 +886,25 @@ Bland-Altman 95% 一致性界限的半宽。虚线标出 2×（临界）和 3×�
 #### F10 · 修正前睡眠时长
 
 **文件** `pipeline_cleaning/F10.png` — 生成于
-`sleep_visualization.R:2155`
+`sleep_visualization.R:2173`
 
 **论文用途** Supplement，图 S9
 
 **每部分是什么意思** 两条叠加的睡眠时长密度曲线：绿色 =
-没有任何自动检测标记的记录（最多抽样 5,000 条）；红色 =
-被算法标记待审的记录。这是修正前的视图：只有算法，没有人工修正。副标题给出了两组的样本量。
+所有有睡眠时长的记录的随机样本（最多 5,000 条）；红色 =
+自动检查待审队列里的记录。图例把绿色组叫作 “No Issues
+(Clean)”，但被标记的记录并没有从中去掉；由于它们只占一小部分，绿色曲线实际上就是全部记录的曲线。这是修正前的视图：只有算法，没有人工修正。副标题给出了两组的样本量。
 
 **健康外观**
-被标记（红色）的曲线更宽或发生偏移——这正是这些记录被标记的原因——而且它依据的记录数比干净（绿色）曲线少得多。
+被标记（红色）的曲线更宽或发生偏移——这正是这些记录被标记的原因——而且它依据的记录数比绿色曲线少得多。
 
 **异常 →**
 两条曲线几乎一样，说明这些标记和睡眠时长无关，它们来自时间戳或格式规则。
 
 **精确规则**
 
-- **两组记录。** 绿色是没有任何自动标记的记录的随机样本（最多 5,000
-  条）；红色是自动检查标记出的、并且有可用睡眠时长的全部记录。
+- **两组记录。** 绿色是所有有可用睡眠时长的记录的随机样本（最多 5,000
+  条），被标记的记录没有排除；红色是待审队列里有可用睡眠时长的全部记录。
 - **在任何人工修正之前。**
   这里只用算法的标记，不应用人工修正，所以曲线显示的是自动检查看到的东西。
 - **可以和 F02 对照**，F02 是人工审查之后的同类曲线。
@@ -880,7 +913,7 @@ Bland-Altman 95% 一致性界限的半宽。虚线标出 2×（临界）和 3×�
 
 为什么绿色只是样本？
 
-没被标记的记录比被标记的多得多；最多画 5,000
+全部记录比被标记的记录多得多；最多画 5,000
 条，既能保持曲线好读，又不改变它的形状。副标题给出了两组的样本量。
 
 两条曲线很像，是问题吗？
@@ -889,22 +922,25 @@ Bland-Altman 95% 一致性界限的半宽。虚线标出 2×（临界）和 3×�
 
 这张图什么时候不生成？
 
-当没有任何被标记的记录有可用的睡眠时长时。图索引的顶部会写明这一点。
+当没有任何被标记的记录有可用的睡眠时长时，图索引的顶部会写明这一点。待审队列为空时也不画（见
+§3）。
 
 **论文图注**
 
-> **Figure S9.** 没有自动检测标记的记录（绿色，最多随机抽样 5,000
-> 条）与被标记待审的记录（红色）在任何人工修正之前的睡眠时长（小时）密度。
+> **Figure S9.** 最多 5,000
+> 条记录的随机样本（绿色；全部记录，含被标记的）与被标记待审的记录（红色）在任何人工修正之前的睡眠时长（小时）密度。
 
 #### F11 · 错误时间线
 
 **文件** `pipeline_cleaning/F11.png` — 生成于
-`sleep_visualization.R:2241`
+`sleep_visualization.R:2259`
 
 **论文用途** Supplement，图 S10
 
 **每部分是什么意思** 按月份的堆叠柱状图，统计在 Step 5/6
-得到时间分类的记录：`order_error`（错误）和三种”可疑间隔”类型（`bed_sleep_suspicious`、`sleep_awake_suspicious`、`awake_getup_suspicious`）。之所以按月统计，是因为这类记录总共只有几十条；逐日的面积图会在孤立的日期之间画出倾斜的色块，容易误导。
+得到时间分类的记录：一个
+`error_type`（`order_error`、`bed_sleep_diff_error`、`awake_getup_diff_error`、`sleep_awake_24h_error`、`multiple_errors`），没有的话看
+`unusual_type`（`bed_sleep_suspicious`、`sleep_awake_suspicious`、`awake_getup_suspicious`、`multiple_suspicious`）。只画本次运行里出现的类型。之所以按月统计，是因为这类记录总共只有几十条；逐日的面积图会在孤立的日期之间画出倾斜的色块，容易误导。
 
 **健康外观**
 计数很小，分散在整个研究期，没有哪个月一家独大——这类少见模式只是偶尔出现，并不集中在某一段时间。
@@ -914,8 +950,10 @@ Bland-Altman 95% 一致性界限的半宽。虚线标出 2×（临界）和 3×�
 
 **精确规则**
 
-- **哪些记录。**
-  带有时序分类的记录：顺序错误（`order_error`）或三种”可疑间隔”之一（bed→sleep、sleep→awake、awake→getup）。每条记录需要有就寝时间戳，才能放到日历上。
+- **哪些记录。** 带有时序分类的记录：一种错误类型（顺序错误、bed→sleep
+  间隔、awake→getup 间隔、睡眠跨度超过 24
+  小时，或多项）或一种异常类型（bed→sleep、sleep→awake、awake→getup
+  的可疑间隔，或多项）。两者都有的记录按错误类型计。每条记录需要有就寝时间戳，才能放到日历上。
 - **为什么按月。**
   这类记录总共只有几十条。按日画的面积图会在孤立的日子之间画出斜的色块，暗示并不存在的趋势，所以这张图按月计数。
 - **数据来源。** `corrected_ema_data`，分类就存在那里。`clean_df`
@@ -930,7 +968,7 @@ Bland-Altman 95% 一致性界限的半宽。虚线标出 2×（临界）和 3×�
 
 柱子为什么有不同颜色？
 
-每种颜色是一种模式类型：`order_error`、`bed_sleep_suspicious`、`sleep_awake_suspicious`、`awake_getup_suspicious`。图下方的图例写明了它们。
+每种颜色是一种模式类型，即上面列出的五种错误类型或四种异常类型之一。图下方的图例写明了本次运行里出现的那些。
 
 我的有些记录没有日期，它们会从图里消失吗？
 
@@ -938,19 +976,19 @@ Bland-Altman 95% 一致性界限的半宽。虚线标出 2×（临界）和 3×�
 
 **论文图注**
 
-> **Figure S10.** 每月带有时间顺序错误或可疑间隔模式（Step 6
+> **Figure S10.** 每月带有时序错误或可疑间隔模式（Step 6
 > 分类）的记录数，按模式类型区分。
 
 #### F12 · 常见错误模式
 
 **文件** `pipeline_cleaning/F12.png` — 生成于
-`sleep_visualization.R:2332`
+`sleep_visualization.R:2350`
 
 **论文用途** Supplement，图 S11
 
 **每部分是什么意思**
 横向柱状图，给自动检测待审队列里出现的具体模式排名：时间顺序错误、异常睡眠模式、SOL
-/ 睡眠效率 / TST-TIB 指标异常、**SOL 超过床到入睡窗口**、WASO
+/ 睡眠效率 / TST-TIB 指标异常、**SOL 估计不一致**、WASO
 估计不一致、时长格式和时间戳解析问题。最后一根柱 **“Other /
 unclassified”**
 统计不匹配任何已命名模式的待审记录，让读者看到已命名的模式没能解释的比例。
@@ -965,19 +1003,20 @@ unclassified” 很小——说明检测原因都描述得清楚。
 
 - **排的是什么。**
   自动检查标记出的记录队列，按其信息里发现的具体模式分类排序：时序顺序错误、异常睡眠模式、SOL
-  / 睡眠效率 / TST-TIB 指标异常、SOL 超过床到入睡窗口、WASO
+  / 睡眠效率 / TST-TIB 指标异常、SOL 估计不一致、WASO
   估计不一致、时长格式和时间戳解析问题。
 - **“Other / unclassified”。**
   不匹配任何已命名模式的被标记记录。这根柱永远画在最后，这样你能看到已命名的模式没能解释的比例。
 - **什么时候跳过。** 如果每条被标记的记录都是 “Other /
-  unclassified”，或者队列里什么都没有（比如一切都已审查过），这张图就不画，原因列在图索引的顶部。
+  unclassified”，这张图就不画，原因列在图索引的顶部。如果队列里什么都没有（比如一切都已审查过），也不画，红色区块显示
+  “Reason not recorded”（见 §3）。
 
 **常见问题**
 
-“SOL exceeds bed-to-sleep window”是什么意思？
+“SOL estimate inconsistent”是什么意思？
 
-自报的入睡用时，比就寝和入睡两个时间戳之间的时间还长，再加上一个小容差（`window_tolerance_minutes`，默认
-15 分钟）。这两个报告互相矛盾，所以需要人看一眼。
+自报的入睡用时不能用：它是负数，或者比从睡觉时间（尝试入睡的时间）到最终醒来的整段时间还长。SOL
+不和上床时间到睡觉时间的间隔比较，因为 SOL 在睡觉时间之后。
 
 “Other / unclassified”很高是坏事吗？
 
@@ -996,7 +1035,7 @@ unclassified” 很小——说明检测原因都描述得清楚。
 #### F13 · 标记率最高的参与者
 
 **文件** `pipeline_cleaning/F13.png` — 生成于
-`sleep_visualization.R:2411`
+`sleep_visualization.R:2429`
 
 **论文用途** Supplement，图 S12
 
@@ -1044,7 +1083,7 @@ unclassified” 很小——说明检测原因都描述得清楚。
 #### F14 · 自动检测仪表板
 
 **文件** `pipeline_cleaning/F14.png` — 生成于
-`sleep_visualization.R:2513`
+`sleep_visualization.R:2531`
 
 **论文用途** Supplement，图 S13
 
@@ -1054,9 +1093,11 @@ Metrics”：三个数字，每个数字下面都有它的名称——自动检�
 Format Errors / Timestamp Format Errors / Other）的饼图。
 
 **健康外观** 被标记的记录远少于总记录数；最大的一块通常是 Temporal 或
-Metrics 问题；数字与 `correction_status_final.csv` 一致。
+Metrics 问题；总记录数和人工修正数与 `correction_status_final.csv` 的
+`n_total`、`n_corrected` 一致。
 
-**异常 →** 数字和 CSV 对不上，说明账本和表格的流程错位了；Amount/Input
+**异常 →** 总记录数或修正数和 CSV
+对不上，说明账本和表格的流程错位了；Amount/Input
 一块很大，指向物质使用的编码问题。
 
 **精确规则**
@@ -1066,8 +1107,12 @@ Metrics 问题；数字与 `correction_status_final.csv` 一致。
 - **右侧。**
   被标记记录按审查来源分的饼图：Temporal、Metrics、Amount/Input、Interval
   Format、Timestamp Format、Other。每一块标出数量和占比。
-- **一致性检查。** 数字应该和 `correction_status_final.csv`
-  一致；控制台还会检查有没有已修正的记录仍被标记。
+- **一致性检查。** 总记录数和人工修正数应等于
+  `correction_status_final.csv` 里的 `n_total` 和
+  `n_corrected`。被标记数是未处理的待审队列，那里没有对应列：CSV
+  的标记列（`timestamp_issue`、`duration_issue`、`amount_flag`、`self_reported_flag`）仍会计入审阅者已接受的行，又不计另一些行（见
+  F15 里关于 CFE:flag
+  的问题），所以两者不必相等。控制台还会检查有没有已修正的记录仍被标记。
 
 **常见问题**
 
@@ -1090,8 +1135,9 @@ F06。
 **论文图注**
 
 > **Figure S13.** Key metrics
-> 面板（总记录数、被标记记录数、人工修正记录数）搭配六个 review-source
-> 类别的堆叠柱状图。计数必须与 `correction_status_final.csv` 一致。
+> 面板（总记录数、被标记记录数、人工修正记录数）搭配被标记记录按六个
+> review-source 类别分的饼图。总记录数和修正数必须与
+> `correction_status_final.csv` 一致。
 
 #### F15 · 逐步标记账本
 
@@ -1107,27 +1153,33 @@ N（本次运行的记录数）、 DC:error / DC:unusual（`data_category`，Ste
 MISentry（`field_misentry`，Step 1.5）、Corrected 和 Suppressed。灰色的
 “—”
 表示”这一步还算不出来”；某列第一个出现的数字就是它的生成点。表格下方的说明把每个缩写都写全了，数字居中对齐在表头下面。读法和
-§5 的 CSV ledger 一样，只是画成了图。
+CSV
+ledger（[读懂输出](https://cyracaid.github.io/sleepdiary-cleaner/articles/interpreting-output-zh.html#s-5)
+§5） 一样，只是画成了图。
 
 **健康外观** 每一列的数字在计算它的那一步第一次出现，之后保持不变。从
 Step 6 起，`data_category` 的六类合计等于 `n_total`；从 Step 7
 起，`flag_severity` 的三类合计等于 `n_total`。
 
-**异常 →** 数字在首次计算的那一步之后又变了，说明管线不稳定（见 §5
-的验证规则）。
+**异常 →** 数字在首次计算的那一步之后又变了，说明管线不稳定（见
+[读懂输出](https://cyracaid.github.io/sleepdiary-cleaner/articles/interpreting-output-zh.html#s-5)
+§5 的验证规则）。
 
 **精确规则**
 
 - **每个管线步骤一行。**
-  各列是五个评估系统，每个都在固定的一步算一次：`DC`（`data_category`，Step
+  各列是四个评估系统，每个都在固定的一步算一次：`DC`（`data_category`，Step
   5）、`SEV`（`flag_severity`，Step 7）、`CFE`（`checkforerrors`，Step
   8）、`MISentry`（`field_misentry`，Step 1.5），再加上 Corrected 和
-  Suppressed。
+  Suppressed。账本的第五个系统 `duration_extreme` 在 CSV
+  里有，图里没有对应列。
 - **破折号表示”还算不出来”。**
   某列第一个出现的数字就是它的生成点；之后数字应该保持不变。
 - **值得检查的两个恒等式。** 从 Step 6 起，`data_category`
   的六类合计等于记录数；从 Step 7 起，`flag_severity`
-  的三类合计也是。规则清单在 §5。
+  的三类合计也是。规则清单在
+  [读懂输出](https://cyracaid.github.io/sleepdiary-cleaner/articles/interpreting-output-zh.html#s-5)
+  §5。
 
 **常见问题**
 
@@ -1153,19 +1205,21 @@ SELF_REPORTED_FLAG）给记录计数，这张汇总表也是
 
 同样的信息在哪个文件里？
 
-`output/step_flag_ledger.csv`（见 §5）。这张图就是把那张表画成了图。
+`output/step_flag_ledger.csv`（见
+[读懂输出](https://cyracaid.github.io/sleepdiary-cleaner/articles/interpreting-output-zh.html#s-5)
+§5）。这张图就是把那张表画成了图。
 
 **论文图注**
 
 > **Figure S14.**
-> 五个评估系统（字段误填、数据类别、标记严重度、极端时长、错误检查）按步骤
-> × 标准 ×
-> 类别的记录计数。每个标准在固定管线步骤计算一次；之后计数必须保持不变。
+> 四个评估系统（字段误填、数据类别、标记严重度、错误检查）按步骤 × 标准
+> ×
+> 类别的记录计数，另列已修正记录数和已接受的标记数。每个标准在固定管线步骤计算一次；之后计数必须保持不变。
 
 #### F16 · 值得二次检查的参与者
 
 **文件** `pipeline_cleaning/F16.png` — 生成于
-`sleep_visualization.R:2683`
+`sleep_visualization.R:2701`
 
 **论文用途** Supplement，图 S15
 
@@ -1239,7 +1293,7 @@ F13
 #### F17 · 时间顺序反了的夜晚，按机制
 
 **文件** `pipeline_cleaning/F17.png` — 生成于
-`sleep_visualization.R:3296`
+`sleep_visualization.R:3314`
 
 **论文用途** Supplement，图 S20
 
@@ -1256,11 +1310,11 @@ forms”。
 
 | 颜色 | 含义                                                     |
 |------|----------------------------------------------------------|
-| 深灰 | 两个时间互换（上床与入睡，或醒来与起床）                 |
-| 浅蓝 | 一个时间差 12 小时（通常是 AM/PM 手滑）                  |
-| 深蓝 | 两个时间一起挪了 12 小时（整段）                         |
-| 橙色 | 明显有问题：醒来早于上床、间隔在舍入范围内、起床值不可能 |
-| 灰蓝 | 没有简单解释，或不在所列形态内                           |
+| 蓝色 | 两个时间互换（上床与入睡，或醒来与起床）                 |
+| 橙色 | 一个时间差 12 小时（通常是 AM/PM 手滑）                  |
+| 绿色 | 两个时间一起挪了 12 小时（整段）                         |
+| 朱红 | 明显有问题：醒来早于上床、间隔在舍入范围内、起床值不可能 |
+| 灰色 | 没有简单解释，或不在所列形态内                           |
 
 **健康外观**
 占完整夜晚的一小部分（几个百分点），大部分落在最上面几行：两个时间互换、入睡时间早了
@@ -1303,7 +1357,7 @@ times swapped”）明显地缺席，而不是悄悄不见。
 #### F18 · 钟点规则的处理结果（SOL / WASO）
 
 **文件** `pipeline_cleaning/F18.png` — 生成于
-`sleep_visualization.R:3358`
+`sleep_visualization.R:3376`
 
 **论文用途** Supplement，图 S21
 
@@ -1313,7 +1367,7 @@ times swapped”）明显地缺席，而不是悄悄不见。
 
 **每部分是什么意思** 对区间解析器重新解读过的 SOL / WASO
 条目（按分:秒读，或 `dd:00`），每种第 6.5
-步钟点规则的处理结果一条横条。条末数字是条数；颜色是字段（蓝 SOL，橙
+步钟点规则的处理结果一条横条。条末数字是条数；颜色是字段（蓝 SOL，朱红
 WASO）。数据来自
 `output/duration_clock_rule_log.csv`，里面逐条列出了每条做了什么。
 
@@ -1370,7 +1424,7 @@ WASO，审查表里会列出来。
 #### F19 · 像钟点的 SOL 与本人时间
 
 **文件** `pipeline_cleaning/F19.png` — 生成于
-`sleep_visualization.R:3391`
+`sleep_visualization.R:3409`
 
 **论文用途** Supplement，图 S22
 
@@ -1382,7 +1436,7 @@ N 和规则的容差、窗口。
 SOL。横轴是所填时间减本人上床时间，纵轴是所填时间减本人入睡时间，单位分钟，按
 12 小时表盘算（没填
 AM/PM）。虚线框是规则的容差（纵向）和窗口（横向），框内的点被重算。绿 =
-重算，红 = 置缺失，灰 = 留给人看。
+重算，朱红 = 置缺失，灰 = 留给人看。
 
 **健康外观** 点落在纵轴 0 附近、横轴 0 到 60
 之间：此人填的大约是自己入睡的时间。
@@ -1428,7 +1482,7 @@ AM/PM）。虚线框是规则的容差（纵向）和窗口（横向），框内
 #### F20 · 合成测试里的反序形态
 
 **文件** `pipeline_cleaning/F20.png` — 生成于
-`sleep_visualization.R:3443`
+`sleep_visualization.R:3461`
 
 **论文用途** Supplement，图 S23
 
@@ -1460,6 +1514,9 @@ AM/PM）。虚线框是规则的容差（纵向）和窗口（横向），框内
   Wilson 95% 区间，所以只有 3 行的形态几乎横跨整个轴。
 - **干净行。** 6,650
   个干净夜晚，一个都没被改动；同一次运行会把它写进副标题。
+- **开关。** `visualization.detection_outcomes.enabled`（默认 true），和
+  F08 是同一个开关。为 false 时图不画，红色区块显示 “Reason not
+  recorded”。
 
 **常见问题**
 
@@ -1484,7 +1541,7 @@ AM/PM）。虚线框是规则的容差（纵向）和窗口（横向），框内
 #### F21 · 顺序颠倒的夜晚，改正前后
 
 **文件** `pipeline_cleaning/F21.png` — 生成于
-`sleep_visualization.R:3568`
+`sleep_visualization.R:3586`
 
 **论文用途** Supplement，图 S24
 
@@ -1511,9 +1568,11 @@ F17，合并成族）。条的长度是改正前顺序颠倒的夜晚数；颜�
 - **改正后。**
   同一晚在最终列（`time_*_corrected`）里的状态，下列几种之一。“顺序正常”指
   SOL ≥ 0、TST ≥ 0、起床 ≥ 最终醒来；“合理”再加 SOL ≤ 300 分钟、卧床
-  120–960 分钟、TST 30–720 分钟、醒来到起床 0–300 分钟——就是
+  120–960 分钟、TST 30–720 分钟——就是
   [`classify_reversals()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/classify_reversals.md)
-  用的那套宽松界限，所以才会出现”顺序正常但不合理”。
+  用的那套宽松界限，所以才会出现”顺序正常但不合理”。[`classify_reversals()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/classify_reversals.md)
+  还把醒来到起床限制在 300
+  分钟以内；这张图没有这一条，所以醒来到起床更长的夜晚在这里仍算合理。
 - **机制族。** F17 的机制类别归并：`swap*` = 两个时间互换；`pm12h` =
   一个时间差 12 小时；`pm12h_x2` = 两个时间一起挪 12 小时；D 或 E
   开头的类 = 明显有问题或无法解释；其余 = 模糊。条按夜晚数排序。
@@ -1553,7 +1612,7 @@ F17，合并成族）。条的长度是改正前顺序颠倒的夜晚数；颜�
 
 #### F22 · 修正影响
 
-**文件** `research_ready/F22.png` — 生成于 `sleep_visualization.R:1094`
+**文件** `research_ready/F22.png` — 生成于 `sleep_visualization.R:1112`
 
 **论文用途** Methods，图 2
 
@@ -1563,7 +1622,7 @@ F17，合并成族）。条的长度是改正前顺序颠倒的夜晚数；颜�
 **每部分是什么意思** 一行三个面板，标为 a–c：(a) TST
 变化量棒棒糖图——每个被修正的记录一行，x = ΔTST（分钟）；(b) SOL
 同样画法；(c) 一致性散点图，修正前 TST vs 修正后
-TST（全部记录）；下方是修正前后 TST/SOL 均值 ±
+TST（全部记录）；下方标为 d 的是修正前后 TST/SOL 均值 ±
 标准差的汇总表。图注写明了共修正了多少条、总共多少条记录中的多少条。
 
 | 标记                            | 含义                                   |
@@ -1636,12 +1695,12 @@ run（本次运行没有记录被修正；无需修正，或人工修正文件�
 
 #### F23 · 睡眠变量分布
 
-**文件** `research_ready/F23.png` — 生成于 `sleep_visualization.R:1139`
+**文件** `research_ready/F23.png` — 生成于 `sleep_visualization.R:1157`
 
 **论文用途** Results，图 3
 
 **每部分是什么意思**
-对关键睡眠指标（TST、SOL、WASO、SE）在**最终修正后**数据上画出的直方图 +
+对五个睡眠指标（TST、卧床时间、WASO、SOL、SE）在**最终修正后**数据上画出的直方图 +
 密度曲线。
 
 **健康外观** TST 的峰在 6–8 小时，SOL 右偏（多数人 10–45
@@ -1685,11 +1744,11 @@ F23（本图）显示每个分布的形状（每个值有多常见）。F27
 **论文图注**
 
 > **Figure 3.**
-> 最终修正后数据上，总睡眠时间（TST）、入睡潜伏期（SOL）、睡后觉醒（WASO）和睡眠效率（SE）的直方图与密度曲线。
+> 最终修正后数据上，总睡眠时间（TST）、卧床时间、入睡潜伏期（SOL）、睡后觉醒（WASO）和睡眠效率（SE）的直方图与密度曲线。
 
 #### F24 · TST 分布
 
-**文件** `research_ready/F24.png` — 生成于 `sleep_visualization.R:1190`
+**文件** `research_ready/F24.png` — 生成于 `sleep_visualization.R:1208`
 
 **论文用途** Results，图 4
 
@@ -1753,7 +1812,7 @@ F10（修正前）和 F02（修正后）。
 
 #### F25 · 睡眠时长 vs 卧床时间
 
-**文件** `research_ready/F25.png` — 生成于 `sleep_visualization.R:1245`
+**文件** `research_ready/F25.png` — 生成于 `sleep_visualization.R:1263`
 
 **论文用途** Results，图 5
 
@@ -1807,7 +1866,7 @@ WASO。健康的数据里不应该有这样的点。
 
 #### F26 · SOL vs 睡眠时长
 
-**文件** `research_ready/F26.png` — 生成于 `sleep_visualization.R:1297`
+**文件** `research_ready/F26.png` — 生成于 `sleep_visualization.R:1315`
 
 **论文用途** Results，图 6
 
@@ -1854,7 +1913,7 @@ SOL = 0 处的那条竖线是什么？
 
 #### F27 · 睡眠变量的变异性
 
-**文件** `research_ready/F27.png` — 生成于 `sleep_visualization.R:1347`
+**文件** `research_ready/F27.png` — 生成于 `sleep_visualization.R:1365`
 
 **论文用途** Results，图 7
 
@@ -1898,7 +1957,7 @@ SOL = 0 处的那条竖线是什么？
 
 #### F28 · 就寝 vs 起床时间分布
 
-**文件** `research_ready/F28.png` — 生成于 `sleep_visualization.R:1548`
+**文件** `research_ready/F28.png` — 生成于 `sleep_visualization.R:1566`
 
 **论文用途** Results，图 8
 
@@ -1943,7 +2002,7 @@ SOL = 0 处的那条竖线是什么？
 
 #### F29 · SOL 感知偏差
 
-**文件** `research_ready/F29.png` — 生成于 `sleep_visualization.R:2741`
+**文件** `research_ready/F29.png` — 生成于 `sleep_visualization.R:2759`
 
 **论文用途** Results，图 9
 
@@ -1953,9 +2012,7 @@ SOL = 0 处的那条竖线是什么？
 
 **每部分是什么意思** 绝对偏差的直方图，图上标注为
 `bias = |计算得到的 SOL − 自报 SOL|`（分钟）。两条参考线，各自标注了依据：**橙色虚线在
-15 分钟**处 = 小的不一致（接近管线的 15
-分钟窗口容差，`classification.metric_validation.sol.window_tolerance_minutes`）；
-**红色虚线在 60 分钟**处 =
+15 分钟**处 = 小的不一致，仅作显示参考； **红色虚线在 60 分钟**处 =
 大的不一致——这是一条纯展示用的参考线，不是管线规则；超过它的情况值得人工看一眼。
 
 **健康外观** 大部分集中在 0 附近，只有一小段尾巴，平均偏差在约 30
@@ -1969,7 +2026,8 @@ SOL = 0 处的那条竖线是什么？
 - **两个 SOL 值。** 客观 SOL
   由修正后的时间算出，`time_sleep_corrected − time_bed_corrected`，单位分钟。主观
   SOL 是参与者在 `duration_totalmin_sol_estimate_am`
-  里报告的值。`bias = |客观 − 主观|`。
+  里报告的值，只读取写成”时:分”（`H:MM` 或
+  `HH:MM`）的条目，其他条目不计入。`bias = |客观 − 主观|`。
 - **包含哪些记录。** 只有两个值都存在的记录。
 - **视野。** x 轴显示 0–200 分钟，所以更大的差异没有画（R
   会给出被去掉的行的警告）。
@@ -2004,7 +2062,7 @@ SOL = 0 处的那条竖线是什么？
 
 #### F30 · WASO 感知偏差
 
-**文件** `research_ready/F30.png` — 生成于 `sleep_visualization.R:2799`
+**文件** `research_ready/F30.png` — 生成于 `sleep_visualization.R:2817`
 
 **论文用途** Results，图 10
 
@@ -2039,18 +2097,22 @@ WASO 时长的修正。
 
 不。一个人夜里可能长时间醒着，但起床很快；也可能只醒一次却赖床很久。两种情况差距都会很大，而两个数字都没有错。
 
-为什么用的记录比 F29 少？
+为什么 N 和 F29 不一样？
 
-只有自报 WASO 写成”时:分”格式的行才能被读取，所以有些行会被丢掉。
+两张图读自报值的方式相同：只用写成”时:分”（`H:MM` 或
+`HH:MM`）的条目，其他条目不计入。两个 N 不同，是因为一条记录可能 SOL
+写成了这种格式而 WASO
+没有（或者反过来），而且两张图需要的修正后时间也不是同一对。各自的副标题给出了
+N。
 
 **论文图注**
 
-> **Figure 10.**
-> 计算得到的睡后觉醒与参与者自报的夜间觉醒之间绝对差值（分钟）的直方图。
+> **Figure 10.** 最终醒来到起床之间的时间（起床 −
+> 醒来，来自修正后的时间戳）与参与者自报的夜间觉醒（WASO）之间绝对差值（分钟）的直方图。两者覆盖的时间窗口不同。
 
 #### F31 · 物质使用数据可得性
 
-**文件** `research_ready/F31.png` — 生成于 `sleep_visualization.R:2871`
+**文件** `research_ready/F31.png` — 生成于 `sleep_visualization.R:2889`
 
 **论文用途** Supplement，图 S16
 
@@ -2091,7 +2153,7 @@ WASO 时长的修正。
 
 #### F32 · 物质使用数值分布
 
-**文件** `research_ready/F32.png` — 生成于 `sleep_visualization.R:2974`
+**文件** `research_ready/F32.png` — 生成于 `sleep_visualization.R:2992`
 
 **论文用途** Supplement，图 S17
 
@@ -2135,13 +2197,14 @@ WASO 时长的修正。
 
 #### F33 · 咖啡因摄入
 
-**文件** `research_ready/F33.png` — 生成于 `sleep_visualization.R:3048`
+**文件** `research_ready/F33.png` — 生成于 `sleep_visualization.R:3066`
 
 **论文用途** Supplement，图 S18
 
-**每部分是什么意思** 柱状图，**每个不同的报告值一根柱子**（0、1/3、1/2、
-1、1 1/2……杯/天——离散 x 轴，柱子从不重叠），柱顶标注计数 +
-百分比。小数回答（半杯等）原样保留，并标成分数；副标题里也写明了这一点。只有一条记录的小数值（比如
+**每部分是什么意思** 柱状图，**每个不同的报告值一根柱子**（0、1/4、1/2、
+1、1 1/4、1 1/2……杯/天——离散 x 轴，柱子从不重叠），柱顶标注计数 +
+百分比。小数回答原样保留（副标题里写明了这一点）；1/4、1/2、1 1/4、1 1/2
+标成分数，其他值按数据里写的显示。只有一条记录的小数值（比如
 0.3）柱子很矮，但它的计数标签照样会印出来。
 
 **健康外观** 右偏，多数报告在 0–1 杯——少数重度日，多数轻度日。
@@ -2163,8 +2226,8 @@ WASO 时长的修正。
 
 为什么坐标轴上有 1/2、1 1/2 和 0.3？
 
-因为有人用分数回答，这张图保留了每一个报告值。半杯和一杯半标成分数；其他值按数据里写的显示（比如
-0.3）。
+因为有人用分数回答，这张图保留了每一个报告值。四分之一和二分之一（1/4、1/2、1
+1/4、1 1/2）标成分数；其他值按数据里写的显示（比如 0.3）。
 
 某个小数值的柱子非常矮，它消失了吗？
 
@@ -2188,7 +2251,7 @@ WASO 时长的修正。
 
 #### F34 · 酒精摄入
 
-**文件** `research_ready/F34.png` — 生成于 `sleep_visualization.R:3083`
+**文件** `research_ready/F34.png` — 生成于 `sleep_visualization.R:3101`
 
 **论文用途** Supplement，图 S19
 
@@ -2231,7 +2294,7 @@ WASO 时长的修正。
 
 #### F35 · 睡眠规律性——工作日 vs 周末
 
-**文件** `research_ready/F35.png` — 生成于 `sleep_visualization.R:3147`
+**文件** `research_ready/F35.png` — 生成于 `sleep_visualization.R:3165`
 
 **论文用途** Results，图 11
 
@@ -2291,7 +2354,7 @@ WASO 时长的修正。
 
 #### F36 · 睡眠构成——TIB 拆分
 
-**文件** `research_ready/F36.png` — 生成于 `sleep_visualization.R:3200`
+**文件** `research_ready/F36.png` — 生成于 `sleep_visualization.R:3218`
 
 **论文用途** Results，图 12
 
@@ -2339,7 +2402,7 @@ WASO 那段很大，说明那些记录睡眠碎片化或入睡很慢。
 
 #### F37 · 睡眠指标相关矩阵
 
-**文件** `research_ready/F37.png` — 生成于 `sleep_visualization.R:3229`
+**文件** `research_ready/F37.png` — 生成于 `sleep_visualization.R:3247`
 
 **论文用途** Results，图 13
 

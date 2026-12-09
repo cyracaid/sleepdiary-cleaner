@@ -154,14 +154,17 @@
 <code>error_type</code> / <code>unusual_type</code>
 </td>
 <td>步骤 5 分类</td>
-<td>错误类别（TIMESTAMP、DURATION、SELF_REPORTED 等）</td>
-<td>供审核者参考；驱动图 6 的分类</td>
+<td>是步骤 5
+的哪条规则把记录放进了待审清单。<code>error_type</code>：<code>sleep_awake_equal_error</code>、<code>order_error</code>、<code>bed_sleep_diff_error</code>、<code>awake_getup_diff_error</code>、<code>sleep_awake_24h_error</code>。<code>unusual_type</code>：<code>multiple_suspicious</code>、<code>sleep_awake_suspicious</code>、<code>bed_sleep_suspicious</code>、<code>awake_getup_suspicious</code>
+</td>
+<td>供审核者参考；画在 F06（时序部分）和 F11 里</td>
 </tr>
 <tr class="even">
 <td><code>manually_corrected</code></td>
-<td>人工经 <code>apply_manual_corrections.R</code> 修正</td>
+<td>人工修正文件里的某一行被应用了</td>
 <td>记录已被人工明确修正</td>
-<td>由 <code>apply_manual_corrections.R</code> 设为
+<td>由 <code><a href="../reference/step_apply_corrections.html">step_apply_corrections()</a></code>（步骤 6：error 和 unusual
+文件）或步骤 6.5 的应用函数（小睡/运动、睡眠指标时长文件）设为
 <code>TRUE</code>
 </td>
 </tr>
@@ -193,7 +196,7 @@
 <p><strong>Flag 生命周期：</strong></p>
 <pre><code>记录被标记 (needs_review_flag=TRUE)
     ↓ 人工审核
-    ├── 确认是错误 → apply_manual_corrections.R → manually_corrected=TRUE
+    ├── 确认是错误 → 写进人工修正文件 → step_apply_corrections()（步骤 6）→ manually_corrected=TRUE
     ├── 确认没问题 → human_metric_review_status="confirmed_not_error_do_not_correct"
     └── 搁置 / 不确定 → needs_review_flag 保持 TRUE</code></pre>
 <p><strong>设计原则：</strong></p>
@@ -212,9 +215,14 @@ TIMESTAMP + DURATION + SELF_REPORTED）。</li>
 <code>human_metric_review_status=confirmed_not_error_do_not_correct</code>
 才算“已解决”，不存在隐式的“自动解决”。</li>
 <li>
-<strong>Flag 保留在输出中</strong>——数据集 A（完整版）保留全部 flag
-供审计；数据集 B（精简版）只含 <code>needs_review_flag</code> 和
-<code>correction_type</code>，供下游分析。</li>
+<strong>Flag 保留在输出中</strong>——工作数据保留全部 flag
+供审计。交付的数据集以汇总形式带着它们：数据集 A 有
+<code>human_review</code>（<code>waiting</code> =
+仍被标记且未被接受）、<code>record_status</code>、<code>error_type</code>、<code>unusual_type</code>
+和 <code>has_correction</code>；数据集 B 有
+<code>has_correction</code>、<code>correction_type</code> 和
+<code>audit_disposition</code>。<code>needs_review_flag</code>
+本身两个数据集里都没有。</li>
 </ol>
 <p><strong>当前的 flag 类别</strong>（来自
 <code>checkforerrors_processing.R</code> 和 METHODS 第 7 阶段）：</p>
@@ -252,8 +260,8 @@ TIMESTAMP + DURATION + SELF_REPORTED）。</li>
 </tr>
 </tbody>
 </table>
-<p><strong>历史 flag 统计（v1.4.5 只报告审计，13,990
-行；当前审核队列见上文“证据一览”，每轮运行也会打印自己的）：</strong>
+<p><strong>历史 flag 统计（v1.4.5 只报告审计，13,990 行；当前审核队列见
+README 的“Evidence at a glance”，每轮运行也会打印自己的）：</strong>
 1,048 条记录被标记（7.5%）；0 条 AUTO_FIX；0 条静默修正。分布：922
 TIMESTAMP（窗口违规）、140 DURATION（顺序违规）、1
 SELF_REPORTED（极端值）、1 冗余确认的恶化。完整分布见
@@ -307,73 +315,68 @@ SELF_REPORTED（极端值）、1 冗余确认的恶化。完整分布见
 <div class="section level2">
 <h2 id="同步人工审核状态">同步人工审核状态<a class="anchor" aria-label="anchor" href="#%E5%90%8C%E6%AD%A5%E4%BA%BA%E5%B7%A5%E5%AE%A1%E6%A0%B8%E7%8A%B6%E6%80%81"></a>
 </h2>
-<p><code><a href="../reference/sync_human_review_status.html">sync_human_review_status()</a></code> 根据人工审核留下的痕迹，同步
+<p>sleepcleanr 提供一个工具函数，用来同步指标审核接受 CSV
+里的人工审核状态列。</p>
+<div class="section level3">
+<h3 id="sync_human_review_status">
+<code>sync_human_review_status()</code><a class="anchor" aria-label="anchor" href="#sync_human_review_status"></a>
+</h3>
+<p>它根据人工审核留下的痕迹，同步
 <code>manual_metric_review_acceptances.csv</code> 里的审核状态列。</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/cyracaid/sleepdiary-cleaner" class="external-link">sleepcleanr</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sync_human_review_status.html">sync_human_review_status</a></span><span class="op">(</span><span class="st">"manual_metric_review_acceptances.csv"</span><span class="op">)</span></span></code></pre></div>
 <p><strong>它做什么：</strong></p>
 <ol style="list-style-type: decimal">
-<li>
-<strong>检测人工审核痕迹</strong>，依据：
-<ul>
-<li>
-<code>human_metric_review_note</code>（非空的审核备注）</li>
-<li>
-<code>resolved_at</code>（解决时间）</li>
-<li>
-<code>resolved_by</code>（解决人）</li>
-</ul>
-</li>
-<li>
-<strong>更新三列：</strong>
-<ul>
-<li>
-<code>review_resolution</code>：<code>"corrected"</code> /
-<code>"flagged_unresolved"</code> / <code>"legacy"</code>
-</li>
-<li>
-<code>resolved_at</code>：解决日期（仅 <code>corrected</code>）</li>
-<li>
-<code>resolved_by</code>：<code>"system"</code> /
-<code>"pending"</code> / <code>"legacy"</code>
-</li>
-</ul>
-</li>
+<li><p><strong>读取文件。</strong> 需要
+<code>human_metric_review_note</code>（没有这一列时，函数给出警告，什么也不做），以及
+<code>review_resolution</code>、<code>resolved_at</code>、<code>resolved_by</code>（没有这几列时报错停止；加上这几列，留空即可）。<code>inst/extdata/stub_metric_accept.csv</code>
+四列都有。</p></li>
+<li><p><strong>检测人工审核痕迹：</strong>
+<code>human_metric_review_note</code>、<code>resolved_at</code> 或
+<code>resolved_by</code> 非空。</p></li>
+<li><p><strong>只填空白。</strong> 人写下的值会保留。</p></li>
 </ol>
-<p><strong>解决规则：</strong></p>
+<p><strong>解决规则</strong>（逐列，第一条成立的生效）：</p>
 <table class="table">
+<colgroup>
+<col width="40%">
+<col width="60%">
+</colgroup>
 <thead><tr class="header">
-<th>条件</th>
-<th><code>review_resolution</code></th>
-<th><code>resolved_at</code></th>
-<th><code>resolved_by</code></th>
+<th>列</th>
+<th>规则</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>显式的 <code>corrected</code> 标记</td>
-<td><code>"corrected"</code></td>
-<td>今天</td>
-<td><code>"system"</code></td>
+<td><code>review_resolution</code></td>
+<td>已填且不是 <code>legacy</code> 则保留；否则有痕迹的行为
+<code>"flagged_unresolved"</code>；否则为 <code>"legacy"</code>
+</td>
 </tr>
 <tr class="even">
-<td>有痕迹 + legacy/NA</td>
-<td><code>"flagged_unresolved"</code></td>
-<td>NA</td>
-<td><code>"pending"</code></td>
+<td><code>resolved_at</code></td>
+<td>已填则保留；否则 <code>review_resolution</code> 为
+<code>corrected</code> 时填今天的日期；否则留空</td>
 </tr>
 <tr class="odd">
-<td>无痕迹 + legacy</td>
-<td><code>"legacy"</code></td>
-<td>NA</td>
-<td><code>"legacy"</code></td>
+<td><code>resolved_by</code></td>
+<td>已填且不是 <code>pending</code> 则保留；否则 <code>corrected</code>
+为 <code>"system"</code>，<code>legacy</code> 为
+<code>"legacy"</code>，其余为 <code>"pending"</code>
+</td>
 </tr>
 </tbody>
 </table>
+<p>函数自己从不写 <code>corrected</code>；审核完成时由人在
+<code>review_resolution</code>
+里写上。<code>overwrite = TRUE</code>（默认）时把结果写回文件；<code>FALSE</code>
+时只返回结果。</p>
 <p><strong>输出：</strong></p>
-<pre><code>✓ Synced 161 rows: 1 corrected, 43 flagged, 117 legacy</code></pre>
+<pre><code>[INFO] Synced &lt;n&gt; rows: &lt;n&gt; corrected, &lt;n&gt; flagged, &lt;n&gt; legacy</code></pre>
 <p><strong>运行方式：</strong> <code><a href="../reference/run_pipeline.html">run_pipeline()</a></code>
 不会调用这个函数；编辑完审核 CSV 后请手动运行。</p>
+</div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -19,3 +19,16 @@ load_config(config_file = NULL)
 ## Value
 
 List of pipeline configuration values.
+
+## Examples
+
+``` r
+cfg <- load_config()                 # the bundled defaults
+names(cfg)
+#>  [1] "pipeline"            "data"                "column_mapping"     
+#>  [4] "timestamp"           "review"              "second_review"      
+#>  [7] "manual_corrections"  "duration_clock_rule" "normalize"          
+#> [10] "cross_participant"   "classification"      "output"             
+#> [13] "visualization"      
+# or one of your own: cfg <- load_config("my_study.yaml")
+```

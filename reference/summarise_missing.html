@@ -103,6 +103,61 @@
   and the number of LOCF-filled values.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">cfg</span> <span class="op">&lt;-</span> <span class="fu"><a href="load_config.html">load_config</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"synthetic_config.yaml"</span>, package <span class="op">=</span> <span class="st">"sleepcleanr"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">raw</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"synthetic_sleep_data.rds"</span>, package <span class="op">=</span> <span class="st">"sleepcleanr"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">owd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">setwd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/invisible.html" class="external-link">invisible</a></span><span class="op">(</span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/capture.output.html" class="external-link">capture.output</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">cleaned</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="run_cleaning_chain.html">run_cleaning_chain</a></span><span class="op">(</span><span class="va">raw</span>, cfg <span class="op">=</span> <span class="va">cfg</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">setwd</a></span><span class="op">(</span><span class="va">owd</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">handled</span> <span class="op">&lt;-</span> <span class="fu"><a href="handle_missing.html">handle_missing</a></span><span class="op">(</span><span class="va">cleaned</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">summarise_missing</span><span class="op">(</span><span class="va">handled</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    pid n_rows n_all_ts_na n_partial_ts_na n_derived_na</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 1001     14           2               0            0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 1002     14           0               0            0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 1003     14           1               0            0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 1004     14           0               0            0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 1005     14           2               0            0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 1006     14           0               0            0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   self_diffcalc_sol_minutes_imputed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                                 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                                 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   self_diffcalc_totalsleeptime_minutes_imputed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                            2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                            0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                            1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                            0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                                            2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                                            0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   self_diffcalc_sleepefficiency_percent_imputed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                             2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                             0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                             1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                             0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                                             2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                                             0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   avg_waso_estimate_am_minutes_imputed sleep_efficiency_pct_imputed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                    0                            2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                    1                            0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                    4                            1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                    0                            0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                                    1                            2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                                    2                            0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   sol_h_imputed waso_h_imputed sleep_duration_h_imputed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1             2              0                        2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2             0              0                        0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3             1              0                        1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4             0              0                        0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5             2              0                        2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6             0              0                        0</span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

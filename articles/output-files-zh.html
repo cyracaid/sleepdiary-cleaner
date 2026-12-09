@@ -140,7 +140,7 @@
 <strong>B</strong>
 <code>output/cleaned_data_prepostcorrection.csv</code>
 </td>
-<td>13,990 × 16</td>
+<td>13,990 × 20</td>
 <td>看改了什么：四个时间的修正前后、<code>correction_type</code>、<code>audit_disposition</code>
 </td>
 </tr>
@@ -217,28 +217,33 @@
 <tr class="even">
 <td>这次运行用了哪些规则？</td>
 <td><code>output/effective_rules.csv</code></td>
-<td></td>
+<td>
+<code>key</code>、<code>value</code>、<code>source</code>
+</td>
 </tr>
 <tr class="odd">
-<td>这次运行后，各被标记记录处于哪种审核状态？</td>
+<td>审核表的每一行是 needs_review、not_incorporated 还是
+incorporated？</td>
+<td>项目文件夹的 <code>review_status.csv</code>
+</td>
 <td>
-<code>output/review_status.csv</code>（needs_review /
-not_incorporated / incorporated 及原因，1.7.0）</td>
-<td></td>
+<code>review_state</code>、<code>review_state_reason</code>
+</td>
 </tr>
 <tr class="even">
-<td>这次运行和上一次的输入/输出一致吗？</td>
-<td>
-<code>output/review_runs.csv</code>（追加式日志，含输入/配置/结果哈希并自动比对，1.7.0）</td>
-<td></td>
+<td>这次运行和上一次的输入、结果一致吗？</td>
+<td><code>output/review_runs.csv</code></td>
+<td>每次运行一行：输入和 <code>review_status.csv</code>
+的内容哈希（<code>*_md5</code>）、审核计数、<code>done</code>
+</td>
 </tr>
 <tr class="odd">
 <td>自报时长的原文有歧义吗（如 <code>12:05</code> 是 12 小时还是 12 分 5
 秒）？</td>
-<td>A</td>
+<td>A 或 B</td>
 <td>
 <code>sol_selfreport_raw</code> /
-<code>sol_selfreport_ambiguous</code>（及 WASO 同名列，1.7.1）</td>
+<code>sol_selfreport_ambiguous</code>，WASO 同理</td>
 </tr>
 </tbody>
 </table>
@@ -299,7 +304,8 @@ record”，或指标警告被标为确认不是错误。前一种在
 <tr class="odd">
 <td><code>cross_participant_field_misentries.csv</code></td>
 <td>Step 1.5</td>
-<td>SOL 或 WASO 的数字像填进了别的时间栏的行。在原始数据上检测</td>
+<td>把时钟时间（SOL 栏里的就寝或入睡时间，WASO
+栏里的醒来或起床时间）填进 SOL 或 WASO 栏的行。在原始数据上检测</td>
 </tr>
 <tr class="even">
 <td><code>[NEW]manual_error_correction_review.csv</code></td>
@@ -337,6 +343,16 @@ record”，或指标警告被标为确认不是错误。前一种在
 <td>Step 8.5</td>
 <td>上一个文件中参与者的全部天数，作上下文</td>
 </tr>
+<tr class="even">
+<td><code>review_status.csv</code></td>
+<td>Step 8.5 之后</td>
+<td>两张 Step 5 审核表合成一张，加上修正之后才变成错误的记录。每行有
+<code>worksheet</code>、<code>review_state</code>（按配置里的
+<code>review:</code> 规则标为
+<code>needs_review</code>、<code>not_incorporated</code> 或
+<code>incorporated</code>）和
+<code>review_state_reason</code>。每次运行重写</td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -362,51 +378,60 @@ record”，或指标警告被标为确认不是错误。前一种在
 <td>这次运行用到的每条规则和阈值（key、取值、默认值、来自默认还是你的配置、含义）。比较两次运行，就比较这个文件</td>
 </tr>
 <tr class="even">
-<td><code>manual_corrections_not_applied.csv</code></td>
-<td>应用人工睡眠指标时长修正时</td>
-<td>每一条没有被应用的人工睡眠指标时长修正及原因（<code>parser_already_converted_MMSS</code>、<code>row_not_marked_manually_corrected</code>、<code>column_not_found</code>、<code>no_unique_row_match</code>）。全部应用时只有表头</td>
-</tr>
-<tr class="odd">
 <td><code>second_review_rows_skipped.csv</code></td>
 <td>Step 5.75</td>
 <td>因为 <code>pid</code> 或 <code>day_num</code>
 不是数字而被排除的二审行：文件行号、<code>target_csv</code>、原因。没有时只有表头</td>
 </tr>
+<tr class="odd">
+<td><code>manual_corrections_not_applied.csv</code></td>
+<td>Step 6.5，读取人工睡眠指标时长文件时</td>
+<td>每一条没有被应用的人工睡眠指标时长修正及原因（<code>parser_already_converted_MMSS</code>、<code>row_not_marked_manually_corrected</code>、<code>column_not_found</code>、<code>no_unique_row_match</code>）。1.6.2
+起也列出错误文件或 unusual
+文件里引擎读不懂的每条指令，原因栏写明问题。没有遗漏时只有表头</td>
+</tr>
 <tr class="even">
+<td><code>duration_clock_rule_log.csv</code></td>
+<td>Step 6.5</td>
+<td>时钟时间规则看过的每个像时钟时间的 SOL 或 WASO
+填写：哪一行、填了什么、归为哪类、怎么处理（例如保留、重算、设为缺失）以及前后的分钟数。图
+F18 和 F19 读取它。没有这类填写时只有表头</td>
+</tr>
+<tr class="odd">
 <td><code>correction_status.csv</code></td>
 <td>每个检查点</td>
 <td>每个检查点（A–E）一行：各类记录的数量、平均 TST 和
 SOL；每次运行追加，带 <code>run_id</code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>step_flag_ledger.csv</code></td>
 <td>Step 9 之后</td>
 <td>每行是 步骤 × 标准 ×
 类别：该步骤中有多少记录落入这一类（运行中记录，接近结尾写出）</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>flagged_records_self_reported.csv</code></td>
 <td>Step 8</td>
 <td>标为 <code>SELF_REPORTED_FLAG</code> 的记录（例如 SOL 超过 120
 分钟）</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>corrected_ema_data.rds</code></td>
 <td>Step 7</td>
 <td>流水线修正并算出睡眠指标之后的工作数据，所有列</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>audit_integrity_report.csv</code></td>
 <td>Step 9 之后</td>
 <td>修正后数据与输入的完整性检查：行、列、未触及的变量、重复</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>appendix_step_ledger.csv</code></td>
 <td>Step 9</td>
-<td>图 A1 画的完整逐步账本</td>
+<td>图 F15 展示的完整逐步账本</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code>cleaned_data_final.csv</code> / <code>.rds</code>
 </td>
@@ -414,31 +439,42 @@ SOL；每次运行追加，带 <code>run_id</code>
 <td>
 <strong>数据集 A</strong>，面向分析的列（由列字典决定）</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code>cleaned_data_prepostcorrection.csv</code> /
 <code>.rds</code>
 </td>
 <td>Step 10</td>
 <td>
-<strong>数据集 B</strong>：修正前后的值，以及每行的审计处置</td>
+<strong>数据集
+B</strong>：修正前后的值，以及每行的审计处置。处置来自配置里
+<code>data.files.audit_dispositions</code>
+指定的可选私有台账；没有指定台账时每行都是
+<code>"none"</code>，指定了但文件不存在则运行停止</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>cleaned_data_full.rds</code></td>
 <td>Step 10</td>
 <td>全部内容，未改动</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>column_dictionary_gaps.csv</code></td>
 <td>Step 10</td>
 <td>数据里有、但列字典没有描述的列</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>correction_status_final.csv</code></td>
 <td>结束时</td>
 <td>
 <strong>运行摘要。</strong> 每次运行追加一行。见<a href="interpreting-output-zh.html#s-4">读懂输出与审核循环</a>
 </td>
+</tr>
+<tr class="even">
+<td><code>review_runs.csv</code></td>
+<td>结束时</td>
+<td>审核运行日志：每次运行追加一行，含数据、人工文件、配置和
+<code>review_status.csv</code>
+的内容哈希、审核计数，以及审核是否完成。控制台会把它和上一次运行对比</td>
 </tr>
 </tbody>
 </table>
@@ -496,10 +532,10 @@ SOL；每次运行追加，带 <code>run_id</code>
 <div class="section level2">
 <h2 id="验证文件夹-verificationtag_nrows">验证文件夹 <code>verification/&lt;tag&gt;_n&lt;rows&gt;/</code><a class="anchor" aria-label="anchor" href="#%E9%AA%8C%E8%AF%81%E6%96%87%E4%BB%B6%E5%A4%B9-verificationtag_nrows"></a>
 </h2>
-<p>图被重建时<strong>不会被清空</strong>：自报与计算的 SOL、WASO 的
-Bland-Altman
-图、<code>threshold_validation.csv</code>、用于与上一次运行对照的快照，以及
-<code>PROVENANCE.txt</code>。</p>
+<p>图被重建时<strong>不会被清空</strong>。一次运行在这里写出自报与计算的
+SOL、WASO 的 Bland-Altman
+图（<code>bland_altman_sol.png</code>、<code>bland_altman_waso.png</code>）和
+<code>threshold_validation.csv</code>，替换之前的副本。文件夹里的其他文件保持原样。</p>
 </div>
 <div class="section level2">
 <h2 id="重跑之前">重跑之前<a class="anchor" aria-label="anchor" href="#%E9%87%8D%E8%B7%91%E4%B9%8B%E5%89%8D"></a>

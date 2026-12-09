@@ -145,11 +145,22 @@ Onset）。</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.copy</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"config_template.yaml"</span>, package <span class="op">=</span> <span class="st">"sleepcleanr"</span><span class="op">)</span>,</span>
 <span>          <span class="st">"my_study.yaml"</span><span class="op">)</span></span></code></pre></div>
 <p><strong>第 2 步：编辑 <code>my_study.yaml</code></strong></p>
-<p>文件开头只有两项必须改：</p>
+<p>文件开头是 <code>data</code> 部分。四项都要检查：</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">data</span><span class="kw">:</span></span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="at">  </span><span class="fu">files</span><span class="kw">:</span></span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="at">    </span><span class="fu">main</span><span class="kw">:</span><span class="at"> </span><span class="st">"your_data.rds"</span><span class="co">        # 你的睡眠日记文件（.rds 或 .csv）</span></span>
-<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="at">    </span><span class="fu">extra</span><span class="kw">:</span><span class="at"> </span><span class="st">""</span><span class="co">                    # 除非 StartDate 在单独文件里，否则留空</span></span></code></pre></div>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="at">  </span><span class="fu">tag</span><span class="kw">:</span><span class="at"> </span><span class="st">"real"</span><span class="co">                    # real（参与者数据）、synth（合成或测试数据）或 unknown</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="at">  </span><span class="fu">timezone</span><span class="kw">:</span><span class="at"> </span><span class="st">"America/Los_Angeles"</span><span class="co"> # 日记时间填写时所在的 IANA 时区</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="at">  </span><span class="fu">files</span><span class="kw">:</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="at">    </span><span class="fu">main</span><span class="kw">:</span><span class="at"> </span><span class="st">"your_data.rds"</span><span class="co">        # 你的睡眠日记文件（.rds 或 .csv）</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="at">    </span><span class="fu">extra</span><span class="kw">:</span><span class="at"> </span><span class="st">""</span><span class="co">                    # 除非 StartDate 在单独文件里，否则留空</span></span></code></pre></div>
+<ul>
+<li>
+<code>tag</code> 决定图写到哪里：只有 <code>real</code> 写到
+<code>output/</code>
+下。为空时，交互运行会询问，脚本运行会带着提示停下。</li>
+<li>
+<code>timezone</code> 是解析每个日记时间所用的时区（1.9.0
+起）。在美国太平洋时区以外收集的研究必须设置它，否则时间会被当作太平洋时间读取。</li>
+</ul>
 <p>三种常见场景： -
 <strong>全部在一个文件</strong>（大多数数据集）：<code>main: "my_data.rds"</code>，<code>extra: ""</code>
 -
@@ -201,14 +212,20 @@ CSV</strong>：<code>main: "my_data.csv"</code>，<code>extra: ""</code> —
 <div class="section level3">
 <h3 id="时间戳格式">时间戳格式<a class="anchor" aria-label="anchor" href="#%E6%97%B6%E9%97%B4%E6%88%B3%E6%A0%BC%E5%BC%8F"></a>
 </h3>
+<p>时钟时间按 12 小时制的 <code>HH:MM</code> 读取，每个时间有自己的
+AM/PM 列（<code>time_bed_am_hhmm</code> +
+<code>time_bed_am_ampm</code>，依此类推）。代码只读取一个时间格式键：</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">timestamp</span><span class="kw">:</span></span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="at">  </span><span class="fu">input_format</span><span class="kw">:</span><span class="at"> </span><span class="st">"hh:mm AM/PM"</span><span class="co">   # 或 "HH:MM", "HH:MM:SS"</span></span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="at">  </span><span class="fu">ampm</span><span class="kw">:</span></span>
-<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="at">    </span><span class="fu">enabled</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
-<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="at">    </span><span class="fu">pm_keywords</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="st">"PM"</span><span class="kw">,</span><span class="at"> </span><span class="st">"pm"</span><span class="kw">]</span></span></code></pre></div>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="at">  </span><span class="fu">ampm</span><span class="kw">:</span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="at">    </span><span class="fu">enabled</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span><span class="co">   # false：schema 检查不再要求 AM/PM 列</span></span></code></pre></div>
+<p>只有 schema 检查读取它。时间解析器仍会跳过缺少 AM/PM
+列的时间，所以设为 <code>false</code> 并不能让 24
+小时制数据可用。包自带默认配置里仍有的
+<code>timestamp.input_format</code>、<code>timestamp.ampm.pm_keywords</code>
+和 <code>timestamp.ampm.am_keywords</code> 不被任何代码读取。</p>
 <p><strong>第 3 步：用你的配置运行</strong></p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/run_pipeline.html">run_pipeline</a></span><span class="op">(</span>config <span class="op">=</span> <span class="st">"my_study_config.yaml"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/run_pipeline.html">run_pipeline</a></span><span class="op">(</span>config <span class="op">=</span> <span class="st">"my_study.yaml"</span><span class="op">)</span></span></code></pre></div>
 <p>所有管线脚本自动读取配置；无需改 R 代码。</p>
 </div>
 </div>
@@ -260,7 +277,7 @@ duration_totalmin_waso_estimate_am</td>
 <tr class="even">
 <td>小睡/运动</td>
 <td>duration_totalmin_napstoday_PM,
-exercise_PM_totalmin_[Light|Moderate|Vigorous|Strength]</td>
+exercisetoday_PM_totalmin_[Light|Moderate|Vigorous|Strength]</td>
 <td>自报小睡和运动时长</td>
 </tr>
 <tr class="odd">
@@ -325,6 +342,22 @@ cannabis_amount_pm_doses</td>
 </tr>
 </tbody>
 </table>
+<p>引擎从两个时间戳文件里读取这些列：</p>
+<ul>
+<li>
+<strong>错误文件</strong>：<code>column_to_correct</code> 和
+<code>correct_value</code>；同一行要做第二处修改时，再加
+<code>column_to_correct_2</code> 和 <code>correct_value_2</code>。</li>
+<li>
+<strong>unusual 文件</strong>：<code>column_to_adjust</code> 和
+<code>correction_value</code>，以及 <code>column_to_adjust_2</code> 和
+<code>correction_value_2</code>。</li>
+</ul>
+<p>Step 5 的 <code>[NEW]</code>
+审核表已经带有第一组列。要把某个时间清空，值写
+<code>Set to missing</code>。不要写
+<code>NA</code>：<code><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv()</a></code> 会把写着 NA
+的单元格变成空值，而空值不会被应用。完整格式和所有可接受的值见<a href="interpreting-output-zh.html">读懂输出与审核循环 §2</a>。</p>
 </div>
 <div class="section level2">
 <h2 id="你可以修改的规则">你可以修改的规则<a class="anchor" aria-label="anchor" href="#%E4%BD%A0%E5%8F%AF%E4%BB%A5%E4%BF%AE%E6%94%B9%E7%9A%84%E8%A7%84%E5%88%99"></a>
@@ -344,15 +377,23 @@ cannabis_amount_pm_doses</td>
 <span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="at">      </span><span class="fu">awake_to_getup_max_hours</span><span class="kw">:</span><span class="at"> </span><span class="dv">3</span></span>
 <span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="fu">review</span><span class="kw">:</span></span>
 <span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a><span class="at">  </span><span class="fu">clean_categories</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="st">"clean"</span><span class="kw">,</span><span class="at"> </span><span class="st">"equal_time_ok"</span><span class="kw">,</span><span class="at"> </span><span class="st">"reasonable_unusual"</span><span class="kw">]</span><span class="co">   # 状态表里"现在通过"的含义</span></span>
-<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a><span class="fu">manual_corrections</span><span class="kw">:</span></span>
-<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a><span class="at">  </span><span class="fu">manual_overrides_parser</span><span class="kw">:</span><span class="at"> </span><span class="ch">false</span><span class="co">    # true：人工睡眠指标时长修正优先于区间解析器</span></span>
-<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a><span class="fu">second_review</span><span class="kw">:</span></span>
-<span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a><span class="at">  </span><span class="fu">on_invalid_rows</span><span class="kw">:</span><span class="at"> skip</span><span class="co">             # skip：排除 pid/day_num 不是数字的二审行并列出；stop：直接停止</span></span></code></pre></div>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a><span class="fu">timestamp</span><span class="kw">:</span></span>
+<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a><span class="at">  </span><span class="fu">interval</span><span class="kw">:</span><span class="co">                         # 自报时长超过上限就送去审核</span></span>
+<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a><span class="at">    </span><span class="fu">max_plausible_minutes</span><span class="kw">:</span><span class="at"> </span><span class="dv">10000</span><span class="co">    # 任何时长</span></span>
+<span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a><span class="at">    </span><span class="fu">max_nap_minutes</span><span class="kw">:</span><span class="at"> </span><span class="dv">720</span><span class="co">            # 小睡（12 小时）</span></span>
+<span id="cb9-18"><a href="#cb9-18" tabindex="-1"></a><span class="at">    </span><span class="fu">max_exercise_minutes</span><span class="kw">:</span><span class="at"> </span><span class="dv">360</span><span class="co">       # 每个运动列（6 小时）</span></span>
+<span id="cb9-19"><a href="#cb9-19" tabindex="-1"></a><span class="fu">manual_corrections</span><span class="kw">:</span></span>
+<span id="cb9-20"><a href="#cb9-20" tabindex="-1"></a><span class="at">  </span><span class="fu">manual_overrides_parser</span><span class="kw">:</span><span class="at"> </span><span class="ch">false</span><span class="co">    # true：人工睡眠指标时长修正优先于区间解析器</span></span>
+<span id="cb9-21"><a href="#cb9-21" tabindex="-1"></a><span class="fu">second_review</span><span class="kw">:</span></span>
+<span id="cb9-22"><a href="#cb9-22" tabindex="-1"></a><span class="at">  </span><span class="fu">on_invalid_rows</span><span class="kw">:</span><span class="at"> skip</span><span class="co">             # skip：排除 pid/day_num 不是数字的二审行并列出；stop：直接停止</span></span></code></pre></div>
 <p>值存在但不是单个数字时，运行会停下并给出提示，绝不会被悄悄替换。</p>
 <p>这些默认值的来历：Step 5 的限制（错误：7、7、24
 小时；unusual：3、15、3、3 小时）记录在项目 2026 年 3
 月的逻辑文档里，代码从第一次发布（2026 年 7
 月）起一直使用同样的数值，直到它们变成配置项。要复现研究的结果，保留默认值。所有阈值及其依据见<a href="https://cyracaid.github.io/sleepdiary-cleaner/THRESHOLDS.html">Thresholds</a>页。</p>
+<p>三个 <code>timestamp.interval</code> 上限从 1.10.0 起生效；之前 Step
+3 用固定的 10000、720、360
+分钟，忽略这些键。默认值与固定值相同，所以用默认配置的运行结果不变。</p>
 <p>旧版默认配置里的 <code>classification.temporal.*</code>
 从未被代码读取，已经删除。</p>
 </div>
@@ -415,6 +456,12 @@ interpreting-output §4）；n_corrected；标记计数；平均 TST、SOL</td>
 </tr></thead>
 <tbody>
 <tr class="odd">
+<td><code>cross_participant_field_misentries.csv</code></td>
+<td>Step 1.5</td>
+<td>把时钟时间（SOL 栏里的就寝或入睡时间，WASO
+栏里的醒来或起床时间）填进 SOL 或 WASO 栏的行。在原始数据上检测</td>
+</tr>
+<tr class="even">
 <td><code>[NEW]manual_error_correction_review.csv</code></td>
 <td>Step 5 写出，Step 8.5 之后重写</td>
 <td>一张状态表：Step 5 的每条 <code>error</code>
@@ -422,12 +469,12 @@ interpreting-output §4）；n_corrected；标记计数；平均 TST、SOL</td>
 <code>status_after_corrections</code>、<code>in_manual_file</code>、修正前后类别和
 Step 8 标记</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>[NEW]manual_unusual_review.csv</code></td>
 <td>Step 5</td>
 <td>给人填写的 <code>unusual</code> 记录</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>review_status.csv</code></td>
 <td>Step 8.5 之后</td>
 <td>两张待审表合成一张，每行按配置里的 <code>review:</code> 规则标为
@@ -435,32 +482,27 @@ Step 8 标记</td>
 <code>incorporated</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>manual_error_correction_updated.csv</code></td>
 <td>Step 6</td>
 <td>已应用修正的记录：你的 <code>manual_error_corrections.csv</code>
 被流水线纳入后的副本，<code>manually_corrected</code>
 标明实际用上的行</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>reasonable_unusual_records.csv</code></td>
 <td>Step 6</td>
 <td>被接受为”reasonable unusual record”的 <code>unusual</code> 行</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>cross_participant_flagged_rows.csv</code></td>
 <td>Step 8.5</td>
 <td>SOL/WASO 偏离此人自己中位数的日子</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>cross_participant_suspicious_slices.csv</code></td>
 <td>Step 8.5</td>
 <td>上一个文件中参与者的全部天数，作上下文</td>
-</tr>
-<tr class="even">
-<td><code>cross_participant_field_misentries.csv</code></td>
-<td>Step 8.5</td>
-<td>SOL/WASO 数字像填进别的时间栏的行</td>
 </tr>
 </tbody>
 </table>

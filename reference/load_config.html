@@ -102,6 +102,18 @@ the bundled default (<code>inst/config_default.yaml</code>).</p></dd>
     <p>List of pipeline configuration values.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">cfg</span> <span class="op">&lt;-</span> <span class="fu">load_config</span><span class="op">(</span><span class="op">)</span>                 <span class="co"># the bundled defaults</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] "pipeline"            "data"                "column_mapping"     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [4] "timestamp"           "review"              "second_review"      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [7] "manual_corrections"  "duration_clock_rule" "normalize"          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [10] "cross_participant"   "classification"      "output"             </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [13] "visualization"      </span>
+<span class="r-in"><span><span class="co"># or one of your own: cfg &lt;- load_config("my_study.yaml")</span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

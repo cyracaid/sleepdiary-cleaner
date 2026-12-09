@@ -257,7 +257,7 @@ CSV，但这些行无法确定是哪条记录</td>
 <td>运行停在 <code>7. Updating correction status...</code>，报
 <code>Error: (converted from warning) Unknown or uninitialised column: manually_corrected</code>
 </td>
-<td>Step 7 要在你的人工错误修正文件上设置
+<td>仅限 1.7.1 之前的版本。Step 7 要在你的人工错误修正文件上设置
 <code>manually_corrected</code>，而文件里没有这一列。通常这只是警告；当
 R 的 <code>warn</code> 选项为 2 时才变成错误，例如你的脚本或
 <code>.Rprofile</code> 里有
@@ -265,10 +265,27 @@ R 的 <code>warn</code> 选项为 2 时才变成错误，例如你的脚本或
 可能丢掉或改名列，也可能改变格式</td>
 <td>在 CSV 里加一列 <code>manually_corrected</code>，全部填
 <code>FALSE</code>，存成普通 CSV（UTF-8）再重跑。或者去掉
-<code>options(warn = 2)</code>
-</td>
+<code>options(warn = 2)</code> 从 1.7.1
+起，缺这一列时会自动创建；请升级</td>
 </tr>
 <tr class="even">
+<td>
+<code>WARNING: N instruction(s) in the manual files could not be read and were skipped</code>，后面跟着
+<code>correct_value: value not understood: '...'</code> 或
+<code>column_to_correct is given without correct_value; it is ignored</code>
+这样的行</td>
+<td>
+<code>manual_error_corrections.csv</code> 或
+<code>manual_unusual_corrections.csv</code>
+里有值、列名或指令不是引擎能读的形式。常见原因：为了清空一个时间写了
+<code>NA</code>。写着 NA 的格子会被读成空，这一行就只有列名、没有值</td>
+<td>要清空一个时间，写 <code>Set to missing</code>。可写的值见<a href="interpreting-output-zh.html#s-2">人工输入文件</a>的“格式”部分。每条被跳过的行都在
+<code>output/manual_corrections_not_applied.csv</code>
+里，在改正之前这条记录在 <code>review_status.csv</code> 里是
+<code>needs_review</code>
+</td>
+</tr>
+<tr class="odd">
 <td>
 <code>Parser already converted ... skipped manual override</code>，或
 <code>Correction rows skipped: N</code>
@@ -280,7 +297,7 @@ MM:SS 的值，以解析器为准</td>
 <code>manual_corrections.manual_overrides_parser: true</code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code>remove.packages</code> 说没有这个包</td>
 <td>那个库里没装过</td>

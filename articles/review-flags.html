@@ -156,19 +156,23 @@ persist until explicitly resolved by human action.</p>
 <code>error_type</code> / <code>unusual_type</code>
 </td>
 <td>Step 5 classification</td>
-<td>Categorized error type (TIMESTAMP, DURATION, SELF_REPORTED,
-etc.)</td>
-<td>Informs reviewer; drives Figure 6 classification</td>
+<td>Which Step 5 rule put the record on a review list.
+<code>error_type</code>: <code>sleep_awake_equal_error</code>,
+<code>order_error</code>, <code>bed_sleep_diff_error</code>,
+<code>awake_getup_diff_error</code>, <code>sleep_awake_24h_error</code>.
+<code>unusual_type</code>: <code>multiple_suspicious</code>,
+<code>sleep_awake_suspicious</code>, <code>bed_sleep_suspicious</code>,
+<code>awake_getup_suspicious</code>
+</td>
+<td>Informs reviewer; drawn in F06 (temporal part) and F11</td>
 </tr>
 <tr class="even">
 <td><code>manually_corrected</code></td>
-<td>Human applied correction via
-<code>apply_manual_corrections.R</code>
-</td>
-<td>Record was explicitly fixed by human</td>
-<td>Set to <code>TRUE</code> by
-<code>apply_manual_corrections.R</code>
-</td>
+<td>A row in a manual correction file was applied</td>
+<td>Record was explicitly fixed by a person</td>
+<td>Set to <code>TRUE</code> by <code><a href="../reference/step_apply_corrections.html">step_apply_corrections()</a></code>
+(Step 6: error and unusual files) or by the Step 6.5 appliers
+(nap/exercise and sleep-metric duration files)</td>
 </tr>
 <tr class="odd">
 <td><code>human_metric_review_status</code></td>
@@ -199,7 +203,7 @@ confirmed correct</td>
 <p><strong>Flag lifecycle:</strong></p>
 <pre><code>Record flagged (needs_review_flag=TRUE)
     ↓ Human reviews
-    ├── Confirmed error → apply_manual_corrections.R → manually_corrected=TRUE
+    ├── Confirmed error → row in a manual correction file → step_apply_corrections() (Step 6) → manually_corrected=TRUE
     ├── Confirmed OK → human_metric_review_status="confirmed_not_error_do_not_correct"
     └── Deferred / unsure → needs_review_flag remains TRUE</code></pre>
 <p><strong>Key design principles:</strong></p>
@@ -217,10 +221,14 @@ by setting <code>manually_corrected=TRUE</code> or
 <code>human_metric_review_status=confirmed_not_error_do_not_correct</code>;
 there is no implicit “auto-resolve”.</li>
 <li>
-<strong>Flags persist in outputs</strong> — Dataset A (full) retains
-all flags for audit; Dataset B (minimal) includes only
-<code>needs_review_flag</code> and <code>correction_type</code> for
-downstream analysis.</li>
+<strong>Flags persist in outputs</strong> — the working data keep
+every flag for audit. The delivered datasets carry them in summary form:
+Dataset A has <code>human_review</code> (<code>waiting</code> = still
+flagged and not accepted), <code>record_status</code>,
+<code>error_type</code>, <code>unusual_type</code> and
+<code>has_correction</code>; Dataset B has <code>has_correction</code>,
+<code>correction_type</code> and <code>audit_disposition</code>.
+<code>needs_review_flag</code> itself is in neither.</li>
 </ol>
 <p><strong>Current flag categories</strong> (from
 <code>checkforerrors_processing.R</code> and METHODS Stage 7):</p>
@@ -259,12 +267,12 @@ downstream analysis.</li>
 </tbody>
 </table>
 <p><strong>Historical flag statistics (v1.4.5 report-only audit, 13,990
-rows; the current review queue is in Evidence at a glance above, and
-each run prints its own):</strong> 1,048 records flagged (7.5%); 0
-AUTO_FIX; 0 silent corrections. Breakdown: 922 TIMESTAMP (window
-violations), 140 DURATION (order violations), 1 SELF_REPORTED (extreme),
-1 redundancy-confirmed worsening. See <code>VALIDATION_REPORT.md</code>
-for full breakdown.</p>
+rows; the current review queue is in “Evidence at a glance” in the
+README, and each run prints its own):</strong> 1,048 records flagged
+(7.5%); 0 AUTO_FIX; 0 silent corrections. Breakdown: 922 TIMESTAMP
+(window violations), 140 DURATION (order violations), 1 SELF_REPORTED
+(extreme), 1 redundancy-confirmed worsening. See
+<code>VALIDATION_REPORT.md</code> for full breakdown.</p>
 </div>
 <div class="section level2">
 <h2 id="terminology">Terminology<a class="anchor" aria-label="anchor" href="#terminology"></a>
@@ -331,66 +339,57 @@ traces.</p>
 <span><span class="fu"><a href="../reference/sync_human_review_status.html">sync_human_review_status</a></span><span class="op">(</span><span class="st">"manual_metric_review_acceptances.csv"</span><span class="op">)</span></span></code></pre></div>
 <p><strong>What it does:</strong></p>
 <ol style="list-style-type: decimal">
-<li>
-<strong>Detects human review traces</strong> by checking:
-<ul>
-<li>
-<code>human_metric_review_note</code> (non-empty reviewer
-notes)</li>
-<li>
-<code>resolved_at</code> (resolution timestamp)</li>
-<li>
-<code>resolved_by</code> (resolution actor)</li>
-</ul>
-</li>
-<li>
-<strong>Updates three columns</strong> based on detected traces:
-<ul>
-<li>
-<code>review_resolution</code>: <code>"corrected"</code> /
-<code>"flagged_unresolved"</code> / <code>"legacy"</code>
-</li>
-<li>
-<code>resolved_at</code>: Resolution date (only for
-<code>corrected</code>)</li>
-<li>
-<code>resolved_by</code>: <code>"system"</code> /
-<code>"pending"</code> / <code>"legacy"</code>
-</li>
-</ul>
-</li>
+<li><p><strong>Reads the file.</strong> It needs
+<code>human_metric_review_note</code> (without it the function warns and
+does nothing) and <code>review_resolution</code>,
+<code>resolved_at</code>, <code>resolved_by</code> (without them it
+stops with an error; add them, empty).
+<code>inst/extdata/stub_metric_accept.csv</code> has all four.</p></li>
+<li><p><strong>Detects human review traces:</strong> a non-empty
+<code>human_metric_review_note</code>, <code>resolved_at</code> or
+<code>resolved_by</code>.</p></li>
+<li><p><strong>Fills only blanks.</strong> A value a person wrote is
+kept.</p></li>
 </ol>
-<p><strong>Resolution Logic:</strong></p>
+<p><strong>Resolution logic</strong> (per column, first rule that
+applies):</p>
 <table class="table">
+<colgroup>
+<col width="57%">
+<col width="42%">
+</colgroup>
 <thead><tr class="header">
-<th>Condition</th>
-<th><code>review_resolution</code></th>
-<th><code>resolved_at</code></th>
-<th><code>resolved_by</code></th>
+<th>Column</th>
+<th>Rule</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>Explicit <code>corrected</code> flag</td>
-<td><code>"corrected"</code></td>
-<td>Today</td>
-<td><code>"system"</code></td>
+<td><code>review_resolution</code></td>
+<td>kept if filled and not <code>legacy</code>; else
+<code>"flagged_unresolved"</code> if the row has traces; else
+<code>"legacy"</code>
+</td>
 </tr>
 <tr class="even">
-<td>Human traces + legacy/NA</td>
-<td><code>"flagged_unresolved"</code></td>
-<td>NA</td>
-<td><code>"pending"</code></td>
+<td><code>resolved_at</code></td>
+<td>kept if filled; else today’s date if <code>review_resolution</code>
+is <code>corrected</code>; else empty</td>
 </tr>
 <tr class="odd">
-<td>No traces + legacy</td>
-<td><code>"legacy"</code></td>
-<td>NA</td>
-<td><code>"legacy"</code></td>
+<td><code>resolved_by</code></td>
+<td>kept if filled and not <code>pending</code>; else
+<code>"system"</code> if <code>corrected</code>; <code>"legacy"</code>
+if <code>legacy</code>; else <code>"pending"</code>
+</td>
 </tr>
 </tbody>
 </table>
+<p>The function never writes <code>corrected</code> itself; a person
+writes it in <code>review_resolution</code> when the review is finished.
+With <code>overwrite = TRUE</code> (the default) the file is written
+back; with <code>FALSE</code> the result is only returned.</p>
 <p><strong>Output:</strong></p>
-<pre><code>✓ Synced 161 rows: 1 corrected, 43 flagged, 117 legacy</code></pre>
+<pre><code>[INFO] Synced &lt;n&gt; rows: &lt;n&gt; corrected, &lt;n&gt; flagged, &lt;n&gt; legacy</code></pre>
 <p><strong>Running it:</strong> <code><a href="../reference/run_pipeline.html">run_pipeline()</a></code> does not
 call this function; run it by hand after you edit the review CSV.</p>
 </div>

@@ -23,3 +23,15 @@ adapt_columns(data, config)
 ## Value
 
 Data frame with columns renamed to pipeline-internal names.
+
+## Examples
+
+``` r
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+# Rename the user's columns to the pipeline's internal names
+adapted <- adapt_columns(raw, cfg)
+head(names(adapted))
+#> [1] "pid"              "day_num"          "row_id"           "StartDate"       
+#> [5] "time_bed_am_hhmm" "time_bed_am_ampm"
+```

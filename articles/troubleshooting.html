@@ -272,18 +272,38 @@ stops earlier leaves the file from the previous run</td>
 <td>The run stops at <code>7. Updating correction status...</code> with
 <code>Error: (converted from warning) Unknown or uninitialised column: manually_corrected</code>
 </td>
-<td>Step 7 sets <code>manually_corrected</code> on your manual error
-corrections file, and the file has no such column. Normally this is only
-a warning. It becomes an error when R’s <code>warn</code> option is 2,
-for example <code>options(warn = 2)</code> in your script or
-<code>.Rprofile</code> (the package does not set it). Saving the CSV
-from Excel can drop or rename columns and change formats</td>
+<td>Versions before 1.7.1 only. Step 7 sets
+<code>manually_corrected</code> on your manual error corrections file,
+and the file has no such column. Normally this is only a warning. It
+becomes an error when R’s <code>warn</code> option is 2, for example
+<code>options(warn = 2)</code> in your script or <code>.Rprofile</code>
+(the package does not set it). Saving the CSV from Excel can drop or
+rename columns and change formats</td>
 <td>Add a column named <code>manually_corrected</code> filled with
 <code>FALSE</code> to the CSV, save it as plain CSV (UTF-8) and rerun.
-Or remove <code>options(warn = 2)</code>
-</td>
+Or remove <code>options(warn = 2)</code> From 1.7.1 the column is
+created when it is missing; upgrade</td>
 </tr>
 <tr class="even">
+<td>
+<code>WARNING: N instruction(s) in the manual files could not be read and were skipped</code>,
+followed by lines such as
+<code>correct_value: value not understood: '...'</code> or
+<code>column_to_correct is given without correct_value; it is ignored</code>
+</td>
+<td>A value, column name or instruction in
+<code>manual_error_corrections.csv</code> or
+<code>manual_unusual_corrections.csv</code> is not in a form the engine
+reads. A common cause: <code>NA</code> written to blank a time. A cell
+that says NA is read as empty, so the row has a column name without a
+value</td>
+<td>Write <code>Set to missing</code> to blank a time. The accepted
+values are listed under “Format” in <a href="interpreting-output.html#s-2">Manual input files</a>. Each skipped
+row is in <code>output/manual_corrections_not_applied.csv</code>, and
+the record is <code>needs_review</code> in
+<code>review_status.csv</code> until it is fixed</td>
+</tr>
+<tr class="odd">
 <td>
 <code>Parser already converted ... skipped manual override</code>,
 or <code>Correction rows skipped: N</code>
@@ -295,7 +315,7 @@ each row and its reason. To let the manual row win, set
 <code>manual_corrections.manual_overrides_parser: true</code> in the
 config</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code>remove.packages</code> says there is no package</td>
 <td>It was not installed in that library</td>

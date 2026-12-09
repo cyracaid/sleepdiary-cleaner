@@ -30,3 +30,16 @@ Design: each schema entry is a logical field resolved through the config
 column mapping. The validator accepts either the mapped internal key or
 the raw default name, tolerating the current config-key vs
 hardcoded-name mismatch.
+
+## Examples
+
+``` r
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+owd <- setwd(tempdir())
+invisible(utils::capture.output(
+  cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+))
+setwd(owd)
+validate_schema(cleaned, cfg)
+```

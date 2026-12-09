@@ -11,6 +11,8 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Data-first entry: clean_sleep_diary()">
+<meta name="description" content="Run the pipeline without a config file: column names are inferred, every inference decision is recorded, and a provenance manifest is written next to the cleaned output.">
+<meta property="og:description" content="Run the pipeline without a config file: column names are inferred, every inference decision is recorded, and a provenance manifest is written next to the cleaned output.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -157,12 +159,18 @@ dry-run)</td>
 </tr>
 <tr class="even">
 <td><code>ledger</code></td>
-<td>Per-step row-count ledger (step_id, label, n_rows)</td>
+<td>Per-step ledger read from <code>output/step_flag_ledger.csv</code>:
+<code>step_id</code>, <code>label</code>, <code>n_total</code>,
+<code>standard</code>, <code>category</code>, <code>count</code>,
+<code>n_corrected</code>, <code>n_suppressed</code> (one row per step ×
+standard × category; empty in dry-run)</td>
 </tr>
 <tr class="odd">
 <td><code>outputs</code></td>
 <td>Named output paths (<code>cleaned_csv</code>,
-<code>ledger_csv</code>, <code>manifest_json</code>)</td>
+<code>ledger_csv</code>, <code>manifest_json</code>); in dry-run only
+<code>dry_run_manifest_json</code>
+</td>
 </tr>
 <tr class="even">
 <td><code>manifest</code></td>
@@ -208,7 +216,9 @@ available” is a distinct state)</li>
 <li>environment: R version, platform, package versions</li>
 <li>the full effective <code>config</code>
 </li>
-<li>the per-step <code>ledger</code> (row counts per pipeline step)</li>
+<li>
+<code>steps</code>: the per-step ledger, the same table as
+<code>ledger</code> above</li>
 <li>output file paths</li>
 </ul>
 </div>
@@ -217,9 +227,27 @@ available” is a distinct state)</li>
 </h3>
 <p><code>dry_run = TRUE</code> stops after input hashing + schema
 detection + column mapping + config resolution. It prints the mapping
-preview, writes <code>dry_run_manifest.json</code>, and <strong>never
-writes a cleaned dataset</strong>. The raw input is never modified in
+preview, writes <code>output/dry_run_manifest.json</code> (under
+<code>project_dir</code>), and <strong>never writes a cleaned
+dataset</strong>. The returned <code>outputs</code> then holds only
+<code>dry_run_manifest_json</code>. The raw input is never modified in
 any mode.</p>
+</div>
+<div class="section level3">
+<h3 id="data-tag">Data tag<a class="anchor" aria-label="anchor" href="#data-tag"></a>
+</h3>
+<p>Without a config file the run uses the bundled defaults, where
+<code>data.tag</code> is empty. The tag decides where figures go (real
+data under <code>output/</code>, synthetic data outside it), so a run
+that makes figures needs it. In an interactive session the run asks (r =
+real, s = synthetic, n = stop); in a script it stops with a message. To
+avoid the question, pass <code>skip_visualization = TRUE</code> (it is
+passed on to <code><a href="../reference/run_pipeline.html">run_pipeline()</a></code>), or give a config whose
+<code>data.tag</code> is set. A config with its own
+<code>column_mapping</code> is used as is, and no columns are
+guessed.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/clean_sleep_diary.html">clean_sleep_diary</a></span><span class="op">(</span><span class="st">"my_diary.csv"</span>, skip_visualization <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="raw-input-is-never-modified">Raw input is never modified<a class="anchor" aria-label="anchor" href="#raw-input-is-never-modified"></a>

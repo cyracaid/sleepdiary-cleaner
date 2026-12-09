@@ -46,3 +46,14 @@ new_sleep_diary(
 ## Value
 
 An object of class `sleep_diary`.
+
+## Examples
+
+``` r
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+x <- new_sleep_diary(raw, step_id = "1", step_label = "Load data")
+x$step$n_rows
+#> [1] 280
+class(x)
+#> [1] "sleep_diary"
+```

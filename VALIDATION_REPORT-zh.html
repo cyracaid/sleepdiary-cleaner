@@ -77,11 +77,11 @@
 
 <div id="sleepcleanr--验证报告" class="section level1">
 
-<p><em>由 <code>validation/render_validation_report.R</code> 于 2026-11-20 生成。所有合成数据的数字都直接读自结果 CSV——下文没有手工键入的数字。</em></p>
+<p><em>由 <code>validation/render_validation_report.R</code> 于 2026-12-09 生成。所有合成数据的数字都直接读自结果 CSV——下文没有手工键入的数字。</em></p>
 <p><a href="VALIDATION_REPORT.html">English</a> · 中文</p>
 <div class="section level2">
 <h2 id="摘要">摘要<a class="anchor" aria-label="anchor" href="#%E6%91%98%E8%A6%81"></a></h2>
-<p>sleepcleanr 是一条确定性的、可审计的睡眠 EMA 日记数据清洗管线。它在两个相互独立的层面上验证：有已知真值的<strong>合成基准</strong>（合并召回率 <strong>0.995 [0.993, 0.997]</strong>，特异度 1.0）和<strong>真实数据审计</strong>（n = 13990）。管线把合理的睡眠时间变异视为信号而非噪声——对有分歧的记录标记后交人工审核，而不是静默地规整掉。</p>
+<p>sleepcleanr 是一条确定性的、可审计的睡眠 EMA 日记数据清洗管线。它在两个相互独立的层面上验证：有已知真值的<strong>合成基准</strong>（合并召回率 <strong>0.988 [0.985, 0.991]</strong>，特异度 1.0）和<strong>真实数据审计</strong>（n = 13990）。管线把合理的睡眠时间变异视为信号而非噪声——对有分歧的记录标记后交人工审核，而不是静默地规整掉。</p>
 </div>
 <div class="section level2">
 <h2 id="设计理念">设计理念<a class="anchor" aria-label="anchor" href="#%E8%AE%BE%E8%AE%A1%E7%90%86%E5%BF%B5"></a></h2>
@@ -98,16 +98,16 @@
 <th>结果</th>
 </tr></thead><tbody><tr><td>合成</td>
 <td>1. 干净输入的特异度</td>
-<td>FCR 0/9996 被改动；FAR_flag 0/1609</td>
+<td>FCR 0/9996 被改动；FAR_flag 0/1890</td>
 </tr><tr><td>合成</td>
 <td>2. 注入错误基准</td>
-<td>合并召回率 0.995 [0.993, 0.997]；特异度 1.0</td>
+<td>合并召回率 0.988 [0.985, 0.991]；特异度 1.0</td>
 </tr><tr><td>合成</td>
 <td>3. 检出 vs 值是否正确</td>
 <td>L1/L3 差距，例如 ampm_swap L1 1.0 / L3 0.565（不确定的还原 → 交人工）</td>
 </tr><tr><td>合成</td>
 <td>4. 对照</td>
-<td>no_cleaning 0.000 / naive_rule 0.623 / pipeline 0.995</td>
+<td>no_cleaning 0.000 / naive_rule 0.657 / pipeline 0.988</td>
 </tr><tr><td>真实数据</td>
 <td>5. 冗余通道</td>
 <td>80/81 条修正使数据更好（98.8%）；发现 1 条有问题的规则并加了守卫（v1.4.3）</td>
@@ -122,7 +122,7 @@
 <td>64.0%（n=75）/ 89.2%（n=37），不是 κ</td>
 </tr><tr><td>稳健性</td>
 <td>8. Multiverse + 下游 + 随机种子</td>
-<td>D2 = 46% 的变异；TST 稳健，SOL 敏感；召回率稳定在 0.994–0.995</td>
+<td>D2 = 47% 的变异；各规格间平均 TST 变动 -9 到 +3 分钟，SOL 敏感；召回率稳定在 0.988–0.991</td>
 </tr></tbody></table></div>
 <div class="section level2">
 <h2 id="合成基准">合成基准<a class="anchor" aria-label="anchor" href="#%E5%90%88%E6%88%90%E5%9F%BA%E5%87%86"></a></h2>
@@ -131,7 +131,7 @@
 <th>值</th>
 <th>来源文件</th>
 </tr></thead><tbody><tr><td>合并召回率（L1 检出）</td>
-<td>0.995 [0.993, 0.997]</td>
+<td>0.988 [0.985, 0.991]</td>
 <td>recall_specificity_ci.csv</td>
 </tr><tr><td>特异度</td>
 <td>1.0</td>
@@ -140,17 +140,17 @@
 <td>0/9996</td>
 <td>fcr_pure_n10000_result.csv</td>
 </tr><tr><td>FAR 标记 / 改动</td>
-<td>0/1609 两者相同</td>
+<td>0/1890 两者相同</td>
 <td>far_flag_alter.csv</td>
 </tr><tr><td>对照：no_cleaning / naive / pipeline</td>
-<td>0.000 / 0.623 / 0.995</td>
+<td>0.000 / 0.657 / 0.988</td>
 <td>control_baselines.csv</td>
 </tr><tr><td>误修率（MRR）</td>
-<td>见 mrr_magnitude.csv（当前运行为 0）</td>
-<td>mrr_magnitude.csv</td>
+<td>62/5110 (1.2%)：cross_participant_spike 53/310, mmss_confusion 9/400</td>
+<td>benchmark_table.csv, mrr_magnitude.csv</td>
 </tr></tbody></table><div class="section level3">
 <h3 id="分类别基准检出与修正分开">分类别基准（检出与修正分开）<a class="anchor" aria-label="anchor" href="#%E5%88%86%E7%B1%BB%E5%88%AB%E5%9F%BA%E5%87%86%E6%A3%80%E5%87%BA%E4%B8%8E%E4%BF%AE%E6%AD%A3%E5%88%86%E5%BC%80"></a></h3>
-<p>检出（“管线有所动作”）与修正（“得到了正确的值”）分开报告。<code>false_correction</code> = 误修（被改成了错误的值）；<code>missed</code> = 未被触动、仍然错误、也没有被标记。干净对照单独占一行——原始的 <code>detection_outcomes_v4_current.csv</code> 把它的 1,609 行算作 MISSED、<code>correct_pct</code> 为 0，读起来像“0% 正确”，其实它们根本没有注入错误；这个计算错误在这里已更正。</p>
+<p>检出（“管线有所动作”）与修正（“得到了正确的值”）分开报告。<code>false_correction</code> = 误修（被改成了错误的值）；<code>missed</code> = 未被触动、仍然错误、也没有被标记。干净对照单独占一行——原始的 <code>detection_outcomes_v4_current.csv</code> 把它的 1,890 行算作 MISSED、<code>correct_pct</code> 为 0，读起来像“0% 正确”，其实它们根本没有注入错误；这个计算错误在这里已更正。</p>
 <table style="width:100%;" class="table"><colgroup><col width="11%"><col width="11%"><col width="11%"><col width="11%"><col width="11%"><col width="11%"><col width="11%"><col width="11%"><col width="11%"></colgroup><thead><tr><th>类别</th>
 <th>n</th>
 <th>检出</th>
@@ -215,19 +215,19 @@
 <td>1.000</td>
 <td>0.000</td>
 </tr><tr><td>cross_participant_spike</td>
-<td>236</td>
-<td>236</td>
+<td>310</td>
+<td>310</td>
 <td>0</td>
-<td>214</td>
-<td>22</td>
+<td>257</td>
+<td>53</td>
 <td>0</td>
 <td>1.000</td>
-<td>0.093</td>
+<td>0.171</td>
 </tr><tr><td>field_misentry_sol</td>
 <td>400</td>
 <td>400</td>
-<td>7</td>
-<td>393</td>
+<td>56</td>
+<td>344</td>
 <td>0</td>
 <td>0</td>
 <td>1.000</td>
@@ -235,8 +235,8 @@
 </tr><tr><td>field_misentry_waso</td>
 <td>400</td>
 <td>400</td>
-<td>13</td>
-<td>387</td>
+<td>0</td>
+<td>400</td>
 <td>0</td>
 <td>0</td>
 <td>1.000</td>
@@ -271,23 +271,14 @@
 </tr><tr><td>mmss_confusion</td>
 <td>400</td>
 <td>400</td>
-<td>378</td>
-<td>18</td>
-<td>4</td>
+<td>363</td>
+<td>28</td>
+<td>9</td>
 <td>0</td>
 <td>1.000</td>
-<td>0.010</td>
-</tr><tr><td>sol_window_contradiction</td>
-<td>355</td>
-<td>355</td>
-<td>0</td>
-<td>355</td>
-<td>0</td>
-<td>0</td>
-<td>1.000</td>
-<td>0.000</td>
+<td>0.022</td>
 </tr><tr><td><strong>CONTROL (no_error_control)</strong></td>
-<td>1609</td>
+<td>1890</td>
 <td>—</td>
 <td>—</td>
 <td>—</td>
@@ -295,7 +286,7 @@
 <td>—</td>
 <td>—</td>
 <td>—</td>
-</tr></tbody></table><p>合并精确率 = 1.000（被标记的注入行 /（被标记的注入行 + 被标记的对照行））；对照 FAR_flag 0/1609，FAR_alter 0/1609。来源：benchmark_table.csv。</p>
+</tr></tbody></table><p>合并精确率 = 1.000（被标记的注入行 /（被标记的注入行 + 被标记的对照行））；对照 FAR_flag 0/1890，FAR_alter 0/1890。来源：benchmark_table.csv。</p>
 </div>
 </div>
 <div class="section level2">
@@ -352,14 +343,14 @@
 <div class="section level2">
 <h2 id="multiverse下游敏感性随机种子">Multiverse、下游敏感性、随机种子<a class="anchor" aria-label="anchor" href="#multiverse%E4%B8%8B%E6%B8%B8%E6%95%8F%E6%84%9F%E6%80%A7%E9%9A%8F%E6%9C%BA%E7%A7%8D%E5%AD%90"></a></h2>
 <div class="line-block">维度 | 变异占比 ||—|—|<br>
-D1 | 7% |<br>
-D2 | 46% |<br>
-Residuals | 47% |</div>
+D1 | 6% |<br>
+D2 | 47% |<br>
+Residuals | 48% |</div>
 <div class="line-block">量 | 基准 | 最小 | 最大 ||—|—|—|—|<br>
-平均 TST（小时） | 8.06 | 8.06 | 8.07 |<br>
-平均 SOL（分钟） | 31.2 | 22.7 | 58.1 |<br>
+平均 TST（小时） | 7.77 | 7.62 | 7.82 |<br>
+平均 SOL（分钟） | 31.2 | 22.5 | 58.9 |<br>
 B1 TST 偏移 / B2 记录数偏移 | 29.6 分钟 / 1131 条记录 | | |</div>
-<p>种子敏感性：在 4 个种子上合并召回率为 0.994–0.995；对照 FAR 全部为 0。</p>
+<p>种子敏感性：在 4 个种子上合并召回率为 0.988–0.991；对照 FAR 全部为 0。</p>
 </div>
 <div class="section level2">
 <h2 id="阈值工作点分析">阈值工作点分析<a class="anchor" aria-label="anchor" href="#%E9%98%88%E5%80%BC%E5%B7%A5%E4%BD%9C%E7%82%B9%E5%88%86%E6%9E%90"></a></h2>
@@ -507,7 +498,7 @@ B1 TST 偏移 / B2 记录数偏移 | 29.6 分钟 / 1131 条记录 | | |</div>
 </tr></tbody></table></div>
 <div class="section level2">
 <h2 id="诚实的注意事项">诚实的注意事项<a class="anchor" aria-label="anchor" href="#%E8%AF%9A%E5%AE%9E%E7%9A%84%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"></a></h2>
-<ol style="list-style-type: decimal"><li><p><strong>cross_participant_spike 是最弱的一族</strong>——各种子下 L1 为 0.886–0.907，值正确率按设计为 0（仅用于审计：尖峰可能是真的）。</p></li>
+<ol style="list-style-type: decimal"><li><p><strong>cross_participant_spike 是最弱的一族</strong>——各种子下 L1 为 0.829–0.867，值正确率按设计为 0（仅用于审计：尖峰可能是真的）。</p></li>
 <li><p><strong>SOL 阈值落在 ±75 分钟的 Bland-Altman 噪声带之内</strong>——SOL 标记是描述性的，交人工审核；绝不引作准确性。</p></li>
 <li><p><strong>消融召回率使用基于标记的定义</strong>（被 AUTO_FIX 的记录从不进入标记队列）——作为补充报告；主要证据是 multiverse 方差分解。</p></li>
 <li><p><strong>工作点分析只在合成数据上做过</strong>——真实数据没有真值，所以那里没有定义召回率（真实数据的 spec 曲线只测下游均值，而它不可能动：每种设定下 n_flagged = 0）。平台结论只在合成基准上成立；真实世界的阈值选择应在外部数据上重新核对。 ## 可复现性</p></li>

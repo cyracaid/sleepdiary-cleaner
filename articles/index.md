@@ -21,6 +21,10 @@ need them; [中文版请看下面 / Chinese articles below ↓](#chinese).
 - [Data-first entry:
   clean_sleep_diary()](https://cyracaid.github.io/sleepdiary-cleaner/articles/data-first.md):
 
+  Run the pipeline without a config file: column names are inferred,
+  every inference decision is recorded, and a provenance manifest is
+  written next to the cleaned output.
+
 - [Reading the Output and the Review
   Loop](https://cyracaid.github.io/sleepdiary-cleaner/articles/interpreting-output.md):
 
@@ -78,8 +82,8 @@ need them; [中文版请看下面 / Chinese articles below ↓](#chinese).
 - [Testing
   Coverage](https://cyracaid.github.io/sleepdiary-cleaner/articles/testing-coverage.md):
 
-  The 200+ testthat expectations across 16 test files: what the tests
-  verify, how to run them, and how snapshot verification works.
+  The 334 testthat tests across 56 test files: what the tests verify,
+  how to run them, and how snapshot verification works.
 
 ### Chinese (中文)
 
@@ -139,5 +143,5 @@ need them; [中文版请看下面 / Chinese articles below ↓](#chinese).
 
 - [测试覆盖率（中文）](https://cyracaid.github.io/sleepdiary-cleaner/articles/testing-coverage-zh.md):
 
-  16 个测试文件、200+ 条 testthat 断言：测试验证什么、怎么运行、snapshot
+  56 个测试文件、334 个 testthat 测试：测试验证什么、怎么运行、snapshot
   验证如何工作。

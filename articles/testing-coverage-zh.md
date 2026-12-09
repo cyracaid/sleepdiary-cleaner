@@ -3,8 +3,8 @@
 [English
 →](https://cyracaid.github.io/sleepdiary-cleaner/articles/testing-coverage.md)
 
-管线包含 16 个测试文件、200+ 条 testthat
-断言，全部检验软件正确性——代码是否
+本包有 56 个测试文件、334 个 testthat 测试（`test_that()` 块，约 790
+条断言； 2026-12-04 统计），全部检验软件正确性——代码是否
 按设计跑——区别于方法学效度（后者见验证方法学 vignette）。
 
 ``` r
@@ -17,6 +17,9 @@ library(sleepcleanr)
 in Bed）。下文的 **CI** 指持续集成（每次提交都自动跑测试）。
 
 ## 测试文件与覆盖
+
+下面是部分测试文件（不是全部 56
+个）。第一组覆盖核心清洗逻辑；第二组覆盖用户直接 使用的函数和文件。
 
 | 测试文件 | 覆盖 |
 |----|----|
@@ -31,11 +34,29 @@ in Bed）。下文的 **CI** 指持续集成（每次提交都自动跑测试）
 | `test-finalize-columns.R` | 字典 ↔︎ 交付列一致性、A/B 连接键唯一性、单位转换、保留列透传、导出门、缺失/可选列处理 |
 | `test-nonfinite-guards.R` | 时长与 flag-severity 评估器中的 NA/Inf 处理（两个真实 bug 的回归测试） |
 | `test-config-data.R` | 配置加载（RDS/CSV、旧键、列映射、友好报错） |
-| `test-script-copies-in-sync.R` | 每个双维护脚本在根目录与 `inst/scripts/` 的副本保持字节一致 |
-| `test-generated-docs-in-sync.R` | `docs-dev/` 下 AUTO 生成的文档与其提交版本保持字节一致 |
+| `test-script-copies-in-sync.R` | `inst/scripts/` 带有清洗脚本、根目录不再出现它们的副本（根目录副本已于 2026-08-17 删除）、睡眠效率分母保护仍在 |
+| `test-generated-docs-in-sync.R` | `SKILL.md`（facts）和 `README.md`（架构表）里的 AUTO 区域与 `tools/render_docs.R` 推导结果一致；`inst/steps.yaml` 的步骤 id 与 [`run_pipeline()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/run_pipeline.md) 的步骤标记一致 |
 | `test-global-leakage.R` | 管线内部变量永不泄漏到全局环境（步骤脚本交接的回归护栏） |
 | `test-internalised-in-sync.R` | `R/` 包封装与 `inst/scripts/` 步骤脚本保持同步（双维护回归门） |
 | `test-smoke-legacy-entry.R` | 旧版 `00_MAIN_entry.R` 自动运行路径（与 [`run_pipeline()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/run_pipeline.md) 不同的代码路径）在沙箱子进程内端到端执行 |
+
+较新的、针对用户直接使用的函数和文件的测试：
+
+| 测试文件 | 覆盖 |
+|----|----|
+| `test-clean-sleep-diary.R` | 数据优先 API [`clean_sleep_diary()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/clean_sleep_diary.md)；列名自动猜测，每个决定都有记录 |
+| `test-validate-schema.R` | 输入 schema 检查：缺必需列时明确报错、接受配置映射的列名、类型检查 |
+| `test-golden-pipeline.R` | 在沙箱里跑自带的合成数据；交付表与 `tests/testthat/golden/` 逐格比对 |
+| `test-smoke-public-api.R` | 每个导出的辅助函数在最小输入上能跑通并返回文档所述结构 |
+| `test-duration-clock-rule.R` | Step 6.5 对解析器重新解读过的 SOL/WASO 文本的时钟时间规则 |
+| `test-manual-read.R` | 人工 CSV 在任何 locale 下读法一致（去掉 UTF-8 BOM），且不会被悄悄截短 |
+| `test-manual-instructions.R` | 引擎读不懂的人工文件指令会被报告（控制台和 `review_status.csv`），不会被跳过 |
+| `test-review-progress.R` | 审阅工作表标注与审阅状态计数 |
+| `test-review-status-table.R` | `review_status.csv`：每行都有一个明确状态，不丢行 |
+| `test-sync-human-review-status.R` | 在合成 CSV 上跑 [`sync_human_review_status()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/sync_human_review_status.md)；解决规则 |
+| `test-human-review.R` | 人工审阅结果（如 `reasonable_unusual`）进入交付数据 |
+| `test-effective-rules.R` | 每次运行开始时打印（并写入 `output/effective_rules.csv`）的规则清单：每条规则的值、默认值和来源 |
+| `test-cleaning-report.R` | 生成的描述只写结果里实际有的计数；没有结果时明确报错 |
 
 ## 如何运行测试
 
@@ -52,8 +73,7 @@ testthat::test_dir("tests/testthat")
 devtools::test()
 ```
 
-完整包检查（文档、示例、测试、`verify_reference_fidelity` /
-双副本检查）：
+完整包检查（文档、示例、上面的测试，包括各同步测试）：
 
 ``` r
 devtools::check()   # 需要 devtools；等价于：R CMD check sleepcleanr_*.tar.gz
@@ -61,6 +81,19 @@ devtools::check()   # 需要 devtools；等价于：R CMD check sleepcleanr_*.ta
 
 `devtools` 是纯开发工具——刻意**不是**包的依赖（不在 `DESCRIPTION` 里），
 安装或运行 sleepcleanr 本身从不需要它。
+
+`devtools::check()` / `R CMD check` 只跑 `tests/testthat/`，不跑独立的
+`verify_*.R` 脚本。CI
+在单独一步里跑它们（`.github/workflows/R-CMD-check.yaml` 的 “Structural
+verification”）：
+
+``` sh
+Rscript verify_finalize_columns.R
+Rscript verify_reference_fidelity.R --strict
+Rscript verify_delivery_wiring.R --dir output
+```
+
+`verify_v1_3_snapshot.R` 不在 CI 里，因为它需要配置好的真实输入数据。
 
 ## Snapshot 验证
 

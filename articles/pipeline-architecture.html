@@ -144,7 +144,8 @@ to quality control.</p>
                                                                                              (reads manual_error_corrections.csv)
                                                                                                       │
                                                                                              Step 6.5: Apply Duration Corrections
-                                                                                             (nap, exercise, SOL/WASO corrections)
+                                                                                             (nap, exercise, SOL/WASO corrections,
+                                                                                              clock-time rule for SOL/WASO text)
                                                                                                       │
                                                                                              Step 7: Compute Sleep Metrics
                                                                                              (TST, SOL, WASO, SE, TIB)
@@ -264,7 +265,8 @@ cross-day confusion</td>
 <td><strong>Free-text duration parsing</strong></td>
 <td>SOL/WASO typed as text (<code>90:00</code> meaning 90 min,
 <code>0130</code>, <code>p</code> for 0)</td>
-<td>FLAG (clock-form never auto-corrected)</td>
+<td>FLAG; since 1.8.0 the Step 6.5 clock-time rule settles a narrow set
+of clock-looking entries (see below)</td>
 </tr>
 <tr class="even">
 <td><strong>Internal consistency check</strong></td>
@@ -295,6 +297,19 @@ the bed→sleep window</td>
 </tr>
 </tbody>
 </table>
+<p><strong>Clock-time rule (Step 6.5, since 1.8.0).</strong> Only
+SOL/WASO text the parser already reinterpreted (MM:SS or
+<code>dd:00</code>) is looked at, and rows a person corrected are never
+touched. A SOL typed as the sleep-onset time (within 5 min of the
+recorded sleep onset and 0–60 min after bedtime) is recomputed as that
+time minus bedtime; a SOL typed as the bedtime, and a WASO that looks
+like a clock time, are set to missing; text ending in <code>:00</code>
+stays as minutes; everything else is left as parsed and still flagged at
+Step 8. Each decision is logged to
+<code>output/duration_clock_rule_log.csv</code>. Thresholds:
+<code>duration_clock_rule.tolerance_min</code>, <code>window_min</code>,
+<code>near_min</code>; <code>duration_clock_rule.enabled = FALSE</code>
+turns it off.</p>
 <p><strong>Decision tri-state:</strong></p>
 <table class="table">
 <colgroup>
@@ -356,7 +371,10 @@ reported instead (see the validation-methodology vignette, Step 7).</p>
 <tr class="odd">
 <td><code>flag_severity</code></td>
 <td>Step 7 (metrics)</td>
-<td>Clean, Minor (1 flag), Major (2+ flags)</td>
+<td>
+<code>Clean</code>, <code>Minor issues (1 flag)</code>,
+<code>Major issues (2+ flags)</code>
+</td>
 </tr>
 <tr class="even">
 <td><code>checkforerrors_summary</code></td>
@@ -385,12 +403,14 @@ relevant variables) do not get confused.</p>
 <tbody>
 <tr class="odd">
 <td><code>pipeline_cleaning/</code></td>
-<td>Pipeline flow diagram, data quality dashboard, flag composition,
-per-participant flag rate, step flag ledger</td>
+<td>F01–F21: pipeline flow diagram, data quality dashboard, flag
+composition, per-participant flag rate, step flag ledger (F01–F16);
+out-of-order nights by mechanism and before/after (F17, F21), clock-time
+rule outcomes (F18, F19), reversal forms in a synthetic test (F20)</td>
 </tr>
 <tr class="even">
 <td><code>research_ready/</code></td>
-<td>Correction impact (before/after delta), sleep variable
+<td>F22–F37: correction impact (before/after delta), sleep variable
 distributions, perception bias, substance use, sleep regularity,
 correlation matrix</td>
 </tr>
@@ -427,12 +447,13 @@ a physically separate file.</strong> It is the records where
 </ul>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">clean_data</span> <span class="op">&lt;-</span> <span class="va">corrected_ema_data</span><span class="op">[</span><span class="va">corrected_ema_data</span><span class="op">$</span><span class="va">data_category</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"clean"</span>, <span class="st">"equal_time_ok"</span><span class="op">)</span>, <span class="op">]</span></span></code></pre></div>
-<p><strong>One exception:</strong> records with all four sleep
-timestamps missing (<code>data_category = "skipped_na"</code>) stay in
-the file, but their TST/SOL/WASO metrics are <code>NA</code> — sleep
-metrics cannot be computed without timestamps. They are available for
-compliance/attrition analyses (e.g. “how many days did each participant
-complete”) but not for sleep-metric analyses.</p>
+<p><strong>One exception:</strong> records with any of the four sleep
+timestamps (bed, sleep, awake, get-up) missing
+(<code>data_category = "skipped_na"</code>) stay in the file, but their
+TST/SOL/WASO metrics are <code>NA</code> — sleep metrics cannot be
+computed without timestamps. They are available for compliance/attrition
+analyses (e.g. “how many days did each participant complete”) but not
+for sleep-metric analyses.</p>
 <table style="width:100%;" class="table">
 <colgroup>
 <col width="44%">

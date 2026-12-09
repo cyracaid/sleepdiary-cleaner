@@ -182,7 +182,7 @@
 <p>Full package in <a href="VALIDATION_REPORT.html">VALIDATION_REPORT.md</a>. Summary:</p>
 <ul>
 <li>
-<strong>Synthetic ground truth</strong> (5,391 injected errors in 14 categories, plus 1,609 clean control rows): detection recall <strong>0.995</strong> [0.993, 0.997], specificity 1.0. “Detection” means the record was flagged, not that the corrected value was recovered — correction-level recall is lower and is reported per error category in the validation report.</li>
+<strong>Synthetic ground truth</strong> (5,110 injected errors in 13 categories, plus 1,890 clean control rows): detection recall <strong>0.988</strong> [0.985, 0.991], specificity 1.0. “Detection” means the record was flagged, not that the corrected value was recovered — correction-level recall is lower and is reported per error category in the validation report.</li>
 <li>
 <strong>Real study data</strong> (13,990 rows from 237 participants): in the study’s run, the rules applied an automatic order or format correction to 93 rows (10 of them were also corrected by a reviewer) and reviewers corrected 75 further rows. At the end of a run, the rows still labelled <code>waiting</code> (a Step 8 flag that no reviewer has accepted as a non-error) number 227 of the 13,990 with the manual files applied and 307 without (1.6% and 2.2% of all submissions). Of the 13,990 submissions, 2,848 have all four times; among those the counts are 226 and 297, which is 79 and 104 rows per 1,000 diary entries. The 1,048 rows flagged in the v1.4.5 audit came from a report-only pass that modified no data.</li>
 <li>
@@ -192,7 +192,7 @@
 <img src="https://raw.githubusercontent.com/cyracaid/sleepdiary-cleaner/main/man/img/flag-dashboard-synthetic.png" alt="Flag dashboard from the bundled synthetic fixture: 23 of 280 records flagged for review, split by issue type"><div class="figcaption">Flag dashboard from the bundled synthetic fixture: 23 of 280 records flagged for review, split by issue type</div>
 </div>
 <p><em>Figure 14 from a run on the bundled synthetic fixture (280 rows): what the pipeline flags for review at the end of a run.</em></p>
-<p>Earlier automated variants silently misrepaired entries; the synthetic benchmark found and closed those defects, and the current benchmark reports 0% silent misrepair for SOL/WASO.</p>
+<p>Earlier automated variants silently misrepaired entries; the synthetic benchmark found and closed those defects. In the current benchmark no clock time typed into a SOL or WASO field gets a wrong value; 62 of 5,110 injected errors (1.2%) still do, mostly one-day deviations from a person’s own baseline.</p>
 <div class="section level3">
 <h3 id="why-the-hybrid-automated--human-design">Why the hybrid (automated + human) design?<a class="anchor" aria-label="anchor" href="#why-the-hybrid-automated--human-design"></a>
 </h3>
@@ -443,7 +443,7 @@
 <p>完整证据包见 <a href="VALIDATION_REPORT-zh.html">VALIDATION_REPORT-zh.md</a>（<a href="VALIDATION_REPORT.html">English</a>）。摘要：</p>
 <ul>
 <li>
-<strong>合成真值</strong>（14 类共 5,391 条注入错误，另有 1,609 行干净对照）：检出率 <strong>0.995</strong> [0.993, 0.997]，特异度 1.0。“检出”指记录被标记，不代表恢复了正确值——修正层面的召回率更低，验证报告里按错误类别分别给出。</li>
+<strong>合成真值</strong>（13 类共 5,110 条注入错误，另有 1,890 行干净对照）：检出率 <strong>0.988</strong> [0.985, 0.991]，特异度 1.0。“检出”指记录被标记，不代表恢复了正确值——修正层面的召回率更低，验证报告里按错误类别分别给出。</li>
 <li>
 <strong>真实研究数据</strong>（237 名参与者的 13,990 行）：在该研究的运行中，规则对 93 行做了自动的顺序或格式修正（其中 10 行也被审核者修正过），审核者另外修正了 75 行。一轮运行结束时仍带 <code>waiting</code> 标签的行（第 8 步的标记，尚未被审核者接受为非错误），应用人工文件后为 13,990 行中的 227 行，不应用则为 307 行（占全部提交的 1.6% 和 2.2%）。其中四个时间都填了的 2,848 行里，这两个数是 226 和 297，即每 1,000 条日记 79 和 104 行。v1.4.5 审计标记的 1,048 行来自只报告、不改数据的一次运行。</li>
 <li>
@@ -453,7 +453,7 @@
 <img src="https://raw.githubusercontent.com/cyracaid/sleepdiary-cleaner/main/man/img/flag-dashboard-synthetic.png" alt="内置合成数据的 flag 仪表盘：280 条记录中有 23 条被标记待审，按问题类型划分"><div class="figcaption">内置合成数据的 flag 仪表盘：280 条记录中有 23 条被标记待审，按问题类型划分</div>
 </div>
 <p><em>图 14，来自在内置合成数据（280 行）上的一次运行：一轮运行结束时管线标记待审的内容。</em></p>
-<p>早期的自动化版本曾静默地误修条目；合成基准发现并堵住了这些缺陷，目前的基准显示 SOL/WASO 的静默误修率为 0%。</p>
+<p>早期的自动化版本曾静默地误修条目；合成基准发现并堵住了这些缺陷，目前的基准里，填进 SOL 或 WASO 栏的钟点没有一条被改成错值；5,110 条注入错误中仍有 62 条（1.2%）被改成错值，多数是某一天偏离本人基线的条目。</p>
 </div>
 <div class="section level3">
 <h3 id="为什么是自动--人工混合设计">为什么是”自动 + 人工”混合设计？<a class="anchor" aria-label="anchor" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E6%98%AF%E8%87%AA%E5%8A%A8--%E4%BA%BA%E5%B7%A5%E6%B7%B7%E5%90%88%E8%AE%BE%E8%AE%A1"></a>

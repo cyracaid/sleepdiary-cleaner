@@ -28,3 +28,26 @@ step_normalize_sequence(x, flip_gap_hours = NULL, swap_threshold_hours = NULL)
 ## Value
 
 A `sleep_diary` object.
+
+## Examples
+
+``` r
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+owd <- setwd(tempdir())
+x <- new_sleep_diary(raw, cfg = cfg)
+x <- step_process_timestamps(x)
+#>   [log_step 2   ] Process timestamps                     n=280 | computable: field_misentry
+x <- step_process_intervals(x)
+#>   [log_step 3   ] Process intervals                      n=280 | computable: field_misentry
+x <- step_normalize_sequence(x)
+#>   [log_step 4   ] Normalize sequence                     n=280 | computable: data_category, field_misentry
+setwd(owd)
+x
+#> <sleep_diary> after step 4 (Normalize sequence)
+#>   280 records x 68 columns  |  119 ms
+#>   new columns: time_bed_corrected, time_sleep_corrected, time_awake_corrected, time_getup_corrected (+3 more)
+#>   chain: 3 step(s) recorded
+x$step$label
+#> [1] "Normalize sequence"
+```

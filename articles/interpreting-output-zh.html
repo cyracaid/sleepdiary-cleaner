@@ -304,8 +304,8 @@
 <p>它统计一条记录触发了多少个派生指标的问题：睡眠效率低于
 70%、入睡潜伏期超过 1 小时、睡后觉醒超过 1.5 小时（默认值，在
 <code>classification.flag_severity.*</code> 里设置）。<code>Clean</code>
-= 0 个标记，<code>Minor</code> = 1 个，<code>Major</code> = 2
-个及以上。</p>
+= 0 个标记，<code>Minor issues (1 flag)</code> = 1
+个，<code>Major issues (2+ flags)</code> = 2 个及以上。</p>
 <p>它和 <code>data_category</code>
 是<strong>不同的系统</strong>：一条记录可以在 <code>data_category</code>
 里是 <code>clean</code>，在 <code>flag_severity</code> 里是
@@ -429,50 +429,61 @@ git 和发布构建之外（<code>.gitignore</code> + <code>.Rbuildignore</code>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>second_review_checklist.csv</code></td>
-<td>Step 4.75（<code>apply_second_review</code>）</td>
-<td>在应用修正之前，锁定此前已审查记录的二次审查共识</td>
-<td>手动起草；<code>apply_second_review</code> 追加已路由的行</td>
+<td>
+<code>second_review_checklist.csv</code>（<code>second_review</code>）</td>
+<td>Step 5.75（<code>apply_second_review</code>）</td>
+<td>在应用修正之前，把第二位审查者认定的每条记录送到应当记录该决定的文件</td>
+<td>手动起草。Step 5.75 会追加路由到
+<code>manual_metric_review_acceptances</code> 的行；另外两条路由只打印
+<code>[VERIFY]</code> 行，列出应当已经在那个文件里的行</td>
 </tr>
 <tr class="even">
-<td><code>manual_error_corrections.csv</code></td>
+<td>
+<code>manual_error_corrections.csv</code>（<code>manual_error</code>）</td>
 <td>Step 6（<code>step_apply_corrections</code>）</td>
 <td>对分类为 <code>error</code> 的记录的人工修正决定</td>
 <td>Step 5 写出
-<code>[NEW]manual_error_correction_review.csv</code>；审查者填写
-<code>new_value_*</code> 后另存为此名</td>
+<code>[NEW]manual_error_correction_review.csv</code>；审查者填写人工列（见下）后另存为此名</td>
 </tr>
 <tr class="odd">
-<td><code>manual_unusual_corrections.csv</code></td>
+<td>
+<code>manual_unusual_corrections.csv</code>（<code>manual_unusual</code>）</td>
 <td>Step 6（<code>step_apply_corrections</code>）</td>
 <td>对分类为 <code>unusual</code> 的记录的人工决定</td>
 <td>Step 5 写出
 <code>[NEW]manual_unusual_review.csv</code>；同样的审查填写流程</td>
 </tr>
 <tr class="even">
-<td><code>manual_nap_exercise_corrections.csv</code></td>
+<td>
+<code>manual_nap_exercise_corrections.csv</code>（<code>manual_nap_exercise</code>）</td>
 <td>Step 6.5（<code>apply_nap_exercise_corrections</code>）</td>
 <td>对小睡与运动时长的修正</td>
-<td>手动创建；<code>apply_second_review</code> 可能追加</td>
+<td>手动创建</td>
 </tr>
 <tr class="odd">
-<td><code>manual_sleep_metric_duration_corrections.csv</code></td>
+<td>
+<code>manual_sleep_metric_duration_corrections.csv</code>（<code>manual_metric_duration</code>）</td>
 <td>Step
 6.5（<code>apply_sleep_metric_duration_corrections</code>）</td>
-<td>修正派生睡眠时长里剩余的内部不一致</td>
+<td>替换被读成不可能分钟数的自报 SOL 或 WASO 时长</td>
 <td>手动创建</td>
 </tr>
 <tr class="even">
-<td><code>manual_metric_review_acceptances.csv</code></td>
+<td>
+<code>manual_metric_review_acceptances.csv</code>（<code>manual_metric_accept</code>）</td>
 <td>Step 6.5（<code>apply_metric_review_acceptances</code>）</td>
-<td>对计算出的睡眠指标（TST、SOL、WASO、SE）的人工接受/拒绝决定</td>
-<td>手动创建；<code>apply_second_review</code> 可能追加</td>
+<td>记录某人看过一条指标警告（TST、SOL、WASO、SE）并接受这一行。数据不变，警告被撤回</td>
+<td>手动创建；Step 5.75 可能追加</td>
 </tr>
 <tr class="odd">
-<td><code>audit_dispositions.csv</code></td>
-<td>Step 9 之后（<code>audit_data_integrity</code>）</td>
-<td>记录每条被改动记录处置结果的审计账本，用于可回溯性</td>
-<td>由管线自身写出</td>
+<td>
+<code>audit_dispositions.csv</code>（<code>audit_dispositions</code>）</td>
+<td>Step 10（<code>finalize_columns</code>）</td>
+<td>静默错误审计决定的私有账本，每个字段一行；汇总成数据集 B 的
+<code>audit_disposition</code>
+</td>
+<td>手动创建（表头见
+<code>inst/extdata/template_audit_dispositions.csv</code>）；可选。管线只读取它</td>
 </tr>
 </tbody>
 </table>
@@ -482,12 +493,163 @@ git 和发布构建之外（<code>.gitignore</code> + <code>.Rbuildignore</code>
 <code>"none"</code>）。若指定的文件不存在，运行会报错停止，而不是静默写入
 <code>"none"</code>。与人工修正文件的一致性检查使用本次运行实际采用的
 <code>data.files.manual_metric_duration</code>。</p>
-<p><strong>格式：</strong> 每个文件都是纯 CSV；error/unusual 文件包含
-<code>pid, day_num, row_id, variable, old_value_hhmm, old_value_ampm, new_value_hhmm, new_value_ampm, correction_type, confidence, reviewer_notes</code>（Step
-5 写出的 <code>[NEW]</code> 审查文件已经预填了诊断信息—— 只需填写
-<code>new_value_*</code> 和 <code>reviewer_notes</code> 列）。列模板在
+<p><strong>格式。</strong> 每个文件都是纯
+CSV。管线只读取下表列出的列，其他列会保留但被忽略。列模板在
 <code>templates/template_*.csv</code>；<code>inst/extdata/stub_*.csv</code>
-作为仅含表头的格式示例（无真实数据）随包发布。</p>
+是同样这些列的仅表头副本（无真实数据），随包发布。</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>文件</th>
+<th>管线读取的列</th>
+<th>一行怎么被使用</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>error</td>
+<td>
+<code>pid</code>、<code>day_num</code>、<code>row_id</code>、<code>solution_humanidentified</code>、<code>column_to_correct</code>、<code>correct_value</code>、<code>column_to_correct_2</code>、<code>correct_value_2</code>；可选
+<code>review_resolution</code>、<code>resolved_at</code>、<code>resolved_by</code>
+</td>
+<td>填了 <code>column_to_correct</code> 和 <code>correct_value</code>
+时，应用这些列/值对（以及写在 <code>solution_humanidentified</code> 里的
+switch）。这两列为空时，把 <code>solution_humanidentified</code>
+里的文字当作指令读取（见下）</td>
+</tr>
+<tr class="even">
+<td>unusual</td>
+<td>
+<code>pid</code>、<code>day_num</code>、<code>row_id</code>、<code>problem_humanidentified</code>、<code>solution_humanidentified</code>、<code>column_to_adjust</code>、<code>correction_value</code>、<code>column_to_adjust_2</code>、<code>correction_value_2</code>；可选
+<code>review_resolution</code>、<code>resolved_at</code>、<code>resolved_by</code>
+</td>
+<td>只有当 <code>problem_humanidentified</code> 含
+<code>Manual unusual</code> 时才应用。在那里写
+<code>Reasonable unusual record</code>
+表示按原样接受这条记录（<code>reasonable_unusual</code>）。其他行不改变任何东西</td>
+</tr>
+<tr class="odd">
+<td>小睡/运动</td>
+<td>
+<code>pid</code>、<code>day_num</code>、<code>row_id</code>、<code>variable</code>、<code>corrected_mincalc</code>、<code>manually_corrected</code>、<code>problem_humanidentified</code>
+</td>
+<td>只有 <code>manually_corrected</code> 为 <code>TRUE</code>（或
+<code>verified_recode</code>）时才应用。<code>variable</code> 是去掉
+<code>_mincalc</code> 的列名，例如
+<code>duration_totalmin_napstoday_PM</code>；<code>corrected_mincalc</code>
+是新的分钟数</td>
+</tr>
+<tr class="even">
+<td>睡眠指标时长</td>
+<td>小睡/运动的那些列，再加 <code>solution_humanidentified</code>
+</td>
+<td>只有 <code>manually_corrected</code> 为 <code>TRUE</code>
+时才应用。<code>corrected_mincalc</code>
+留空表示删除这个值。没有应用的行连同原因列在
+<code>output/manual_corrections_not_applied.csv</code>
+</td>
+</tr>
+<tr class="odd">
+<td>指标接受</td>
+<td>
+<code>pid</code>、<code>day_num</code>、<code>row_id</code>、<code>human_metric_review_status</code>、<code>human_metric_review_note</code>；<code><a href="../reference/sync_human_review_status.html">sync_human_review_status()</a></code>
+还需要
+<code>review_resolution</code>、<code>resolved_at</code>、<code>resolved_by</code>
+</td>
+<td>只有 <code>confirmed_not_error_do_not_correct</code>
+会撤回警告（在账本里计为 <code>n_suppressed</code>，见 §5）</td>
+</tr>
+<tr class="even">
+<td>二次审查</td>
+<td>
+<code>target_csv</code>、<code>pid</code>、<code>day_num</code>、<code>row_id</code>、<code>decision_type</code>
+</td>
+<td>
+<code>target_csv</code> 取
+<code>manual_metric_review_acceptances</code>、<code>manual_error_corrections</code>
+或 <code>manual_nap_exercise_corrections</code>（不带
+<code>.csv</code>）；其他值会让运行停止。<code>pid</code> 和
+<code>day_num</code> 必须是数字</td>
+</tr>
+</tbody>
+</table>
+<p>error 和 unusual 文件按 <code>pid</code> 和 <code>day_num</code>
+找到记录；其他文件按 <code>pid</code>、<code>day_num</code> 和
+<code>row_id</code>。</p>
+<p>Step 5.75 把它路由的行写进工作目录里的
+<code>manual_metric_review_acceptances.csv</code>，列为
+<code>pid</code>、<code>day_num</code>、<code>row_id</code>、<code>reason</code>（取自
+<code>decision_type</code>）、<code>source</code> 和
+<code>date_added</code>。这些行的
+<code>human_metric_review_status</code> 是空的，所以在你填上
+<code>confirmed_not_error_do_not_correct</code>
+之前它们不会撤回任何警告。如果这个文件原先不存在，请自己加上
+<code>human_metric_review_status</code> 列。</p>
+<p><strong><code>correct_value</code> /
+<code>correction_value</code>（及 <code>_2</code>）可写的值。</strong>
+<code>column_to_correct</code> / <code>column_to_adjust</code>
+里写的列是
+<code>time_bed_corrected</code>、<code>time_sleep_corrected</code>、<code>time_awake_corrected</code>、<code>time_getup_corrected</code>
+之一；一个格子里可以写几个，用
+<code>+</code>、逗号或空格分隔，它们得到同一个值。</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>值</th>
+<th>效果</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>
+<code>HH:MM</code> 或 <code>HH:MM:SS</code>
+</td>
+<td>设定钟点（24 小时制），日期不变</td>
+</tr>
+<tr class="even">
+<td>
+<code>Same day HH:MM</code>、<code>Same day HH:MM AM</code>、<code>Same day HH:MM PM</code>
+</td>
+<td>同上，并接受 AM/PM</td>
+</tr>
+<tr class="odd">
+<td>
+<code>Plus 12 hours</code>、<code>Minus 12 hours</code>
+</td>
+<td>把时间移动 12 小时（日期可能改变）</td>
+</tr>
+<tr class="even">
+<td>
+<code>YYYY-MM-DD HH:MM</code> 或
+<code>YYYY-MM-DD HH:MM:SS</code>
+</td>
+<td>设定日期和时间</td>
+</tr>
+<tr class="odd">
+<td><code>Set to missing</code></td>
+<td>把这个时间清空</td>
+</tr>
+</tbody>
+</table>
+<p>要写 <code>Set to missing</code>，不要写 <code>NA</code>：写着 NA
+的格子会被读成空，这一行就变成只有列名、没有值，会被跳过。</p>
+<p><strong><code>solution_humanidentified</code>
+里的指令</strong>（error
+文件，没有填列/值对时）：<code>Undo correction</code>（回到原始填写值；这一行的其他指令随后在其上应用）、<code>bed-sleep switch</code>、<code>awake-getup switch</code>、<code>sleep-awake switch</code>、<code>bed time AM/PM conversion</code>（也可以是
+<code>sleep</code>、<code>awake</code>、<code>getup</code>）、<code>Align sleep time's hour to bed time's hour</code>、<code>Change bed time into HH:MM</code>、<code>Plus 12 hours</code>
+/ <code>Minus 12 hours</code>（四个时间都移动）。unusual
+文件里的文字只读取 <code>Undo correction</code>、各种 switch 和 AM/PM
+conversion。</p>
+<p>管线读不懂的值、列名或指令会被跳过，绝不猜测。运行时会打印
+<code>WARNING: N instruction(s) in the manual files could not be read and were skipped</code>，把每一条列进
+<code>output/manual_corrections_not_applied.csv</code>，并在
+<code>review_status.csv</code> 里把这条记录归入
+<code>needs_review</code>（见 §3）。</p>
 <p><a id="s-2-1"></a></p>
 <div class="section level3">
 <h3 id="样例与模板文件">2.1 样例与模板文件<a class="anchor" aria-label="anchor" href="#%E6%A0%B7%E4%BE%8B%E4%B8%8E%E6%A8%A1%E6%9D%BF%E6%96%87%E4%BB%B6"></a>
@@ -634,8 +796,9 @@ Step 8 的标记。仍需人处理的行排在最前。审核列为空</td>
 </tr>
 <tr class="even">
 <td><code>cross_participant_field_misentries.csv</code></td>
-<td>Step 8.5</td>
-<td>SOL 或 WASO 的数字像是填进了别的时间栏的行</td>
+<td>Step 1.5</td>
+<td>SOL 栏与就寝或入睡时间是同一个钟点、或 WASO
+栏与醒来或起床时间是同一个钟点的行：把钟点填进了时长栏</td>
 <td>当作可能的栏位填错来审</td>
 </tr>
 </tbody>
@@ -655,7 +818,9 @@ AI）只需要填写<em>正确的值应该是什么</em>。循环是这样运作
 <pre><code>Step 5：给全部记录分类 → 写出 [NEW]manual_error_correction_review.csv
                             和 [NEW]manual_unusual_review.csv
    ↓
-人工审查：填写 `column_to_correct` + `correct_value`（+ 备注）
+人工审查：填写 `column_to_correct` + `correct_value`（error 表）或
+          `column_to_adjust` + `correction_value`（unusual 表），
+          或在 `solution_humanidentified` 里写指令（见 §2）
    ↓
 去掉 [NEW] 前缀 → 另存为 manual_error_corrections.csv /
                      manual_unusual_corrections.csv
@@ -731,7 +896,7 @@ bed → sleep → awake → getup 的顺序被违反（比如起床早于就寝�
 <td>上面那些规则据以触发的数字</td>
 </tr>
 <tr class="odd">
-<td>机器判定</td>
+<td>机器判定（error 表）</td>
 <td>
 <code>error_type</code>, <code>corrected</code>,
 <code>correction_type</code>
@@ -739,13 +904,38 @@ bed → sleep → awake → getup 的顺序被违反（比如起床早于就寝�
 <td>哪条规则触发了；算法是否已经修正</td>
 </tr>
 <tr class="even">
-<td><strong>人工填写</strong></td>
+<td>机器判定（unusual 表）</td>
+<td>
+<code>unusual_type</code>, <code>bed_sleep_suspicious</code>,
+<code>sleep_awake_suspicious</code>,
+<code>awake_getup_suspicious</code>
+</td>
+<td>哪条间隔规则触发了。unusual 表在身份列之后还列出自报的 SOL、WASO
+和小睡时长</td>
+</tr>
+<tr class="odd">
+<td>
+<strong>人工填写</strong>（error 表）</td>
 <td>
 <code>problem_humanidentified</code>,
 <code>solution_humanidentified</code>, <code>column_to_correct</code>,
 <code>correct_value</code>, <code>manually_corrected</code>
 </td>
-<td>空白列——写清楚哪一列错了、正确值是什么、你是否已经修正</td>
+<td>空白列——写清楚哪一列错了、正确值是什么、你是否已经修正。格式和可写的值见
+§2</td>
+</tr>
+<tr class="even">
+<td>
+<strong>人工填写</strong>（unusual 表）</td>
+<td>
+<code>problem_humanidentified</code>,
+<code>solution_humanidentified</code>, <code>column_to_adjust</code>,
+<code>correction_value</code>, <code>manually_corrected</code>
+</td>
+<td>在 <code>problem_humanidentified</code> 里写
+<code>Manual unusual</code> 才会应用调整，写
+<code>Reasonable unusual record</code> 表示按原样接受这条记录（见
+§2）</td>
 </tr>
 <tr class="odd">
 <td>
@@ -870,9 +1060,10 @@ error，或仍被标记）。改过的记录仍可能通不过复查，所以最
 <td><code>needs_review</code></td>
 <td>修正之后才变成错误；或在人工文件里标为待确认（<code>flagged_unresolved</code>
 / <code>resolved_by</code> =
-<code>pending</code>）；或复查仍不通过；或修正后仍缺某个时间、无法复查顺序（若它在人工文件里且
+<code>pending</code>）；或人工文件里针对它的某条指令读不懂、被跳过（见
+§2）；或修正后仍缺某个时间、无法复查顺序（若它在人工文件里且
 <code>review.missing_times_ok_after_manual: true</code>，则算
-<code>incorporated</code>）；或——仅当
+<code>incorporated</code>）；或复查仍不通过；或——仅当
 <code>review.step8_flags_need_review: true</code> 时——带有 Step 8
 标记</td>
 </tr>
@@ -1076,6 +1267,10 @@ bed）；<code>delta_error = n_error_last - n_error_first</code>
 <h3 id="列布局">5.1 列布局<a class="anchor" aria-label="anchor" href="#%E5%88%97%E5%B8%83%E5%B1%80"></a>
 </h3>
 <table class="table">
+<colgroup>
+<col width="40%">
+<col width="60%">
+</colgroup>
 <thead><tr class="header">
 <th>列</th>
 <th>含义</th>
@@ -1107,7 +1302,14 @@ bed）；<code>delta_error = n_error_last - n_error_first</code>
 </tr>
 <tr class="odd">
 <td><code>n_corrected</code></td>
-<td>此步骤人工修正的记录数</td>
+<td>到此为止标记为 <code>manually_corrected</code>
+的记录数（数据被改动）</td>
+</tr>
+<tr class="even">
+<td><code>n_suppressed</code></td>
+<td>指标警告被人接受的记录数（<code>human_metric_review_status</code> =
+<code>confirmed_not_error_do_not_correct</code>）；数据不变。该列出现之前为
+NA</td>
 </tr>
 </tbody>
 </table>
@@ -1141,8 +1343,9 @@ bed）；<code>delta_error = n_error_last - n_error_first</code>
 <td align="center">4</td>
 <td>bed → sleep → awake → getup 序列的时序与合理性</td>
 <td>
-<code>clean</code>, <code>error</code>, <code>unusual</code>,
-<code>equal_time_ok</code>, <code>skipped_na</code>
+<code>clean</code>, <code>unusual</code>,
+<code>reasonable_unusual</code>, <code>equal_time_ok</code>,
+<code>error</code>, <code>skipped_na</code>
 </td>
 </tr>
 <tr class="odd">
@@ -1150,8 +1353,8 @@ bed）；<code>delta_error = n_error_last - n_error_first</code>
 <td align="center">7</td>
 <td>每条记录触发多少派生指标标记</td>
 <td>
-<code>Clean</code>, <code>Minor (1 flag)</code>,
-<code>Major (2+ flags)</code>
+<code>Clean</code>, <code>Minor issues (1 flag)</code>,
+<code>Major issues (2+ flags)</code>
 </td>
 </tr>
 <tr class="even">
@@ -1159,8 +1362,8 @@ bed）；<code>delta_error = n_error_last - n_error_first</code>
 <td align="center">7</td>
 <td>生理合理界外的总睡眠时间</td>
 <td>
-<code>OK</code>, <code>Too short (&lt; 3 h)</code>,
-<code>Too long (&gt; 12 h)</code>
+<code>OK</code>, <code>Too short (&lt;3h)</code>,
+<code>Too long (&gt;12h)</code>
 </td>
 </tr>
 <tr class="odd">
@@ -1168,6 +1371,7 @@ bed）；<code>delta_error = n_error_last - n_error_first</code>
 <td align="center">8</td>
 <td>Step 8 汇总的自动检测标记</td>
 <td>
+<code>CLEAN</code>, <code>NEEDS_REVIEW</code>,
 <code>TIMESTAMP_ISSUE</code>, <code>DURATION_ISSUE</code>,
 <code>AMOUNT_FLAG</code>, <code>SELF_REPORTED_FLAG</code>
 </td>
@@ -1196,8 +1400,9 @@ bed）；<code>delta_error = n_error_last - n_error_first</code>
 <p><strong>示例（合成数据，280 行）</strong>：</p>
 <pre><code>Step 7 (Compute metrics):
   data_category:    equal_time_ok = 266, skipped_na = 14        266 + 14 = 280 ✓
-  flag_severity:    Clean = 251, Minor = 28, Major = 1         251 + 28 + 1 = 280 - 14 ✓
-  duration_extreme: OK = 262, Too short = 1, Too long = 0</code></pre>
+  flag_severity:    Clean = 251, Minor issues (1 flag) = 28,
+                    Major issues (2+ flags) = 1                251 + 28 + 1 = 280 ✓
+  duration_extreme: OK = 262, Too short (&lt;3h) = 1, Too long (&gt;12h) = 0</code></pre>
 <p><a id="s-6"></a></p>
 </div>
 </div>

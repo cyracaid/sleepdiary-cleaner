@@ -1,5 +1,67 @@
 # Changelog
 
+## sleepcleanr (development version)
+
+### Changed
+
+- Total sleep time now follows Carney et al. (2012): TST = (get-up −
+  try-to-sleep) − SOL − WASO − (get-up − final awakening). The diary’s
+  sleep item asks when the person *tried* to go to sleep, so
+  `self_diffcalc_sleeponset` is now that time plus the self-reported SOL
+  (it used to be the try-to-sleep time itself, so SOL was never
+  subtracted and TST was too long by the SOL). The sleep period starts
+  at this calculated onset. TST is missing when SOL is missing or
+  untrusted, or when the get-up time is missing.
+  `self_diffcalc_sol_minutes` keeps its name but is the bed-to-try-sleep
+  interval, not SOL.
+- WASO is 0, not missing, on a night where the WASO-duration item was
+  left blank and the reported number of night awakenings is 0: the diary
+  skips the duration item after “0 awakenings”, so the blank means no
+  WASO. `waso_duration_for_metrics_status` gets the new value
+  `zero_no_awakenings`,
+  `duration_totalmin_waso_estimate_am_mincalc_used` and `waso_h` are 0,
+  and total sleep time is computed for these nights instead of being
+  left missing. A blank WASO with one or more awakenings, a blank
+  awakenings count, or a typed entry that could not be read stays
+  missing as before. Without a `num_waso_estimate_am` column nothing
+  changes.
+- A SOL typed exactly as that night’s bedtime or sleep time, or a WASO
+  typed exactly as that night’s final awakening or get-up time (for
+  example the sleep time “01:23” typed into the SOL field), is now
+  flagged for review, with the note `SOL_estimate:equals_clock_time` or
+  `WASO_estimate:equals_clock_time`. Only identical text counts; records
+  already corrected by hand are not flagged.
+
+### Validation
+
+- The synthetic benchmark no longer injects `sol_window_contradiction`
+  (a SOL longer than the bedtime-to-sleep interval): the sleep item is
+  the time the person tried to sleep, so that SOL is not an error.
+  Re-run on 2026-12-09: 5,110 injected errors in 13 types plus 1,890
+  clean controls; 2,640 (51.7%) restored to the true value, 2,408
+  (47.1%) flagged without a change, 62 (1.2%) changed to a wrong value
+  (53 one-day deviations, 9 minutes:seconds readings); no control
+  flagged or changed; pooled recall 0.988 \[0.985, 0.991\]. The 62 is
+  higher than the earlier 26 mainly because the re-injection gave 310
+  one-day deviations instead of 236. The prevalence grid, the four-seed
+  check and the multiverse were re-run as well: recall 93.2% to 100%
+  over the 16 grid cells (97.9% to 99.2% with all types in equal
+  numbers), 0.988 to 0.991 across seeds; the threshold sweep was not
+  re-run. `downstream_sensitivity.csv` was re-run for its multiverse
+  rows; its two real-data rows (B1, B2) still come from the output of
+  2026-12-03, before the TST change, and B1 no longer matches the
+  current TST definition. Mean TST in the multiverse base specification
+  is 7.77 h instead of 8.06 h because TST now subtracts the reported
+  SOL. Both OAT seeds now keep the AM/PM flip trigger and the
+  adjacent-swap threshold, so the main specification curve
+  (`spec_curve.csv`) is the full 9-spec grid instead of the 3 AM/PM-flip
+  specs; mean TST moves from −9 to +3 min across it.
+  `validation/run_all.R` now runs `seed_sensitivity.R` before
+  `multiverse.R`, which reads it.
+- `validation/synthetic/metric_distortion.R` takes the pipeline arm’s
+  sleep time from `time_sleep_corrected`, as for the other arms;
+  `sleeponset_selfreport_ts` now includes the SOL.
+
 ## sleepcleanr 1.10.0
 
 ### Fixed

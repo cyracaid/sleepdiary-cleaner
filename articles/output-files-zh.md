@@ -11,7 +11,7 @@
 | 文件 | 这次研究运行的大小 | 用途 |
 |----|----|----|
 | **A** `output/cleaned_data_final.csv` | 13,990 行 × 39 列 | 分析：时间、睡眠指标，以及下面的状态列 |
-| **B** `output/cleaned_data_prepostcorrection.csv` | 13,990 × 16 | 看改了什么：四个时间的修正前后、`correction_type`、`audit_disposition` |
+| **B** `output/cleaned_data_prepostcorrection.csv` | 13,990 × 20 | 看改了什么：四个时间的修正前后、`correction_type`、`audit_disposition` |
 | 全量 `output/cleaned_data_full.rds` | 13,990 × 135 | 流水线算出的全部内容，一列不删 |
 
 | 我想知道… | 打开 | 列 |
@@ -23,10 +23,10 @@
 | 这次运行后，Step 5 清单里的各行处于哪种审核状态？ | 项目文件夹的 `[NEW]manual_error_correction_review.csv` | `status_after_corrections`、`in_manual_file` |
 | 谁处理的这一行，什么时候？ | 你们自己维护的审核文件 | `review_resolution`、`resolved_by`、`resolved_at` |
 | 为什么某条人工修正没被用上？ | `output/manual_corrections_not_applied.csv` | `reason` |
-| 这次运行用了哪些规则？ | `output/effective_rules.csv` |  |
-| 这次运行后，各被标记记录处于哪种审核状态？ | `output/review_status.csv`（needs_review / not_incorporated / incorporated 及原因，1.7.0） |  |
-| 这次运行和上一次的输入/输出一致吗？ | `output/review_runs.csv`（追加式日志，含输入/配置/结果哈希并自动比对，1.7.0） |  |
-| 自报时长的原文有歧义吗（如 `12:05` 是 12 小时还是 12 分 5 秒）？ | A | `sol_selfreport_raw` / `sol_selfreport_ambiguous`（及 WASO 同名列，1.7.1） |
+| 这次运行用了哪些规则？ | `output/effective_rules.csv` | `key`、`value`、`source` |
+| 审核表的每一行是 needs_review、not_incorporated 还是 incorporated？ | 项目文件夹的 `review_status.csv` | `review_state`、`review_state_reason` |
+| 这次运行和上一次的输入、结果一致吗？ | `output/review_runs.csv` | 每次运行一行：输入和 `review_status.csv` 的内容哈希（`*_md5`）、审核计数、`done` |
+| 自报时长的原文有歧义吗（如 `12:05` 是 12 小时还是 12 分 5 秒）？ | A 或 B | `sol_selfreport_raw` / `sol_selfreport_ambiguous`，WASO 同理 |
 
 `human_review` 每行一个值，取第一个适用的：
 
@@ -48,32 +48,35 @@
 
 | 文件 | 何时写出 | 是什么 |
 |----|----|----|
-| `cross_participant_field_misentries.csv` | Step 1.5 | SOL 或 WASO 的数字像填进了别的时间栏的行。在原始数据上检测 |
+| `cross_participant_field_misentries.csv` | Step 1.5 | 把时钟时间（SOL 栏里的就寝或入睡时间，WASO 栏里的醒来或起床时间）填进 SOL 或 WASO 栏的行。在原始数据上检测 |
 | `[NEW]manual_error_correction_review.csv` | Step 5 写出，Step 8.5 之后重写 | 一张状态表：Step 5 的每条 `error` 记录，加上修正之后才变成错误的记录。列：`status_after_corrections`、`in_manual_file`、`category_before_corrections`、`category_after_corrections`、`step8_flags_after_corrections`。仍需人处理的行排在最前。见[读懂输出与审核循环](https://cyracaid.github.io/sleepdiary-cleaner/articles/interpreting-output-zh.md) |
 | `[NEW]manual_unusual_review.csv` | Step 5 | `unusual` 记录，审核列为空 |
 | `manual_error_correction_updated.csv` | Step 6 | 已应用修正的记录：你的 `manual_error_corrections.csv` 被流水线纳入之后的副本，`manually_corrected` 标明实际用上的行。你自己的文件不会被改动。不是待办清单 |
 | `reasonable_unusual_records.csv` | Step 6 | 你标为”reasonable unusual record”（异常但合理，保持原样）的 `unusual` 行 |
 | `cross_participant_flagged_rows.csv` | Step 8.5 | SOL 或 WASO 明显偏离**此人自己**中位数的日子 |
 | `cross_participant_suspicious_slices.csv` | Step 8.5 | 上一个文件中参与者的全部天数，作上下文 |
+| `review_status.csv` | Step 8.5 之后 | 两张 Step 5 审核表合成一张，加上修正之后才变成错误的记录。每行有 `worksheet`、`review_state`（按配置里的 `review:` 规则标为 `needs_review`、`not_incorporated` 或 `incorporated`）和 `review_state_reason`。每次运行重写 |
 
 ## `output/`
 
 | 文件 | 何时写出 | 是什么 |
 |----|----|----|
 | `effective_rules.csv` | 运行开头 | 这次运行用到的每条规则和阈值（key、取值、默认值、来自默认还是你的配置、含义）。比较两次运行，就比较这个文件 |
-| `manual_corrections_not_applied.csv` | 应用人工睡眠指标时长修正时 | 每一条没有被应用的人工睡眠指标时长修正及原因（`parser_already_converted_MMSS`、`row_not_marked_manually_corrected`、`column_not_found`、`no_unique_row_match`）。全部应用时只有表头 |
 | `second_review_rows_skipped.csv` | Step 5.75 | 因为 `pid` 或 `day_num` 不是数字而被排除的二审行：文件行号、`target_csv`、原因。没有时只有表头 |
+| `manual_corrections_not_applied.csv` | Step 6.5，读取人工睡眠指标时长文件时 | 每一条没有被应用的人工睡眠指标时长修正及原因（`parser_already_converted_MMSS`、`row_not_marked_manually_corrected`、`column_not_found`、`no_unique_row_match`）。1.6.2 起也列出错误文件或 unusual 文件里引擎读不懂的每条指令，原因栏写明问题。没有遗漏时只有表头 |
+| `duration_clock_rule_log.csv` | Step 6.5 | 时钟时间规则看过的每个像时钟时间的 SOL 或 WASO 填写：哪一行、填了什么、归为哪类、怎么处理（例如保留、重算、设为缺失）以及前后的分钟数。图 F18 和 F19 读取它。没有这类填写时只有表头 |
 | `correction_status.csv` | 每个检查点 | 每个检查点（A–E）一行：各类记录的数量、平均 TST 和 SOL；每次运行追加，带 `run_id` |
 | `step_flag_ledger.csv` | Step 9 之后 | 每行是 步骤 × 标准 × 类别：该步骤中有多少记录落入这一类（运行中记录，接近结尾写出） |
 | `flagged_records_self_reported.csv` | Step 8 | 标为 `SELF_REPORTED_FLAG` 的记录（例如 SOL 超过 120 分钟） |
 | `corrected_ema_data.rds` | Step 7 | 流水线修正并算出睡眠指标之后的工作数据，所有列 |
 | `audit_integrity_report.csv` | Step 9 之后 | 修正后数据与输入的完整性检查：行、列、未触及的变量、重复 |
-| `appendix_step_ledger.csv` | Step 9 | 图 A1 画的完整逐步账本 |
+| `appendix_step_ledger.csv` | Step 9 | 图 F15 展示的完整逐步账本 |
 | `cleaned_data_final.csv` / `.rds` | Step 10 | **数据集 A**，面向分析的列（由列字典决定） |
-| `cleaned_data_prepostcorrection.csv` / `.rds` | Step 10 | **数据集 B**：修正前后的值，以及每行的审计处置 |
+| `cleaned_data_prepostcorrection.csv` / `.rds` | Step 10 | **数据集 B**：修正前后的值，以及每行的审计处置。处置来自配置里 `data.files.audit_dispositions` 指定的可选私有台账；没有指定台账时每行都是 `"none"`，指定了但文件不存在则运行停止 |
 | `cleaned_data_full.rds` | Step 10 | 全部内容，未改动 |
 | `column_dictionary_gaps.csv` | Step 10 | 数据里有、但列字典没有描述的列 |
 | `correction_status_final.csv` | 结束时 | **运行摘要。** 每次运行追加一行。见[读懂输出与审核循环](https://cyracaid.github.io/sleepdiary-cleaner/articles/interpreting-output-zh.html#s-4) |
+| `review_runs.csv` | 结束时 | 审核运行日志：每次运行追加一行，含数据、人工文件、配置和 `review_status.csv` 的内容哈希、审核计数，以及审核是否完成。控制台会把它和上一次运行对比 |
 
 ## 图文件夹 `latest_visualization_<tag>_n<rows>/`
 
@@ -92,9 +95,9 @@
 
 ## 验证文件夹 `verification/<tag>_n<rows>/`
 
-图被重建时**不会被清空**：自报与计算的 SOL、WASO 的 Bland-Altman
-图、`threshold_validation.csv`、用于与上一次运行对照的快照，以及
-`PROVENANCE.txt`。
+图被重建时**不会被清空**。一次运行在这里写出自报与计算的 SOL、WASO 的
+Bland-Altman 图（`bland_altman_sol.png`、`bland_altman_waso.png`）和
+`threshold_validation.csv`，替换之前的副本。文件夹里的其他文件保持原样。
 
 ## 重跑之前
 

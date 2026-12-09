@@ -43,14 +43,23 @@ file.copy(system.file("config_template.yaml", package = "sleepcleanr"),
 
 **Step 2: Edit `my_study.yaml`**
 
-The file starts with the only two things you must change:
+The file starts with the `data` section. Check all four settings:
 
 ``` yaml
 data:
+  tag: "real"                    # real (participant data), synth (synthetic or test data) or unknown
+  timezone: "America/Los_Angeles" # IANA time zone the diary times were written in
   files:
     main: "your_data.rds"        # Your sleep diary file (.rds or .csv)
     extra: ""                    # Leave empty unless StartDate lives in a separate file
 ```
+
+- `tag` decides where figures go: only `real` goes under `output/`. If
+  it is empty, an interactive run asks and a script stops with a
+  message.
+- `timezone` is the zone every diary time is parsed in (since 1.9.0). A
+  study collected outside the US Pacific zone must set it, or its times
+  are read as Pacific time.
 
 Three common scenarios: - **Everything in one file** (most datasets):
 `main: "my_data.rds"`, `extra: ""` - **Data split across two files**:
@@ -106,18 +115,26 @@ lenient for healthy-adult samples; revisit for clinical populations.
 
 ### Timestamp Format
 
+Clock times are read as 12-hour `HH:MM` values, each with its own AM/PM
+column (`time_bed_am_hhmm` + `time_bed_am_ampm`, and so on). The only
+timestamp-format key the code reads is:
+
 ``` yaml
 timestamp:
-  input_format: "hh:mm AM/PM"   # or "HH:MM", "HH:MM:SS"
   ampm:
-    enabled: true
-    pm_keywords: ["PM", "pm"]
+    enabled: true   # false: the schema check no longer requires the AM/PM columns
 ```
+
+It is read by the schema check only. The time parser still skips any
+time whose AM/PM column is missing, so `false` does not make 24-hour
+data usable. The keys `timestamp.input_format`,
+`timestamp.ampm.pm_keywords` and `timestamp.ampm.am_keywords`, which the
+bundled default config still contains, are not read by any code.
 
 **Step 3: Run with your configuration**
 
 ``` r
-run_pipeline(config = "my_study_config.yaml")
+run_pipeline(config = "my_study.yaml")
 ```
 
 All pipeline scripts automatically read the config; no R code changes
@@ -136,7 +153,7 @@ participant data are gitignored. Templates with synthetic data live in
 | Raw timestamps (HH:MM) | time_bed_am_hhmm, time_sleep_am_hhmm, time_awake_am_hhmm, time_getup_am_hhmm | Self-reported bed/sleep/awake/getup clock times |
 | Raw timestamps (AM/PM) | time_bed_am_ampm, time_sleep_am_ampm, time_awake_am_ampm, time_getup_am_ampm | AM/PM indicator for each timestamp |
 | Raw durations | duration_totalmin_sol_estimate_am, duration_totalmin_waso_estimate_am | Self-reported SOL and WASO in minutes |
-| Nap/Exercise | duration_totalmin_napstoday_PM, exercise_PM_totalmin\_\[Light\|Moderate\|Vigorous\|Strength\] | Self-reported nap and exercise durations |
+| Nap/Exercise | duration_totalmin_napstoday_PM, exercisetoday_PM_totalmin\_\[Light\|Moderate\|Vigorous\|Strength\] | Self-reported nap and exercise durations |
 | Substance use | caffeinetoday_PM_NumCaffeinatedDrinksSnacks_1, alcoholtoday_PM_NumAlcoholicDrinks_1, nicotine_amount_pm_doses, cannabis_amount_pm_doses | Self-reported substance use |
 | WASO count | num_waso_estimate_am, num_waso_am | Number of wake bouts |
 
@@ -150,6 +167,22 @@ participant data are gitignored. Templates with synthetic data live in
 | `templates/template_manual_sleep_metric_duration_corrections.csv` | `manual_sleep_metric_duration_corrections.csv` | SOL/WASO metric corrections |
 | `templates/template_manual_metric_review_acceptances.csv` | `manual_metric_review_acceptances.csv` | Human-accepted metric flags |
 | `templates/template_second_review_checklist.csv` | `second_review_checklist.csv` | Second-person verification decisions |
+
+The engine reads these columns from the two timestamp files:
+
+- **Error file**: `column_to_correct` and `correct_value`, plus
+  `column_to_correct_2` and `correct_value_2` for a second change in the
+  same row.
+- **Unusual file**: `column_to_adjust` and `correction_value`, plus
+  `column_to_adjust_2` and `correction_value_2`.
+
+The Step 5 `[NEW]` worksheets already carry the first pair of these
+columns. To blank a time, write `Set to missing` as the value. Do not
+write `NA`: [`read.csv()`](https://rdrr.io/r/utils/read.table.html)
+turns a cell that says NA into an empty cell, and an empty value is not
+applied. The full format, with every accepted value, is in [Reading the
+output and the review loop,
+§2](https://cyracaid.github.io/sleepdiary-cleaner/articles/interpreting-output.md).
 
 ## Rules you can change
 
@@ -171,6 +204,11 @@ classification:
       awake_to_getup_max_hours: 3
 review:
   clean_categories: ["clean", "equal_time_ok", "reasonable_unusual"]   # what "now passes" means in the status table
+timestamp:
+  interval:                         # a self-reported duration above its ceiling goes to review
+    max_plausible_minutes: 10000    # any duration
+    max_nap_minutes: 720            # naps (12 hours)
+    max_exercise_minutes: 360       # each exercise column (6 hours)
 manual_corrections:
   manual_overrides_parser: false    # true: a manual sleep-metric-duration row wins over the interval parser
 second_review:
@@ -188,6 +226,11 @@ configuration. To reproduce the study’s results, keep the defaults. All
 thresholds, with their rationale, are on the
 [Thresholds](https://cyracaid.github.io/sleepdiary-cleaner/THRESHOLDS.html)
 page.
+
+The three `timestamp.interval` ceilings have taken effect since 1.10.0;
+before that, Step 3 used the fixed values 10000, 720 and 360 minutes and
+ignored the keys. The defaults are the same values, so a run with the
+default configuration gives the same results.
 
 The keys `classification.temporal.*` that older default configs
 contained were never read by the code and have been removed.
@@ -210,6 +253,7 @@ real participant rows; never commit them. Details: `interpreting-output`
 
 | File | Written at | Contents |
 |----|----|----|
+| `cross_participant_field_misentries.csv` | Step 1.5 | Rows where a clock time (bedtime or sleep onset for SOL, awakening or get-up for WASO) was typed into the SOL or WASO field. Checked on the raw data |
 | `[NEW]manual_error_correction_review.csv` | Step 5, rewritten after Step 8.5 | One status table: every Step 5 `error` row plus records that became errors after the corrections, each with `status_after_corrections`, `in_manual_file`, category before/after and Step 8 flags |
 | `[NEW]manual_unusual_review.csv` | Step 5 | `unusual` records for a person to fill in |
 | `review_status.csv` | After Step 8.5 | Both worksheets in one table, each row `needs_review` / `not_incorporated` / `incorporated` by the config’s `review:` rules |
@@ -217,7 +261,6 @@ real participant rows; never commit them. Details: `interpreting-output`
 | `reasonable_unusual_records.csv` | Step 6 | `unusual` rows accepted as “reasonable unusual record” |
 | `cross_participant_flagged_rows.csv` | Step 8.5 | Days far from the participant’s own median SOL/WASO |
 | `cross_participant_suspicious_slices.csv` | Step 8.5 | All days of the participants in the file above, for context |
-| `cross_participant_field_misentries.csv` | Step 8.5 | Rows where SOL/WASO looks typed into another time field |
 
 Key rules the output structure encodes: -
 `latest_visualization_<tag>_n<rows>/` is “latest”, not “history” — wiped

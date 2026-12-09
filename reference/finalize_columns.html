@@ -161,6 +161,708 @@ dictionary itself. Adding a column means editing one CSV row, not three
 places.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="va">proj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"sleepcleanr_demo"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">proj</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'/tmp/RtmpkwR55V/sleepcleanr_demo' already exists</span>
+<span class="r-in"><span><span class="fu"><a href="run_synthetic_demo.html">run_synthetic_demo</a></span><span class="op">(</span>project_dir <span class="op">=</span> <span class="va">proj</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>   <span class="co"># about 20 s</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   [log_step 1   ] Load data                              n=280 | computable: field_misentry</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> === Field-Misentry Check: SOL/WASO vs time columns ===</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   No field-misentries found</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> === [cross_participant_field_misentry_check] Finished ===</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   [log_step 1.5 ] Field-misentry check                   n=280 | computable: field_misentry</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── A After Step 4 (auto-normalize) ────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Total: 280</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Clean:  0 (0.0%)  Error:  0 (0.0%)  Unusual:  0 (0.0%)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Equal Time:  0  Skipped NA:  14</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ========================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Starting correction file generation</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ========================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Input dataframe: ema_data_release_timecalc</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Dataframe rows: 280 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1. Checking required columns...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ All required columns exist</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2. Adding row identifiers...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3. Calculating time differences...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4. Assessing EQUAL_TIME_TYPE conditions...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Equal time type statistics:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     equal_time_type   n</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 awake_getup_equal 248</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2        both_equal  18</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5. Assessing ERROR_TYPE conditions...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error type statistics:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] error_type n         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;0 rows&gt; (or 0-length row.names)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6. Assessing UNUSUAL_TYPE conditions...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Unusual type statistics:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] unusual_type n           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;0 rows&gt; (or 0-length row.names)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7. Final classification statistics:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> equal_time     normal </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        266         14 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Classification percentages:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> equal_time     normal </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         95          5 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8. Creating error_df_pre...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ error_df_pre created: 0 rows</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Detailed error type distribution:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] error_type n          percentage</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;0 rows&gt; (or 0-length row.names)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9. Creating unusual_df_pre...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ unusual_df_pre created: 0 rows</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10. Creating equal_time_df_pre...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ equal_time_df_pre created: 266 rows</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11. Verifying classification mutual exclusivity:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   error_df_pre: 0 rows</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   unusual_df_pre: 0 rows</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   equal_time_df_pre: 266 rows</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   normal: 14 rows</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Total: 280 rows (should match original data: 280)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12. Creating manual_corrections_pre...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ manual_corrections_pre created: 0 rows</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13. Creating manual_unusual_pre...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ manual_unusual_pre created: 0 rows</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14. Saving review CSV files with [NEW] prefix...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ✓ [NEW]manual_error_correction_review.csv (0 rows, verified on disk)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ✓ [NEW]manual_unusual_review.csv (0 rows, verified on disk)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Note: The following dataframes are available in environment but NOT saved to CSV:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     - error_df_pre (0 rows)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     - unusual_df_pre (0 rows)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     - equal_time_df_pre (266 rows)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ========================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generation Summary</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ========================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error records (error_df_pre): 0 rows (0.0%)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Unusual records (unusual_df_pre): 0 rows (0.0%)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Equal time records (equal_time_df_pre): 266 rows (95.0%)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Normal records: 14 rows (5.0%)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error type distribution:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] error_type n          percentage</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;0 rows&gt; (or 0-length row.names)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Unusual type distribution:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] unusual_type n            percentage  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;0 rows&gt; (or 0-length row.names)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Equal time type distribution:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     equal_time_type   n percentage</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 awake_getup_equal 248  93.233083</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2        both_equal  18   6.766917</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ========================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Correction file generation complete!</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ========================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Files saved:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   - [NEW]manual_error_correction_review.csv</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   - [NEW]manual_unusual_review.csv</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> All other dataframes are available in the R environment.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   [log_step 5   ] Classify records                       n=280 | computable: data_category, field_misentry</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ⚠ second_review_checklist.csv not found — skipping second-review</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   [log_step 5.75] Second-review consensus                n=280 | computable: data_category, field_misentry</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> === Starting manual corrections application to EMA data ===</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Using time columns:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Original bed column: time_bed_am_hhmm_ampm</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Original sleep column: time_sleep_am_hhmm_ampm</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Original awake column: time_awake_am_hhmm_ampm</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Original getup column: time_getup_am_hhmm_ampm</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Corrected bed column: time_bed_corrected</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Corrected sleep column: time_sleep_corrected</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Corrected awake column: time_awake_corrected</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Corrected getup column: time_getup_corrected</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Duration column: Not found</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1. Initializing modifications...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   [OK] Created manual columns</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   [OK] Created sleep_awake_diff_min column</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2. Processing Manual unusual records...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3. Processing regular correction instructions...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4. Updating EMA corrected columns...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   [OK] Corrected columns updated</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5. Checking swap operations...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Checking swap operation handling...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     No swap correction records to process</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6. Recalculating time differences and marking...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Recalculating time differences and marking...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7. Updating correction status...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   [OK] Saved updated corrections to manual_error_correction_updated.csv</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> === Correction Complete Statistics ===</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Case1 (Skipped): 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Case2 (Solution-based): 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Case3 (Column/Value-based): 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Case4 (Unprocessable): 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> EMA Data Correction Statistics:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Total records: 280</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Manually corrected: 0 (0.0%)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9. Creating classified dataframes...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Using duration column: Not found</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [OK] All dataframes kept for the rest of the run:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   equal_time_df: Equal time records</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   error_df: Error records (with duration comparison)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   unusual_df: Unusual records (Reasonable unusual records removed by pid and row_id)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   clean_df: Clean records</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   correction_summary: Correction statistics</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> === Applying nap/exercise manual corrections ===</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   No corrections file found () — skipping</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> === Applying sleep metric duration corrections ===</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   No corrections file found () - skipping</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Sleep metric duration corrections applied: 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Correction rows skipped: 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> === Clock-time rule for reinterpreted SOL / WASO text ===</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Reinterpreted entries seen: 0; recomputed: 0; set to missing: 0; kept: 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Each entry and what was done: output/duration_clock_rule_log.csv</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> === Applying human metric review acceptances ===</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   No acceptances file found () - skipping</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> === Calculating sleep time variables for: df ===</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [OK] All required columns found in df</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Starting calculation of sleep variables...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── B After Step 6 (timestamp corrections) ─────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Total: 280</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Clean:  0 (+0)  Error:  0 (+0)  Unusual:  0 (+0)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Equal:  266  Skipped NA:  14</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Valid records:  257  Mean TST:  6.41 h (SD 1.70)  Mean SOL:  31.4 min</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── C After Step 6.5 (duration corrections) ────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Total: 280</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Clean:  0 (+0)  Error:  0 (+0)  Unusual:  0 (+0)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Equal:  266  Skipped NA:  14</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Valid records:  257  Mean TST:  6.41 h (SD 1.70)  Mean SOL:  31.4 min</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── D After Step 7 (metrics computed) ──────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Total: 280</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Clean:  0 (+0)  Error:  0 (+0)  Unusual:  0 (+0)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Equal:  266  Skipped NA:  14</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Valid records:  257  Mean TST:  6.41 h (SD 1.70)  Mean SOL:  31.4 min</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> === [checkforerrors_processing] Starting ===</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> --- 1a. Pre-processing raw substance values ---</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> --- 1b. Building substance input anomaly reference table ---</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   No anomalies found</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> --- 1c. Detecting substance value input anomalies ---</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   caffeine (caffeinetoday_PM_NumCaffeinatedDrinksSnacks_1): 253 non-NA entries, 0 anomalies detected</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   alcohol (alcoholtoday_PM_NumAlcoholicDrinks_1): 233 non-NA entries, 0 anomalies detected</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   nicotine (nicotine_amount_pm_doses): 225 non-NA entries, 0 anomalies detected</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   cannabis (cannabis_amount_pm_doses): 203 non-NA entries, 0 anomalies detected</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> --- 2. Running generate_review_flags logic ---</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Excluding 5 non-sleep-relevant _checkforerrors columns (exercise, nap, substance timestamp); structural check applied in Part A3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Part A: 6 logical, 4 character check columns processed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Part B: 0 temporal rows flagged (from existing error_type/unusual_type)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Part C: 4 metrics rows flagged</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Part C2: no manual metric review acceptances file found</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Part D: checkforerrors_df created with 14 rows</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> --- 3. Building unified classification summary (checkforerrors_summary) ---</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Final status distribution (checkforerrors_summary):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              CLEAN     DURATION_ISSUE SELF_REPORTED_FLAG </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                266                 10                  4 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ============================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> FLAG DISTRIBUTION REPORT</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ============================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   TIMESTAMP_ISSUE (clock-time errors): 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   DURATION_ISSUE  (interval errors):   10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   AMOUNT_FLAG     (substance/amount):  0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   SELF-REPORTED FLAG (SOL/WASO diary anomalies): 4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   CLEAN           (no issues):         266</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   CLEAN (Manually Fixed):              0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   STILL FAILS (Manually Corrected):    0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   NOT CHECKABLE (Manually Corrected):  0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ─────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   TOTAL:                                280</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ⚠️  DURATION_ISSUE records detected:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     pid day_num        flag_details</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  1002       1  SOL interval error</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  1005       1  SOL interval error</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3  1018       2 WASO interval issue</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4  1016       3  SOL interval error</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  1014      10  SOL interval error</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  1007      11  SOL interval error</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7  1001      12  SOL interval error</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8  1011      12 WASO interval issue</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9  1012      13 WASO interval issue</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10 1017      14  SOL interval error</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   SELF-REPORTED FLAG breakdown:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     SOL excessive (&gt;&amp;nbsp;120min):         0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     TST/TIB very_low (&lt;0.5):         4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     Total SELF-REPORTED FLAG:        4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ============================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> === [checkforerrors_processing] Finished ===</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Objects created: review_output, checkforerrors_summary</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── E After Step 8 (auto-detection) ────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Total: 280</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Clean:  0 (+0)  Error:  0 (+0)  Unusual:  0 (+0)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Equal:  266  Skipped NA:  14</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   TIMESTAMP_ISSUE: 0  DURATION_ISSUE: 10  AMOUNT_FLAG: 0  SELF_REPORTED_FLAG: 4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Valid records:  257  Mean TST:  6.41 h (SD 1.70)  Mean SOL:  31.4 min</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   [log_step 8   ] Auto-detect                            n=280 | computable: data_category, flag_severity, duration_extreme, checkforerrors, field_misentry</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> === Step 8.5: Cross-participant global consistency check ===</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Input: 280 rows from review_output$data_with_flags</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Subjective_SOL: 0 rows flagged</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   WASO: 0 rows flagged</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Nap: 0 rows flagged</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Exercise_Light: 0 rows flagged</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Exercise_Moderate: insufficient data (0 rows), skipping</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Exercise_Vigorous: insufficient data (0 rows), skipping</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Exercise_Strength: insufficient data (0 rows), skipping</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   No cross-participant flags detected</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Cross-participant check complete:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     Suspicious PIDs:          0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     Total CP-flagged rows:    0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     checkforerrors_df now:    14 rows</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> === [cross_participant_global_check] Finished ===</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   [log_step 8.5 ] Cross-participant check                n=280 | computable: data_category, flag_severity, duration_extreme, checkforerrors, field_misentry</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_smooth()` using formula = 'y ~ x'</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_smooth()` using formula = 'y ~ x'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Bland-Altman plots + threshold_validation.csv written to ./verification/synth_n280/</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Figures auto-saving to: latest_visualization_synth_n280/</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Review PDF collation: latest_visualization_synth_n280/all_figures_review.pdf (14x9in per page, matches saved figures)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> STEP 1: DATA PREPARATION</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ clean_df created with 280 rows</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Checking clean_df for required columns:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Calculating sleep variables for clean_df:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> === Calculating sleep time variables for: clean_df ===</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ All required columns found in clean_df</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ⚠ unusual_df not found or empty</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ⚠ error_df not found or empty</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> STEP 2: CONVERTING MINUTES TO HOURS</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ clean_df converted</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> STEP 3: APPLYING DATA QUALITY FLAGS</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Quality flags added to clean_df</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> STEP 4: PREPARING CHECKFORERRORS DATA (Auto-detection)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Using existing review_output from checkforerrors_processing.R</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ checkforerrors_df has 14 rows</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> STEP 5: PROCESSING CHECKFORERRORS DATA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ checkforerrors_df found with 14 rows</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Merging checkforerrors_df with clean_df to get sleep metrics...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   (Only selecting calculated metrics, preserving original time columns)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ✓ Merged 7 metrics columns (join by: pid, day_num, row_id)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Processed checkforerrors data with 14 rows</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Error categories found:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     Metric Threshold  SOL Interval Format WASO Interval Format </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                    4                    7                    3 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Sleep duration data available in 4 out of 14 rows</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> STEP 6: GENERATING FIGURES F01-F05, F22-F28 (Final Corrected Data)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating Figure F01 (Pipeline Flow Diagram)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F01 completed (pipeline flow diagram)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating Figure F22 (Before/After Cleaning Impact)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F22 completed (before/after delta)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating Figure F23...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F23 completed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating Figure F24...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F24 completed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating F25 (Sleep Duration vs Time in Bed)...</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_smooth()` using formula = 'y ~ x'</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_smooth()` using formula = 'y ~ x'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F25 completed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating F26 (SOL vs Sleep Duration)...</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_smooth()` using formula = 'y ~ x'</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `geom_smooth()` using formula = 'y ~ x'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F26 completed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating Figure F27...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F27 completed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating Figure F02 (Post-correction: Clean vs Flagged)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Records after filtering: 0 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Status counts:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt; table of extent 0 &gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ⚠ No valid data for Figure F02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating F03 (Stacked by flag severity)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F03 completed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating Figure F28...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F28 completed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating F04...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F04 completed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating F05 (Flag co-occurrence heatmap)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F05 (Heatmap) completed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> STEP 7: GENERATING DETECTION FIGURES F06-F14 (Auto-Detection Flags)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating F06 (Error category distribution - Auto-detection)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F06 completed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating Figure F07 (Adjacent Timestamp Gap Distribution)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F07 completed (candidates: Bed -&gt; Sleep=0, Sleep -&gt; Awake (TST)=0, Awake -&gt; Getup=0)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating Figure F08 (Detection Outcomes Heatmap)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F08 completed (13 categories, 5,110 total injected rows)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating Figure F09 (Threshold vs Noise Ratio)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F09 completed (SOL excessive (error)=6.8x, SOL high (severity)=3.4x, WASO high (severity)=3.1x)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating F10 (Pre-correction: Auto-detection flags)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F10 completed (using _checkforerrors auto-detection)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating F11 (Timing of flagged temporal patterns)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ℹ Figure F11: no timestamped error_type/unusual_type records found -- nothing to plot.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Why: 14 record(s) are still pending review, but none of them has a</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        computable sleep duration (their timestamps are not yet reconciled),</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        so the duration figures have nothing to plot. This is expected in a</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        run without manual corrections.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating F12 (Common error patterns - Auto-detection)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Analyzing error patterns...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Pattern distribution:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    SOL interval format TST/TIB ratio abnormal   WASO interval format </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                      7                      4                      3 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F12 completed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating F13 (Flagged records by participant - Auto-detection, rate-normalized)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F13 completed (rate-normalized)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating F14 (Auto-detected review flags dashboard)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F14 completed (using checkforerrors_processing.R output)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> --- Auto-Detected Issues Breakdown (Figure F14) ---</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 3</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   review_source          count percentage</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Interval Format Errors    10       71.4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Metrics Issues             4       28.6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> --- Interpretation Guide for Figure F14 ---</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   • Manually Corrected: Records fixed by human review (no longer need attention)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   • Auto-Detected: Algorithm-flagged records requiring human review</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   • Temporal Issues: Chronological order errors (e.g., sleep before bed)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   • Metrics Issues: Abnormal SOL, SE, or TST/TIB ratio</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   • Amount/Input Flags: Substance amount input anomalies</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   • Interval Format: Duration values with formatting issues</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   • Timestamp Format: Time values with formatting issues</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> --- Quality Check ---</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Overlap (corrected but still flagged by algorithm): 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ✓ Good: No corrected records appear in auto-detected list</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> STEP 8: GENERATING FIGURES F16, F17-F21, F29-F37 (Unified Classification)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating F16 (Per-Participant Flag Rate - Ranked Table)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F16 completed (table form)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating Figure F29 (SOL bias: subjective vs objective)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Objective SOL (time_sleep_corrected - time_bed_corrected), non-NA: 266 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Subjective SOL, parsed: 273 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Rows with both available: 260 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Absolute bias: min = 0 max = 23 mean = 7.17 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F29 completed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating Figure F30 (WASO bias: subjective vs objective)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F30 completed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Objective WASO non-NA: 266 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Subjective WASO parsed: 277 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Valid pairs: 263 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating Figure F31...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F31 completed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating Figure F32 (Substance Use Value Distribution)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F32 completed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> --- Substance Use Statistics (Figure F32 data) ---</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Substance   N Missing Min Max Mean Median   SD            Unit</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  Caffeine 253      27   0   5 1.67      1 1.46            cups</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   Alcohol 233      47   0   3 0.71      0 0.95 standard drinks</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3  Nicotine 225      55   0   5 0.86      0 1.17           doses</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4  Cannabis 203      77   0   2 0.40      0 0.63           doses</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> STEP 9: GENERATING FIGURES F33-F34 (Substance Consumption Distributions)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating Figure F33 (Caffeine consumption)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F33 completed (253 non-NA records)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating Figure F34 (Alcohol consumption)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F34 completed (233 non-NA records)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating F35 (Sleep Regularity: Weekday vs Weekend)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   R25: columns found, processing...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   R25: time_bed_corrected class: POSIXct </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   R25: non-NA time_bed: 266  time_getup: 266 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   R25: is POSIXct: TRUE </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F35 completed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating F36 (Sleep Composition)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F36 completed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating F37 (Sleep Metrics Correlation Matrix)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F37 completed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating F17 (Out-of-order nights, by mechanism)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ⚠ no night has out-of-order times — skipping Figure F17</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating FIGURES F18-F19 (clock-time rule for SOL / WASO text)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ⚠ no reinterpreted SOL / WASO entries — skipping F18-F19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating F20 (reversal forms: share put back to the true value)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F20 completed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating F21 (out-of-order nights: before and after correction)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ⚠ no night has out-of-order times — skipping Figure F21</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> COMPLETE FIGURE SUMMARY</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> PIPELINE CLEANING FIGURES F01-F16 (final corrected data, post-correction):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F01  Pipeline record flow diagram</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F02  Sleep duration distribution (post-correction)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F03  Flag composition (stacked histogram)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F04  Extreme sleep durations with efficiency context</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F05  Flag co-occurrence heatmap</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F06  Error category distribution (auto-detection)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F07  Adjacent timestamp gap distribution (raw)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F08  Detection outcomes heatmap (synthetic error injection)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F09  Thresholds vs Bland-Altman measurement noise</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F10  Sleep duration distribution (pre-correction / auto-detection)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F11  Timing of flagged temporal patterns over the study period</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F12  Most common error patterns (auto-detection)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F13  Top 15 participants by flag rate (auto-detection)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F14  Auto-detected review flags dashboard</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F15  Step flag ledger (per-step flag counts table)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F16  Participants worth a second look (highest flagged-record rate)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Detection figures in this group read the auto-detection output (pre-correction):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F06, F10, F11, F12, F13, F14.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> AUTO-DETECTION INPUT PRESENT: F06, F10, F11, F12, F13, F14 drawn from the review queue.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> REVERSAL AND CLOCK-TIME FIGURES F17-F21 (pipeline_cleaning/):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F17  Out-of-order nights, by mechanism</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F18  SOL / WASO entries read as a clock time (clock-time rule)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F19  SOL entries typed like a clock time, against own times</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F20  Out-of-order nights in a synthetic test, by form</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F21  Out-of-order nights in this study, before and after the corrections</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> RESEARCH FIGURES F22-F37 (research_ready/):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F22  Impact of corrections on sleep metrics</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F23  Distribution of sleep variables</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F24  Total sleep time distribution</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F25  Sleep duration vs time in bed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F26  Sleep onset latency vs sleep duration</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F27  Variability of sleep variables</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F28  Bedtime vs get-up time distribution</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F29  SOL perception bias (self-reported vs calculated)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F30  WASO perception bias (self-reported vs calculated)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F31  Substance use data availability</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F32  Substance use value distribution</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F33  Caffeine consumption distribution</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F34  Alcohol consumption distribution</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F35  Sleep regularity -- weekday vs weekend</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F36  Sleep composition -- TIB = TST + SOL + WASO</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F37  Sleep metrics correlation matrix</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> FOLDER STRUCTURE:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   latest_visualization_synth_n280/pipeline_cleaning/  — Data cleaning pipeline progress &amp; quality control</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   latest_visualization_synth_n280/research_ready/     — Sleep metrics, substance use &amp; perception for analysis</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> NOTE: F01-F05, F17-F21 and F22-F37 show the FINAL corrected data (after manual fixes)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       F06 and F10-F14 show AUTO-DETECTED issues (before manual review)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       These two sets serve different purposes and are not directly comparable.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> STATISTICAL SUMMARY</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> --- Total Sleep Time (TST) - Based on Final Corrected Data ---</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Mean: 6.41 hours</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Median: 6.42 hours</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   SD: 1.70 hours</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> --- AUTO-DETECTION SUMMARY (From checkforerrors_processing.R) ---</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Total records needing review: 14</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Percentage of all data: 5.00%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> --- Data Quality Summary (From Flag System - Final Data) ---</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Clean records: 240 (85.7%)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Minor issues: 32 (11.4%)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Major issues: 8 (2.9%)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ latest_visualization_synth_n280/ written</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ├── pipeline_cleaning/  (14 cleaning figures)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ├── research_ready/     (16 research figures)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   └── RUN_INFO.txt        (data source + version provenance)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ ./verification/synth_n280/ written (verification artifacts; survives future reruns)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✅ ANALYSIS COMPLETE!</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> F15 (Per-Step Flag Ledger table) completed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Appendix Ledger: output/appendix_step_ledger.csv + latest_visualization_synth_n280/pipeline_cleaning/F15.png</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> FIGURES NOT GENERATED THIS RUN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ================================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ✗ pipeline_cleaning/F02.png</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       No record is classed Clean, Unusual, Reasonable Unusual, Manually Corrected or Error (for example, every record is Equal Time).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ✗ pipeline_cleaning/F11.png</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       No record has both a bed timestamp and an error_type/unusual_type classification.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ✗ pipeline_cleaning/F17.png</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       No night has its four times out of order (nothing to classify).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ✗ pipeline_cleaning/F18.png</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       The clock-time rule saw no reinterpreted SOL / WASO entry.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ✗ pipeline_cleaning/F19.png</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       The clock-time rule saw no reinterpreted SOL / WASO entry.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ✗ pipeline_cleaning/F21.png</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       No night has its four times out of order (nothing to compare).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Review PDF collation closed: latest_visualization_synth_n280/all_figures_review.pdf</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [Audit ✓ PASS] rows=OK cols=OK untouched=OK dups=OK</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Report: output/audit_integrity_report.csv</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ────────────────────────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   FINAL CORRECTION STATUS  (run 20261209_1427)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ────────────────────────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                    A (After Step 4 (auto-normalize)) E (After Step 8 (auto-detection))         Δ</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ──────────────────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Total                     280          280         +0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Clean                       0            0         +0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Error                       0            0         +0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Unusual                     0            0         +0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Equal Time                  0          266       +266</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Corrected                   -            0          -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ──────────────────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Mean TST:  6.41 h  Mean SOL:  31.4 min</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   TIMESTAMP_ISSUE: 0  DURATION_ISSUE: 10  AMOUNT_FLAG: 0  SELF_REPORTED_FLAG: 4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ────────────────────────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] Failed to process research_ready/F35.png : R: cache resources exhausted `/tmp/RtmpkwR55V/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F35.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] Failed to process research_ready/F36.png : R: cache resources exhausted `/tmp/RtmpkwR55V/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F36.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] Failed to process research_ready/F37.png : R: cache resources exhausted `/tmp/RtmpkwR55V/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F37.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] Failed to process research_ready/F29.png : R: cache resources exhausted `/tmp/RtmpkwR55V/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F29.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] Failed to process research_ready/F30.png : R: cache resources exhausted `/tmp/RtmpkwR55V/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F30.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] Failed to process research_ready/F31.png : R: cache resources exhausted `/tmp/RtmpkwR55V/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F31.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] Failed to process research_ready/F32.png : R: cache resources exhausted `/tmp/RtmpkwR55V/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F32.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] Failed to process research_ready/F33.png : R: cache resources exhausted `/tmp/RtmpkwR55V/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F33.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] Failed to process research_ready/F34.png : R: cache resources exhausted `/tmp/RtmpkwR55V/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F34.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmpkwR55V/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F22.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmpkwR55V/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F24.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmpkwR55V/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F26.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="pipeline_results.html">pipeline_results</a></span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># write = FALSE: inspect Dataset A (final) and B (pre/post correction) in memory</span></span></span>
+<span class="r-in"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu">finalize_columns</span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">corrected_ema_data</span>,</span></span>
+<span class="r-in"><span>                        review_data <span class="op">=</span> <span class="va">res</span><span class="op">$</span><span class="va">review_output</span><span class="op">$</span><span class="va">data_with_flags</span>,</span></span>
+<span class="r-in"><span>                        write <span class="op">=</span> <span class="cn">FALSE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "final"   "prepost" "full"   </span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">out</span><span class="op">$</span><span class="va">final</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 280  39</span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

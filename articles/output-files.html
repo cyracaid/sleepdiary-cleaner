@@ -141,7 +141,7 @@ you need a column that A and B leave out.</p>
 <strong>B</strong>
 <code>output/cleaned_data_prepostcorrection.csv</code>
 </td>
-<td>13,990 × 16</td>
+<td>13,990 × 20</td>
 <td>What changed: the four times before and after correction,
 <code>correction_type</code>, <code>audit_disposition</code>
 </td>
@@ -223,28 +223,34 @@ folder)</td>
 <tr class="even">
 <td>Which rules did this run use?</td>
 <td><code>output/effective_rules.csv</code></td>
-<td></td>
+<td>
+<code>key</code>, <code>value</code>, <code>source</code>
+</td>
 </tr>
 <tr class="odd">
-<td><code>output/review_status.csv</code></td>
-<td>One row per flagged record: needs_review / not_incorporated /
-incorporated, with the reason (1.7.0)</td>
-<td></td>
+<td>Is each worksheet row needs_review, not_incorporated or
+incorporated?</td>
+<td>
+<code>review_status.csv</code> (project folder)</td>
+<td>
+<code>review_state</code>, <code>review_state_reason</code>
+</td>
 </tr>
 <tr class="even">
+<td>Did this run get the same inputs and result as the last one?</td>
 <td><code>output/review_runs.csv</code></td>
-<td>Append-only run log with input/config/result hashes, auto-compared
-to the previous run (1.7.0)</td>
-<td></td>
+<td>One line per run: content hashes of the inputs and of
+<code>review_status.csv</code> (<code>*_md5</code>), the review counts,
+<code>done</code>
+</td>
 </tr>
 <tr class="odd">
 <td>Is a self-reported duration ambiguous (is <code>12:05</code> 12
 hours or 12 min 5 s)?</td>
-<td>A</td>
+<td>A or B</td>
 <td>
 <code>sol_selfreport_raw</code> /
-<code>sol_selfreport_ambiguous</code> (and the WASO counterparts,
-1.7.1)</td>
+<code>sol_selfreport_ambiguous</code>, and the same for WASO</td>
 </tr>
 </tbody>
 </table>
@@ -310,8 +316,9 @@ are listed in the order they are written.</p>
 <tr class="odd">
 <td><code>cross_participant_field_misentries.csv</code></td>
 <td>Step 1.5</td>
-<td>Rows where the SOL or WASO number looks typed into another time
-field. Written on the raw data</td>
+<td>Rows where a clock time (bedtime or sleep onset for SOL, awakening
+or get-up for WASO) was typed into the SOL or WASO field. Checked on the
+raw data</td>
 </tr>
 <tr class="even">
 <td><code>[NEW]manual_error_correction_review.csv</code></td>
@@ -357,6 +364,16 @@ Your own file is never edited. Not a worklist</td>
 <td>Step 8.5</td>
 <td>All days of the participants in the previous file, for context</td>
 </tr>
+<tr class="even">
+<td><code>review_status.csv</code></td>
+<td>After Step 8.5</td>
+<td>Both Step 5 worksheets in one table, plus records that became errors
+only after the corrections. Each row has <code>worksheet</code>,
+<code>review_state</code> (<code>needs_review</code>,
+<code>not_incorporated</code> or <code>incorporated</code>, by the
+config’s <code>review:</code> rules) and
+<code>review_state_reason</code>. Rewritten every run</td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -384,22 +401,33 @@ it comes from the default or from your config, meaning). Compare two
 runs by comparing this file</td>
 </tr>
 <tr class="even">
-<td><code>manual_corrections_not_applied.csv</code></td>
-<td>When manual metric-duration rows are applied</td>
-<td>Each manual sleep-metric-duration row that was not applied and why
-(<code>parser_already_converted_MMSS</code>,
-<code>row_not_marked_manually_corrected</code>,
-<code>column_not_found</code>, <code>no_unique_row_match</code>). Header
-only when every row was applied</td>
-</tr>
-<tr class="odd">
 <td><code>second_review_rows_skipped.csv</code></td>
 <td>Step 5.75</td>
 <td>Second-review rows left out because their <code>pid</code> or
 <code>day_num</code> is not a number: file line,
 <code>target_csv</code>, reason. Header only when none</td>
 </tr>
+<tr class="odd">
+<td><code>manual_corrections_not_applied.csv</code></td>
+<td>Step 6.5, when a manual sleep-metric-duration file is read</td>
+<td>Each manual sleep-metric-duration row that was not applied and why
+(<code>parser_already_converted_MMSS</code>,
+<code>row_not_marked_manually_corrected</code>,
+<code>column_not_found</code>, <code>no_unique_row_match</code>). Since
+1.6.2 it also lists each instruction in the error or unusual file that
+the engine could not read, with the problem as the reason. Header only
+when nothing was left out</td>
+</tr>
 <tr class="even">
+<td><code>duration_clock_rule_log.csv</code></td>
+<td>Step 6.5</td>
+<td>Each SOL or WASO entry typed like a clock time that the clock-time
+rule looked at: the row, the text typed, its class, what was done (for
+example kept, recomputed, set to missing) and the minutes before and
+after. Figures F18 and F19 read it. Header only when there was no such
+entry</td>
+</tr>
+<tr class="odd">
 <td><code>correction_status.csv</code></td>
 <td>At each checkpoint</td>
 <td>One row per checkpoint (A–E) with the counts of each record class,
@@ -407,37 +435,37 @@ mean TST and SOL; rows are added at every run, with a
 <code>run_id</code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>step_flag_ledger.csv</code></td>
 <td>After Step 9</td>
 <td>One row per step × standard × category: how many records fall in
 each class at that step (logged during the run, written near the
 end)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>flagged_records_self_reported.csv</code></td>
 <td>Step 8</td>
 <td>Records flagged <code>SELF_REPORTED_FLAG</code> (for example SOL
 over 120 min)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>corrected_ema_data.rds</code></td>
 <td>Step 7</td>
 <td>The pipeline’s working data after corrections and the sleep metrics,
 all columns</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>audit_integrity_report.csv</code></td>
 <td>After Step 9</td>
 <td>Integrity check of the corrected data against the input: rows,
 columns, untouched variables, duplicates</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>appendix_step_ledger.csv</code></td>
 <td>Step 9</td>
-<td>The full per-step ledger drawn in figure A1</td>
+<td>The full per-step ledger shown in figure F15</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code>cleaned_data_final.csv</code> / <code>.rds</code>
 </td>
@@ -446,7 +474,7 @@ columns, untouched variables, duplicates</td>
 <strong>Dataset A</strong>, the analysis-facing columns (driven by
 the column dictionary)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code>cleaned_data_prepostcorrection.csv</code> /
 <code>.rds</code>
@@ -459,24 +487,32 @@ ledger named by <code>data.files.audit_dispositions</code> in the
 config; with no ledger named it is <code>"none"</code> for every row,
 and a named ledger that is missing stops the run</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>cleaned_data_full.rds</code></td>
 <td>Step 10</td>
 <td>Everything, unchanged</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>column_dictionary_gaps.csv</code></td>
 <td>Step 10</td>
 <td>Columns in the data that the column dictionary does not
 describe</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>correction_status_final.csv</code></td>
 <td>End</td>
 <td>
 <strong>The run summary.</strong> One row per run (appended). See <a href="interpreting-output.html#s-4">Reading the output and the review
 loop</a>
 </td>
+</tr>
+<tr class="even">
+<td><code>review_runs.csv</code></td>
+<td>End</td>
+<td>The review run log: one line appended per run, with content hashes
+of the data, manual files, config and <code>review_status.csv</code>,
+the review counts and whether the review is done. The console compares
+it with the previous run</td>
 </tr>
 </tbody>
 </table>
@@ -537,10 +573,11 @@ one)</td>
 <h2 id="verification-folder-verificationtag_nrows">Verification folder
 <code>verification/&lt;tag&gt;_n&lt;rows&gt;/</code><a class="anchor" aria-label="anchor" href="#verification-folder-verificationtag_nrows"></a>
 </h2>
-<p>Not wiped when figures are rebuilt: Bland-Altman plots of
-self-reported against computed SOL and WASO,
-<code>threshold_validation.csv</code>, saved snapshots used for the
-comparison with a previous run, and <code>PROVENANCE.txt</code>.</p>
+<p>Not wiped when figures are rebuilt. A run writes the Bland-Altman
+plots of self-reported against computed SOL and WASO
+(<code>bland_altman_sol.png</code>, <code>bland_altman_waso.png</code>)
+and <code>threshold_validation.csv</code> here, replacing the previous
+copies. Other files in the folder are left as they are.</p>
 </div>
 <div class="section level2">
 <h2 id="before-you-rerun">Before you rerun<a class="anchor" aria-label="anchor" href="#before-you-rerun"></a>

@@ -17,3 +17,12 @@ is_sleep_diary(x)
 ## Value
 
 Logical scalar.
+
+## Examples
+
+``` r
+is_sleep_diary(new_sleep_diary(data.frame(pid = 1)))
+#> [1] TRUE
+is_sleep_diary(data.frame(pid = 1))
+#> [1] FALSE
+```

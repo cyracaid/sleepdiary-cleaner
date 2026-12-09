@@ -31,7 +31,8 @@ Sleep Time）、**SE**（睡眠效率，Sleep Efficiency）。下文的 **QC**
                                                                                                  (读取 manual_error_corrections.csv)
                                                                                                           │
                                                                                                  Step 6.5: 应用时长修正
-                                                                                                 (nap, exercise, SOL/WASO corrections)
+                                                                                                 (nap, exercise, SOL/WASO corrections,
+                                                                                                  SOL/WASO 文本的时钟时间规则)
                                                                                                           │
                                                                                                  Step 7: 计算睡眠指标
                                                                                                  (TST, SOL, WASO, SE, TIB)
@@ -68,12 +69,21 @@ vignette）。这是管线 真正干活的部分——上面的步骤是围绕�
 |----|----|----|
 | **时间戳标准化** | 不统一的原始字符串（`10.30`、`7:30`、裸小时、hms/difftime 类型）可能静默误解析（如分钟被读成秒） | FLAG（仅格式风险） |
 | **时间顺序验证** | 就寝晚于入睡；午夜附近 AM/PM 翻转；跨日混淆 | AUTO_FIX（需佐证）/ FLAG |
-| **自由文本时长解析** | SOL/WASO 以文本输入（`90:00` 意为 90 分钟、`0130`、`p` 表 0） | FLAG（时钟形态永不自动修） |
+| **自由文本时长解析** | SOL/WASO 以文本输入（`90:00` 意为 90 分钟、`0130`、`p` 表 0） | FLAG；自 1.8.0 起，Step 6.5 的时钟时间规则会处理其中一小部分像时钟时间的条目（见下） |
 | **内部一致性检查** | 派生 SOL 与自报 SOL 矛盾；派生时长超过 bed→sleep 窗口 | AUTO_FIX 组成元 / AUDIT |
 | **冗余确认检查** | “校正”让值*远离*自报（静默恶化） | **对 AUTO_FIX 有否决权** |
 | **跨日稳定性筛查** | 参与者内部 SOL/WASO 逐日不可信的跳变 | AUDIT-only（可能是真实信号） |
 | **校正溯源审计** | 无代码路径理解的人工校正备注（盲点） | AUDIT-only |
 | **校正后验证** | 校正后时间戳仍与自报时长不一致 | FLAG / PASS（发布闸门） |
+
+**时钟时间规则（Step 6.5，自 1.8.0 起）。**
+只看解析器已经重新解读过（MM:SS 或 `dd:00`）的 SOL/WASO
+文本，人工修正过的行一律不碰。SOL 填的是入睡时刻（与记录的 入睡时间相差
+5 分钟以内，且在就寝后 0–60 分钟）→ 重算为该时刻减就寝时间；SOL 填
+的是就寝时刻、以及看起来是时钟时间的 WASO → 置为缺失；以 `:00`
+结尾的文本仍按 分钟读；其余保持解析值，仍由 Step 8 标记。每个判定写入
+`output/duration_clock_rule_log.csv`。阈值：`duration_clock_rule.tolerance_min`、
+`window_min`、`near_min`；`duration_clock_rule.enabled = FALSE` 可关闭。
 
 **决策三态：**
 
@@ -94,7 +104,7 @@ vignette 第 7 步）。
 |----|----|----|
 | `data_category` | Step 6（时序） | clean, error, unusual, equal_time_ok, skipped_na |
 | `has_correction` | Step 7（追溯） | none, algorithmic, manual, both |
-| `flag_severity` | Step 7（指标） | Clean, Minor（1 标记）, Major（2+ 标记） |
+| `flag_severity` | Step 7（指标） | `Clean`, `Minor issues (1 flag)`, `Major issues (2+ flags)` |
 | `checkforerrors_summary` | Step 8（自动） | TIMESTAMP_ISSUE, DURATION_ISSUE, AMOUNT_FLAG, SELF_REPORTED_FLAG, CLEAN |
 
 ## 图表
@@ -103,8 +113,8 @@ vignette 第 7 步）。
 
 | 文件夹 | 内容 |
 |----|----|
-| `pipeline_cleaning/` | 管线流程图、数据质量仪表板、标记构成、逐被试标记率、步骤标记账本 |
-| `research_ready/` | 修正影响（前后对比）、睡眠变量分布、知觉偏差、物质使用、睡眠规律性、相关矩阵 |
+| `pipeline_cleaning/` | F01–F21：管线流程图、数据质量仪表板、标记构成、逐被试标记率、步骤标记账本（F01–F16）；按机制分的顺序颠倒夜晚及修正前后（F17、F21）、时钟时间规则结果（F18、F19）、合成测试中的颠倒形式（F20） |
+| `research_ready/` | F22–F37：修正影响（前后对比）、睡眠变量分布、知觉偏差、物质使用、睡眠规律性、相关矩阵 |
 
 ## 非破坏性模型
 
@@ -129,7 +139,7 @@ clean_data <- corrected_ema_data[corrected_ema_data$data_category %in% c("clean"
 ```
 
 **一个例外：**
-四个睡眠时间戳全部缺失的记录（`data_category = "skipped_na"`）保留在文件里，但
+四个睡眠时间戳（就寝、入睡、醒来、起床）中任一缺失的记录（`data_category = "skipped_na"`）保留在文件里，但
 TST/SOL/WASO 指标是
 `NA`——时间戳缺失无法计算睡眠指标。它们可用于依从性/流失分析（如”每个被试完成了多少天”），但不能用于睡眠指标分析。
 

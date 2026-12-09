@@ -12,6 +12,12 @@ first if your data are not yet in the expected shape.
 
 ## 1. Install
 
+sleepcleanr needs R 4.4 or later. On older R some results differ: R 4.2
+writes a midnight time as `00:00:00` where later versions write the date
+only, and R 4.3.3 moves a diary time that falls in the spring-forward
+clock gap an hour earlier instead of keeping it at the first time that
+exists. The tests that check this pass on R 4.4.
+
 Install in a plain R session in which sleepcleanr is not loaded, from a
 directory that is not a checkout of this repository (a checkout has its
 own `renv` library, which hides your system packages).
@@ -34,9 +40,15 @@ every R session first, install, then restart.
 
 ## 2. Prepare a project folder
 
-Make one folder per run. Put in it your data file and a config YAML
-(copy `inst/config_template.yaml` and edit the `data` section). If you
-already have human-review files, put them there too. Start from a
+Make one folder per run. Put in it your data file and a config YAML:
+copy the template that comes with the package and edit its `data`
+section (the data file name, `tag` and `timezone`).
+
+``` r
+file.copy(system.file("config_template.yaml", package = "sleepcleanr"), "path/to/project/my_study.yaml")
+```
+
+If you already have human-review files, put them there too. Start from a
 **copy** of any folder that holds earlier results: a run overwrites the
 files it writes (see [Output
 files](https://cyracaid.github.io/sleepdiary-cleaner/articles/output-files.md)).

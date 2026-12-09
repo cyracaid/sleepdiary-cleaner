@@ -48,3 +48,23 @@ bland_altman(data, reported_col, computed_col,
 Bland, J. M. and Altman, D. G. (1986). Statistical methods for assessing
 agreement between two methods of clinical measurement. *The Lancet*,
 327(8476), 307-310.
+
+## Examples
+
+``` r
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+owd <- setwd(tempdir())
+invisible(utils::capture.output(
+  cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+))
+setwd(owd)
+ba <- bland_altman(cleaned,
+                   reported_col = "duration_totalmin_sol_estimate_am_mincalc",
+                   computed_col = "self_diffcalc_sol_minutes",
+                   label = "SOL (min)")
+ba$bias
+#> [1] 0.4538462
+c(ba$lower_loa, ba$upper_loa)
+#> [1] -17.29657  18.20426
+```

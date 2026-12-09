@@ -24,14 +24,14 @@ clean_sleep_diary("my_diary.csv", dry_run = TRUE)
 
 ### 返回值（6 字段契约）
 
-| 字段       | 内容                                                         |
-|------------|--------------------------------------------------------------|
-| `cleaned`  | 清洗后的 Dataset A（data.frame）；dry-run 时为 `NULL`        |
-| `config`   | 本次实际生效的完整配置（默认值 + 覆盖项）                    |
-| `guesses`  | 逐列的映射决策（有记录，绝不静默）                           |
-| `ledger`   | 逐步行数账本（step_id、label、n_rows）                       |
-| `outputs`  | 具名输出路径（`cleaned_csv`、`ledger_csv`、`manifest_json`） |
-| `manifest` | 来源清单（同时写到 `outputs$manifest_json`）                 |
+| 字段 | 内容 |
+|----|----|
+| `cleaned` | 清洗后的 Dataset A（data.frame）；dry-run 时为 `NULL` |
+| `config` | 本次实际生效的完整配置（默认值 + 覆盖项） |
+| `guesses` | 逐列的映射决策（有记录，绝不静默） |
+| `ledger` | 逐步账本，读自 `output/step_flag_ledger.csv`：`step_id`、`label`、`n_total`、`standard`、`category`、`count`、`n_corrected`、`n_suppressed`（每行是 步骤 × 标准 × 类别；dry-run 时为空） |
+| `outputs` | 具名输出路径（`cleaned_csv`、`ledger_csv`、`manifest_json`）；dry-run 时只有 `dry_run_manifest_json` |
+| `manifest` | 来源清单（同时写到 `outputs$manifest_json`） |
 
 ### 列名自动推断
 
@@ -57,14 +57,32 @@ schema——它记录每一个 schema 推断决策。
 - `timestamp_utc`（仅 UTC）
 - 环境：R 版本、平台、各包版本
 - 实际生效的完整 `config`
-- 逐步 `ledger`（每一步的行数）
+- `steps`：逐步账本，与上面的 `ledger` 是同一张表
 - 输出文件路径
 
 ### dry-run
 
 `dry_run = TRUE` 在“输入哈希 + schema 检测 + 列映射 +
 配置解析”之后停下。它会打印映射预览、写出
-`dry_run_manifest.json`，并且**绝不写出清洗后的数据集**。任何模式下原始输入都不会被修改。
+`output/dry_run_manifest.json`（在 `project_dir`
+下），并且**绝不写出清洗后的数据集**。这时返回的 `outputs` 只有
+`dry_run_manifest_json`。任何模式下原始输入都不会被修改。
+
+### 数据标签
+
+没有配置文件时，运行使用包自带的默认配置，其中 `data.tag`
+为空。标签决定图写到哪里（真实数据在 `output/`
+下，合成数据在它之外），所以要出图的运行需要它。在交互会话里运行会询问（r
+= 真实，s = 合成，n =
+停止）；在脚本里运行会带着提示停下。不想被询问，就传
+`skip_visualization = TRUE`（它会传给
+[`run_pipeline()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/run_pipeline.md)），或者给一个设好
+`data.tag` 的配置。带有自己 `column_mapping`
+的配置会被原样使用，不再推断列名。
+
+``` r
+res <- clean_sleep_diary("my_diary.csv", skip_visualization = TRUE)
+```
 
 ### 原始输入永不被修改
 

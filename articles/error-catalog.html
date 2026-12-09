@@ -133,15 +133,18 @@ the record and this page is out of date.</p>
 <strong>1 negative control</strong> (<code>no_error_control</code>):
 rows left untouched, used to measure false alarms.</li>
 <li>
-<strong>16 error types.</strong> Of these, <strong>14 are injected
-in the committed synthetic benchmark</strong> (7,000 rows, 5,391 rows
-with an injected error, 1,609 clean control rows). The other two are not
-in that run: <code>awake_misread_as_waso</code> is documented but has no
-injector yet, and <code>awake_is_getup</code> is opt-in and was run
-separately (see below).</li>
+<strong>16 error types.</strong> Of these, <strong>13 are injected
+in the committed synthetic benchmark</strong> (7,000 rows, 5,110 rows
+with an injected error, 1,890 clean control rows). The other three are
+not in that run: <code>sol_window_contradiction</code> is no longer
+treated as an error (see its row below),
+<code>awake_misread_as_waso</code> is documented but has no injector
+yet, and <code>awake_is_getup</code> is opt-in and was run separately
+(see below).</li>
 </ul>
-<p>So “14 error categories” (README) and “15 categories” (the 2026-09-02
-re-run described in <a href="validation-methodology.html">Validation
+<p>Before 2026-12-09 the benchmark had 14 injected types. So “14 error
+categories” (earlier README) and “15 categories” (the 2026-09-02 re-run
+described in <a href="validation-methodology.html">Validation
 Methodology</a>) are the same benchmark: 14 injected error types, and 15
 when the clean control is counted as a category.</p>
 </div>
@@ -221,7 +224,8 @@ hours</td>
 <td><code>adjacent_swap_sleep_awake</code></td>
 <td>Sleep onset and final awakening exchanged, gap under 3 hours</td>
 <td>observed, literature</td>
-<td>Swapped back in Step 4</td>
+<td>Flagged for review, not swapped back; in the benchmark all 400 were
+flagged and none restored</td>
 </tr>
 <tr class="even">
 <td><code>adjacent_swap_awake_getup</code></td>
@@ -234,7 +238,8 @@ hours</td>
 <td>An exchanged pair with a gap above 3 hours, which the swap rule
 deliberately leaves alone</td>
 <td>observed, blind_spot</td>
-<td>Left to the order check, which should flag it</td>
+<td>Left to the order check, which should flag it; in the benchmark 243
+of 400 ended at the true value and 157 were flagged</td>
 </tr>
 <tr class="even">
 <td><code>compound_ampm_and_swap</code></td>
@@ -282,7 +287,9 @@ entry. Opt-in; run as a stress test</td>
 for</td>
 <td>observed, blind_spot</td>
 <td>Step 1.5 checks for it; since 1.8.0 Step 6.5 also recomputes the
-latency when the typed time is close to the recorded sleep onset</td>
+latency when the typed time is close to the recorded sleep onset; a
+value identical to that night’s bedtime or sleep time is flagged for
+review</td>
 </tr>
 <tr class="even">
 <td><code>field_misentry_waso</code></td>
@@ -290,7 +297,8 @@ latency when the typed time is close to the recorded sleep onset</td>
 asked for</td>
 <td>blind_spot</td>
 <td>Step 1.5 checks for it; since 1.8.0 the value is set to missing when
-it looks like a clock time</td>
+it looks like a clock time; a value identical to that night’s final
+awakening or get-up time is flagged for review</td>
 </tr>
 <tr class="odd">
 <td><code>format_no_colon</code></td>
@@ -308,8 +316,8 @@ it looks like a clock time</td>
 <td><code>mmss_confusion</code></td>
 <td>A short duration whose text can be read as minutes and seconds</td>
 <td>observed</td>
-<td>The MM:SS rule can read it wrongly; the entry is flagged for
-review</td>
+<td>The MM:SS rule can read it wrongly; in the benchmark 363 of 400 were
+read right, 28 were flagged and 9 were given a wrong value</td>
 </tr>
 <tr class="even">
 <td><code>implausible_duration</code></td>
@@ -322,14 +330,17 @@ baseline</td>
 <td><code>cross_participant_spike</code></td>
 <td>A well-formed value far outside that person’s own usual range</td>
 <td>observed</td>
-<td>Step 8.5</td>
+<td>Step 8.5 flags it; in the benchmark 257 of 310 were flagged and 53
+ended with a wrong value</td>
 </tr>
 <tr class="even">
 <td><code>sol_window_contradiction</code></td>
 <td>The reported latency does not fit between bedtime and sleep
 onset</td>
 <td>observed, blind_spot</td>
-<td>Flagged in Step 8</td>
+<td>No longer an error (2026-12-09): the sleep-time item is when the
+person tried to sleep (Carney et al., 2012), so SOL is not compared with
+this interval; not injected</td>
 </tr>
 </tbody>
 </table>
@@ -401,8 +412,8 @@ an unusable get-up value and are not an ordering problem, which leaves
 </table>
 <p>The package function <code><a href="../reference/classify_reversals.html">classify_reversals()</a></code> assigns each
 night to one of these and <code><a href="../reference/reversal_summary.html">reversal_summary()</a></code> counts them;
-Figure 33 plots the result. See the function help for the exact classes
-and thresholds.</p>
+F17 plots the result. See the function help for the exact classes and
+thresholds.</p>
 <p>In the study data the automatic rules repaired 89 of the 140 nights
 and human review the other 49. The rules handle a sleep-onset time 12
 hours out and an exchanged pair almost every time. They handle almost
@@ -414,19 +425,23 @@ has moved; those need a person.</p>
 </h2>
 <ul>
 <li>With the committed synthetic benchmark, detection means “the row was
-flagged”, not “the value was recovered”. Correction is reported
-separately per type in the <a href="validation-methodology.html">validation report</a>.</li>
+flagged or its value was restored to the true value”; a row changed to a
+wrong value counts as missed. Correction is reported separately per type
+in the per-category table of the <a href="https://github.com/cyracaid/sleepdiary-cleaner/blob/main/VALIDATION_REPORT.md" class="external-link">validation
+report</a>.</li>
 <li>Two published studies give rates that do not come from this
 project’s data. SHUTi reports 487 of 45,598 diaries (1.07%) needing a
 date or AM/PM correction. RESTING (3,382 diary-days) reports confusing
 wake time with rise time as its commonest entry error (150 diary-days)
 and 28 AM/PM errors. Two error mixes were built from these at 5% of rows
 and injected into this project’s own synthetic diary data. In the first,
-wake and rise are exchanged; every injected row was corrected. In the
-second, the rise time is typed in both fields; none was detected,
-because equal times are valid. The mean total sleep time that this could
-bias is bounded at about 0.8 minutes under stated assumptions. Clean
-rows were not altered in either mix.</li>
+wake and rise are exchanged; all 282 exchanged pairs were corrected, and
+of its 68 AM/PM rows 40 were corrected and 28 flagged. In the second,
+the rise time is typed in both fields; none of those 236 rows was
+detected, because equal times are valid (its 68 AM/PM rows came out as
+in the first mix). The mean total sleep time that this could bias is
+bounded at about 0.8 minutes under stated assumptions. Clean rows were
+not altered in either mix.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -460,7 +475,10 @@ as such. It is not offered as the rate in other data.</p>
 </tr>
 <tr class="odd">
 <td>The external-rate mixes</td>
-<td><code>validation/synthetic/prevalence_grid.R</code></td>
+<td>
+<code>validation/synthetic/prevalence_grid.R</code>, per form in
+<code>external_mix_by_form.R</code>
+</td>
 </tr>
 <tr class="even">
 <td>The out-of-order classification</td>

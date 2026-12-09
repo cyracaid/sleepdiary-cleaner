@@ -1,6 +1,6 @@
 # sleepcleanr — Validation Report
 
-*Rendered 2026-11-20 by `validation/render_validation_report.R`. All
+*Rendered 2026-12-09 by `validation/render_validation_report.R`. All
 synthetic numbers are read directly from the result CSVs — nothing below
 is hand-typed.*
 
@@ -11,8 +11,8 @@ English ·
 
 sleepcleanr is a deterministic, auditable cleaning pipeline for
 sleep-EMA diary data. It is validated on two independent layers: a
-**synthetic benchmark** with known ground truth (pooled recall **0.995
-\[0.993, 0.997\]**, specificity 1.0) and a **real-data audit** (n =
+**synthetic benchmark** with known ground truth (pooled recall **0.988
+\[0.985, 0.991\]**, specificity 1.0) and a **real-data audit** (n =
 13990). The pipeline treats plausible sleep-timing variability as
 signal, not noise — it flags disagreements for human review rather than
 silently normalizing them.
@@ -33,15 +33,15 @@ This is a deliberate design choice, not incomplete cleaning.
 
 | Tier | Step | Result |
 |----|----|----|
-| Synthetic | 1\. Clean-input specificity | FCR 0/9996 altered; FAR_flag 0/1609 |
-| Synthetic | 2\. Injected-error benchmark | pooled recall 0.995 \[0.993, 0.997\]; specificity 1.0 |
+| Synthetic | 1\. Clean-input specificity | FCR 0/9996 altered; FAR_flag 0/1890 |
+| Synthetic | 2\. Injected-error benchmark | pooled recall 0.988 \[0.985, 0.991\]; specificity 1.0 |
 | Synthetic | 3\. Detection vs value-correctness | L1/L3 gap, e.g. ampm_swap L1 1.0 / L3 0.565 (uncertain restorations → human) |
-| Synthetic | 4\. Controls | no_cleaning 0.000 / naive_rule 0.623 / pipeline 0.995 |
+| Synthetic | 4\. Controls | no_cleaning 0.000 / naive_rule 0.657 / pipeline 0.988 |
 | Real | 5\. Redundant-channel | 80/81 corrections improved (98.8%); 1 bad rule found & guarded (v1.4.3) |
 | Real | 5.5 Bland-Altman | SOL ±75-min noise band → SOL flags INSIDE NOISE (descriptive, human); WASO 3.3× SAFE |
 | Real | 6\. Report-only audit | 0 AUTO_FIX, 1048 FLAG (922 window violations, 140 order violations) |
 | Real | 7\. Co-review agreement | 64.0% (n=75) / 89.2% (n=37), not κ |
-| Robustness | 8\. Multiverse + downstream + seeds | D2 = 46% of variation; TST robust, SOL sensitive; recall stable 0.994–0.995 |
+| Robustness | 8\. Multiverse + downstream + seeds | D2 = 47% of variation; mean TST moves -9 to +3 min across specs, SOL sensitive; recall stable 0.988–0.991 |
 
 ## Synthetic benchmark
 
@@ -50,12 +50,12 @@ no external gold standard exists for free-text diary entry).
 
 | Quantity | Value | Source file |
 |----|----|----|
-| Pooled recall (L1 detection) | 0.995 \[0.993, 0.997\] | recall_specificity_ci.csv |
+| Pooled recall (L1 detection) | 0.988 \[0.985, 0.991\] | recall_specificity_ci.csv |
 | Specificity | 1.0 | recall_specificity_ci.csv |
 | FCR (clean records altered) | 0/9996 | fcr_pure_n10000_result.csv |
-| FAR flag / alter | 0/1609 both | far_flag_alter.csv |
-| Controls: no_cleaning / naive / pipeline | 0.000 / 0.623 / 0.995 | control_baselines.csv |
-| Mis-repair rate (MRR) | see mrr_magnitude.csv (0 in current run) | mrr_magnitude.csv |
+| FAR flag / alter | 0/1890 both | far_flag_alter.csv |
+| Controls: no_cleaning / naive / pipeline | 0.000 / 0.657 / 0.988 | control_baselines.csv |
+| Mis-repair rate (MRR) | 62/5110 (1.2%): cross_participant_spike 53/310, mmss_confusion 9/400 | benchmark_table.csv, mrr_magnitude.csv |
 
 ### Per-category benchmark (detection vs correction separated)
 
@@ -63,7 +63,7 @@ Detection (“the pipeline acted”) and correction (“it got the right
 value”) are reported separately. `false_correction` = misrepaired
 (changed to a wrong value); `missed` = untouched, still wrong,
 unflagged. The clean-control block is reported on its own line — the raw
-`detection_outcomes_v4_current.csv` counted its 1,609 rows as MISSED and
+`detection_outcomes_v4_current.csv` counted its 1,890 rows as MISSED and
 `correct_pct` 0, which read as “0% correct” when they simply carry no
 injected error; that miscompute is corrected here.
 
@@ -75,18 +75,17 @@ injected error; that miscompute is corrected here.
 | adjacent_swap_time_sleep_am_time_awake_am | 400 | 400 | 0 | 400 | 0 | 0 | 1.000 | 0.000 |
 | ampm_swap | 400 | 400 | 226 | 174 | 0 | 0 | 1.000 | 0.000 |
 | compound_ampm_and_swap | 400 | 400 | 152 | 248 | 0 | 0 | 1.000 | 0.000 |
-| cross_participant_spike | 236 | 236 | 0 | 214 | 22 | 0 | 1.000 | 0.093 |
-| field_misentry_sol | 400 | 400 | 7 | 393 | 0 | 0 | 1.000 | 0.000 |
-| field_misentry_waso | 400 | 400 | 13 | 387 | 0 | 0 | 1.000 | 0.000 |
+| cross_participant_spike | 310 | 310 | 0 | 257 | 53 | 0 | 1.000 | 0.171 |
+| field_misentry_sol | 400 | 400 | 56 | 344 | 0 | 0 | 1.000 | 0.000 |
+| field_misentry_waso | 400 | 400 | 0 | 400 | 0 | 0 | 1.000 | 0.000 |
 | format_malformed_colon | 400 | 400 | 400 | 0 | 0 | 0 | 1.000 | 0.000 |
 | format_no_colon | 400 | 400 | 400 | 0 | 0 | 0 | 1.000 | 0.000 |
 | implausible_duration | 400 | 400 | 0 | 400 | 0 | 0 | 1.000 | 0.000 |
-| mmss_confusion | 400 | 400 | 378 | 18 | 4 | 0 | 1.000 | 0.010 |
-| sol_window_contradiction | 355 | 355 | 0 | 355 | 0 | 0 | 1.000 | 0.000 |
-| **CONTROL (no_error_control)** | 1609 | — | — | — | — | — | — | — |
+| mmss_confusion | 400 | 400 | 363 | 28 | 9 | 0 | 1.000 | 0.022 |
+| **CONTROL (no_error_control)** | 1890 | — | — | — | — | — | — | — |
 
 Pooled precision = 1.000 (flagged injected / (flagged injected + flagged
-control)); control FAR_flag 0/1609, FAR_alter 0/1609. Source:
+control)); control FAR_flag 0/1890, FAR_alter 0/1890. Source:
 benchmark_table.csv.
 
 ## Real-data audit
@@ -137,16 +136,16 @@ signals (verified: `flag_severity` feeds no correction path).
 ## Multiverse, downstream sensitivity, seeds
 
 Dimension \| Share of variation \|\|—\|—\|  
-D1 \| 7% \|  
-D2 \| 46% \|  
-Residuals \| 47% \|
+D1 \| 6% \|  
+D2 \| 47% \|  
+Residuals \| 48% \|
 
 Quantity \| base \| min \| max \|\|—\|—\|—\|—\|  
-mean TST (h) \| 8.06 \| 8.06 \| 8.07 \|  
-mean SOL (min) \| 31.2 \| 22.7 \| 58.1 \|  
+mean TST (h) \| 7.77 \| 7.62 \| 7.82 \|  
+mean SOL (min) \| 31.2 \| 22.5 \| 58.9 \|  
 B1 TST shift / B2 n shift \| 29.6 min / 1131 records \| \| \|
 
-Seed sensitivity: pooled recall 0.994–0.995 across 4 seeds; control FAR
+Seed sensitivity: pooled recall 0.988–0.991 across 4 seeds; control FAR
 0 in all.
 
 ## Threshold operating-point analysis
@@ -195,7 +194,7 @@ requires never existed.
 
 ## Honest caveats
 
-1.  **cross_participant_spike is the weakest family** — L1 0.886–0.907
+1.  **cross_participant_spike is the weakest family** — L1 0.829–0.867
     across seeds, value-correct 0 by design (audit-only: a spike may be
     real).
 

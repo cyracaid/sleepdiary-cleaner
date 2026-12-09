@@ -42,3 +42,19 @@ fields is marked `ambiguous` with its candidate set and is NOT mapped.
 Required schema fields with no matching column are marked `absent` so
 [`validate_schema()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/validate_schema.md)
 can fail loudly instead of guessing.
+
+## Examples
+
+``` r
+g <- guess_column_mapping(c("ID", "Day", "BedTime", "SleepTime", "SOL", "notes"))
+subset(g$decisions, status == "matched", select = c(user_col, internal_col, confidence))
+#>     user_col    internal_col confidence
+#> 4        Day         day_num          1
+#> 6         ID             pid          1
+#> 7        SOL             sol          1
+#> 11   BedTime   time_bed_hhmm          1
+#> 15 SleepTime time_sleep_hhmm          1
+# the mapping part can be merged into a config's column_mapping
+names(g$mapping)
+#> [1] "identifiers" "timestamp"   "duration"    "waso_count"  "substance"  
+```

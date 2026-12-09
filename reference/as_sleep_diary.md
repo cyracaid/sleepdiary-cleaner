@@ -22,3 +22,16 @@ as_sleep_diary(x, ...)
 ## Value
 
 A `sleep_diary` object.
+
+## Examples
+
+``` r
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+x <- as_sleep_diary(raw, step_id = "1", step_label = "Load data", cfg = cfg)
+is_sleep_diary(x)
+#> [1] TRUE
+# an existing sleep_diary is returned unchanged
+identical(as_sleep_diary(x), x)
+#> [1] TRUE
+```
