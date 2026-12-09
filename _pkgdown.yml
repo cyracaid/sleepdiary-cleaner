@@ -32,6 +32,8 @@ navbar:
           href: articles/column-mapping.html
         - text: "Data-first entry: clean_sleep_diary()"
           href: articles/data-first.html
+        - text: "A complete workflow on the synthetic data"
+          href: articles/workflow.html
         - text: "Reading the Output and the Review Loop"
           href: articles/interpreting-output.html
         - text: "Figure Reference (F01-F37)"
@@ -58,6 +60,8 @@ navbar:
           href: articles/column-mapping-zh.html
         - text: "数据优先入口：clean_sleep_diary()"
           href: articles/data-first-zh.html
+        - text: "完整工作流：用自带的合成数据"
+          href: articles/workflow-zh.html
         - text: "读懂输出与审核循环"
           href: articles/interpreting-output-zh.html
         - text: "逐图参考（F01-F37）"
@@ -88,6 +92,7 @@ articles:
       - getting-started
       - column-mapping
       - data-first
+      - workflow
       - interpreting-output
       - figure-reference
       - review-flags
@@ -104,6 +109,7 @@ articles:
       - getting-started-zh
       - column-mapping-zh
       - data-first-zh
+      - workflow-zh
       - interpreting-output-zh
       - figure-reference-zh
       - review-flags-zh
