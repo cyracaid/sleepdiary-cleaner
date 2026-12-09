@@ -48,8 +48,9 @@
   over the 16 grid cells (97.9% to 99.2% with all types in equal
   numbers), 0.988 to 0.991 across seeds; the threshold sweep was not
   re-run. `downstream_sensitivity.csv` was re-run for its multiverse
-  rows; its two real-data rows (B1, B2) still come from the output of
-  2026-12-03, before the TST change, and B1 no longer matches the
+  rows; its two real-data rows come from the output re-delivered on
+  2026-12-09 (B2: 103 records instead of 1,131, because a blank WASO
+  after zero awakenings now counts as 0); B1 no longer matches the
   current TST definition. Mean TST in the multiverse base specification
   is 7.77 h instead of 8.06 h because TST now subtracts the reported
   SOL. Both OAT seeds now keep the AM/PM flip trigger and the

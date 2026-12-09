@@ -100,7 +100,7 @@ Report-only run over all 13990 real diary records. No data is modified
 | M4 window violations | 922 |
 | M1 order violations | 140 |
 | M5 silent-worsening candidates | 1 |
-| Genuine mismatches flagged for review (extreme ≥60min + \>2× window) | 185 (76 extreme + 138 over-window) |
+| Genuine mismatches flagged for review (extreme ≥60min + \>2× window) | 184 (76 extreme + 137 over-window) |
 
 **Human review outcome (local authoritative worksheet, aggregate):**
 
@@ -125,7 +125,7 @@ bias the sleep–affect associations the pipeline exists to serve.
 
 | Metric | LoA half-width | Threshold ratio | Verdict |
 |----|----|----|----|
-| SOL | ±74.4 min | 1.61 / 0.81 | INSIDE NOISE → descriptive flags, human review |
+| SOL | ±75.4 min | 1.59 / 0.80 | INSIDE NOISE → descriptive flags, human review |
 | WASO | ±27.3 min | 3.29 | SAFE |
 | SE / TST-TIB | — | — | N/A (no self-report pair) |
 
@@ -143,7 +143,7 @@ Residuals \| 48% \|
 Quantity \| base \| min \| max \|\|—\|—\|—\|—\|  
 mean TST (h) \| 7.77 \| 7.62 \| 7.82 \|  
 mean SOL (min) \| 31.2 \| 22.5 \| 58.9 \|  
-B1 TST shift / B2 n shift \| 29.6 min / 1131 records \| \| \|
+B1 TST shift / B2 n shift \| 29.0 min / 103 records \| \| \|
 
 Seed sensitivity: pooled recall 0.988–0.991 across 4 seeds; control FAR
 0 in all.
