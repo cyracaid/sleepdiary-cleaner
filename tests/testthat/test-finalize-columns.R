@@ -236,3 +236,17 @@ test_that("finalize path: audited values, disposition, and manual flag all land 
   # A stays audit-free (already asserted) and values preserved
   expect_equal(res$final$sol_selfreport_minutes, c(NA, 3.0, 3.5))
 })
+
+test_that("Dataset B's onset pair is the try-to-sleep time on both sides; A has the calculated onset", {
+  skip_if_not(file.exists(.dict_path()), "column_dictionary.csv not found")
+  d <- .fake_data(n = 2)
+  try_typed <- as.POSIXct(c("2020-01-01 23:00:00", "2020-01-02 00:15:00"), tz = "UTC")
+  d$time_sleep_am_hhmm_ampm  <- try_typed
+  d$time_sleep_corrected     <- try_typed                # no correction made
+  d$self_diffcalc_sleeponset <- try_typed + 20 * 60      # try-to-sleep + SOL of 20 min
+  res <- finalize_columns(d, review_data = .fake_review(2), dict_path = .dict_path(),
+                          write = FALSE, verbose = FALSE)
+  expect_equal(res$prepost$sleeponset_postcorrection, res$prepost$sleeponset_precorrection)
+  expect_equal(res$prepost$sleeponset_postcorrection, try_typed)
+  expect_equal(res$final$sleeponset_selfreport_ts, try_typed + 20 * 60)
+})

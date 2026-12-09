@@ -3,7 +3,8 @@ pid,corrected_ema_data,,pid,pid,none,id,implemented,Participant ID
 day_num,corrected_ema_data,,day_num,day_num,none,count,implemented,Study day number
 row_id,corrected_ema_data,,row_id,row_id,none,id,implemented,Row traceability key. Required in BOTH A and B: pid+day_num alone is not unique (the pipeline itself matches on the pid+day_num+row_id triple).
 time_bed_corrected,corrected_ema_data,,bedtime_selfreport_ts,bedtime_postcorrection,none,timestamp,implemented,Bedtime after algorithmic and manual correction. 'selfreport' denotes the data source modality (sleep diary)  not 'unmodified'.
-self_diffcalc_sleeponset,corrected_ema_data,,sleeponset_selfreport_ts,sleeponset_postcorrection,none,timestamp,implemented,Calculated sleep onset = try-to-sleep time (time_sleep_corrected) + self-reported SOL (Carney et al. 2012). NA when SOL is missing or untrusted. The name_a says selfreport for compatibility; the value is calculated.
+time_sleep_corrected,corrected_ema_data,,,sleeponset_postcorrection,none,timestamp,implemented,"Try-to-sleep time after algorithmic and manual correction (the diary item asks when the person tried to go to sleep). Pairs with sleeponset_precorrection. Not the calculated sleep onset, which adds SOL: that is sleeponset_selfreport_ts in Dataset A."
+self_diffcalc_sleeponset,corrected_ema_data,,sleeponset_selfreport_ts,,none,timestamp,implemented,Calculated sleep onset = try-to-sleep time (time_sleep_corrected) + self-reported SOL (Carney et al. 2012). NA when SOL is missing or untrusted. The name_a says selfreport for compatibility; the value is calculated.
 time_awake_corrected,corrected_ema_data,,awakening_selfreport_ts,awakening_postcorrection,none,timestamp,implemented,Final morning awakening after correction
 time_getup_corrected,corrected_ema_data,,getup_selfreport_ts,getup_postcorrection,none,timestamp,implemented,Get out of bed time after correction
 self_diffcalc_totalsleeptime_minutes,corrected_ema_data,,tst_minutes,tst_minutes,none,minutes,implemented,Total Sleep Time = (getup - try-to-sleep) - SOL - WASO - (getup - awakening) = sleepperiod - WASO (Carney et al. 2012). Primary outcome. WASO counts as 0 when the WASO item is blank and 0 awakenings were reported. NA when SOL or get-up time is missing or SOL/WASO is missing or untrusted.
@@ -39,7 +40,7 @@ nicotine_amount_pm_doses,corrected_ema_data,,nicotine_doses,,none,count,implemen
 cannabis_amount_pm_doses,corrected_ema_data,,cannabis_doses,,none,count,implemented,Cannabis doses
 StartDate,corrected_ema_data,NA,StartDate,,none,character,implemented,Survey date as recorded. Character type -- parse before plotting on a calendar axis.
 time_bed_am_hhmm_ampm,corrected_ema_data,,,bedtime_precorrection,none,timestamp,implemented,Parsed bedtime before any correction (Step 2)
-time_sleep_am_hhmm_ampm,corrected_ema_data,,,sleeponset_precorrection,none,timestamp,implemented,Parsed sleep onset before any correction (Step 2)
+time_sleep_am_hhmm_ampm,corrected_ema_data,,,sleeponset_precorrection,none,timestamp,implemented,"Try-to-sleep time as typed, parsed before any correction (Step 2). Pairs with sleeponset_postcorrection."
 time_awake_am_hhmm_ampm,corrected_ema_data,,,awakening_precorrection,none,timestamp,implemented,Parsed awakening before any correction (Step 2)
 time_getup_am_hhmm_ampm,corrected_ema_data,,,getup_precorrection,none,timestamp,implemented,Parsed get-up before any correction (Step 2)
 pos_affect,,,pos_affect,,none,affect_score,reserved,Affect layer (positive affect EMA score). NOT cleaned by this pipeline: reserved as a declaration that the sleep cleaner must never drop/alter this column if present. Passed through untouched when present; column absent when survey data unavailable.
