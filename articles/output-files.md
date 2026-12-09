@@ -18,7 +18,7 @@ leave out.
 | I want to know… | Open | Column |
 |----|----|----|
 | Was this entry changed, and by what? | A or B | `has_correction`: `none`, `algorithmic`, `manual` or `both`. B also has `correction_type` (which rule) |
-| What was typed, and what is it now? | B | `bedtime_precorrection` / `bedtime_postcorrection`, and the same for sleep onset, awakening, get-up |
+| What was typed, and what is it now? | B | `bedtime_precorrection` / `bedtime_postcorrection`, and the same for sleep onset, awakening, get-up. The sleep-onset pair is the time the person tried to go to sleep, before and after correction; the calculated sleep onset (that time plus SOL) is `sleeponset_selfreport_ts` in A |
 | Is it clean, an error, unusual, or not reported? | A | `record_status`, `flag_severity` (with `error_type`, `unusual_type`) |
 | Did a person look at it, and what came of it? | A | `human_review`: `none`, `corrected`, `accepted` or `waiting` (explained below) |
 | Which Step 5 rows are in which review state after this run? | `[NEW]manual_error_correction_review.csv` (project folder) | `status_after_corrections`, `in_manual_file` |

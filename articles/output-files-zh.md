@@ -17,7 +17,7 @@
 | 我想知道… | 打开 | 列 |
 |----|----|----|
 | 这条记录被改过吗，被谁改的？ | A 或 B | `has_correction`：`none`、`algorithmic`、`manual` 或 `both`。B 另有 `correction_type`（哪条规则） |
-| 参与者填了什么，现在是什么？ | B | `bedtime_precorrection` / `bedtime_postcorrection`，入睡、醒来、起床同理 |
+| 参与者填了什么，现在是什么？ | B | `bedtime_precorrection` / `bedtime_postcorrection`，入睡、醒来、起床同理。入睡这一对是参与者开始尝试入睡的时间（修正前和修正后）；算出的入睡时刻（这个时间加 SOL）是 A 里的 `sleeponset_selfreport_ts` |
 | 它是干净、错误、异常，还是未填写？ | A | `record_status`、`flag_severity`（以及 `error_type`、`unusual_type`） |
 | 有人看过吗，结果怎样？ | A | `human_review`：`none`、`corrected`、`accepted` 或 `waiting`（见下） |
 | 这次运行后，Step 5 清单里的各行处于哪种审核状态？ | 项目文件夹的 `[NEW]manual_error_correction_review.csv` | `status_after_corrections`、`in_manual_file` |

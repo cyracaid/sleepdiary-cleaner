@@ -42,7 +42,7 @@ x <- step_process_intervals(x)
 setwd(owd)
 x
 #> <sleep_diary> after step 3 (Process intervals)
-#>   280 records x 61 columns  |  201 ms
+#>   280 records x 61 columns  |  167 ms
 #>   new columns: duration_totalmin_sol_estimate_am_mincalc, duration_totalmin_sol_estimate_am_checkforerrors, duration_totalmin_sol_estimate_am_correctionsmade, duration_totalmin_sol_estimate_am_raw_orig (+23 more)
 #>   chain: 2 step(s) recorded
 x$step$label

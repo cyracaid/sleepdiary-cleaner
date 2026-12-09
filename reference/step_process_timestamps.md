@@ -45,7 +45,7 @@ x <- step_process_timestamps(x)
 setwd(owd)
 x
 #> <sleep_diary> after step 2 (Process timestamps)
-#>   280 records x 34 columns  |  503 ms
+#>   280 records x 34 columns  |  464 ms
 #>   new columns: time_bed_am_hhmm_ampm, time_bed_am_checkforerrors, time_sleep_am_hhmm_ampm, time_sleep_am_checkforerrors (+4 more)
 #>   chain: 1 step(s) recorded
 x$step$label

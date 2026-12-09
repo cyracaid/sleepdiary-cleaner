@@ -32,6 +32,17 @@
   `WASO_estimate:equals_clock_time`. Only identical text counts; records
   already corrected by hand are not flagged.
 
+### Fixed
+
+- In Dataset B (`cleaned_data_prepostcorrection`),
+  `sleeponset_postcorrection` is again the corrected try-to-sleep time,
+  the same quantity as `sleeponset_precorrection`. With the TST change
+  above it had become the calculated sleep onset (try-to-sleep time plus
+  SOL), so the before and after columns differed by the SOL on rows that
+  were not corrected. The calculated onset stays in Dataset A as
+  `sleeponset_selfreport_ts`. Only the column dictionary changed; column
+  names and order are the same.
+
 ### Validation
 
 - The synthetic benchmark no longer injects `sol_window_contradiction`
