@@ -406,9 +406,9 @@ when SOL is missing or untrusted.
 
 *Decision-relevant deltas on real data (branch 1 / branch 2):* branch 1 (whether
 SOL is added to sleep onset when computing TST) moves mean TST by
-**29.6 min**; branch 2 (WASO trust gate variant) moves analyzable n by **1,131
-records**. These are not errors — they are the honest range of what a
-*different reasonable* decision produces. [[real-data output of 2026-12-03, before the Carney TST change; branch 1 no longer matches the current TST definition, re-run on current real output]]
+**29.0 min**; branch 2 (WASO trust gate variant) moves analyzable n by **103
+records** (1,131 before WASO counted as 0 after zero reported awakenings). These are not errors — they are the honest range of what a
+*different reasonable* decision produces. (Re-delivered output of 2026-12-09.) [[branch 1 no longer matches the current TST definition: TST already subtracts SOL, and the column it subtracts is the bedtime-to-sleep interval; decide what it should compare]]
 
 *Seeds* (re-run 2026-12-09): pooled recall stable at 0.988–0.991 across 4 seeds, control **false alarm rate 0** in
 all; the one family that wobbles (0.829–0.867) is the known-weak

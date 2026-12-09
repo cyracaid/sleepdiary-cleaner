@@ -58,7 +58,7 @@ mechanism-level behavior, the audit layer catches real-data blind spots.
 | `real_data_oat_screening.csv` | real_data_spec_curve.R | — | 13,990 | downstream qty per OAT level (real data) | none (screening) |
 | `real_data_spec_curve.csv` | real_data_spec_curve.R | — | 13,990 | mean TST/SOL/SE, analyzable n per spec | none (deterministic, D2 fallback) |
 
-Re-run on 2026-12-09 (13 types, 5,110 injected, 1,890 controls): cluster_bootstrap_per_row, recall_specificity_ci, ppv_curve, far_flag_alter, mrr_magnitude, mrr_per_row, control_baselines, l2_tier, leave_one_out, seed_sensitivity, prevalence_grid, multiverse/. downstream_sensitivity was re-run for its multiverse rows; its B1/B2 rows use the real-data output of 2026-12-03 (before the Carney TST change). The real_data_* rows above [[not re-run since 2026-12-09 benchmark change]].
+Re-run on 2026-12-09 (13 types, 5,110 injected, 1,890 controls): cluster_bootstrap_per_row, recall_specificity_ci, ppv_curve, far_flag_alter, mrr_magnitude, mrr_per_row, control_baselines, l2_tier, leave_one_out, seed_sensitivity, prevalence_grid, multiverse/. downstream_sensitivity was re-run for its multiverse rows; its B1/B2 rows use the real-data output re-delivered on 2026-12-09 (B1 no longer matches the current TST definition). The real_data_* rows above [[not re-run since 2026-12-09 benchmark change]].
 
 ## Multiverse — spec curve on robust survivors + full factorial appendix
 
