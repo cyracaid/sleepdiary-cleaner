@@ -117,8 +117,8 @@ both synthetic ground truth and independent real data.
 
 The package was developed for a real EMA sleep study: 13,990 submissions
 from 237 participants, up to 15 diary days each. It was validated on three
-tiers. On synthetic ground truth (4,736 injected errors) it reaches recall
-0.995 with 0% silent misrepair. On the real study data, controlled re-runs
+tiers. On synthetic ground truth (5,110 injected errors) it reaches recall
+0.988; 1.2% of the injected errors were changed to a wrong value without a flag. On the real study data, controlled re-runs
 quantify exactly what human corrections contribute to the final dataset. On
 an independent, externally published real-world dataset
 [@baigutanova2025hrv] — 49 healthy adults' four-week sleep diaries (1,372

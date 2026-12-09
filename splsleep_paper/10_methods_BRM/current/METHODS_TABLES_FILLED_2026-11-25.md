@@ -1,6 +1,6 @@
 <!-- 用来填空：把另一版 Methods 里的 [待填入...] 占位符和两张空表，换成下面核实过的内容。
      Fill-ins for the placeholders and the two empty tables in the pasted Methods version.
-     Table 1: validation/synthetic/results/benchmark_table.csv (rows sum to 5,391 / 2,619 / 2,746 / 26).
+     Table 1: validation/synthetic/results/mrr_magnitude.csv, benchmark re-run 2026-12-09 (rows sum to 5,110 / 2,640 / 2,408 / 62).
      Table 2: 2026-11-24 worklog, section 3 (run_real_mix.R output; rows sum to 350 / 259 / 91).
      Criteria text: BRM_METHODS_v4_2026-10-29.md, Step 5 (thresholds in THRESHOLDS.md). -->
 
@@ -20,7 +20,7 @@ not an error, but a sleep period shorter than 3 or longer than 15 hours; or slee
 
 # 2. 表 1（中文）
 
-**表 1. 合成基准中 14 种注入错误类型的检出与修正表现（总计 5,391 条注入错误）**
+**表 1. 合成基准中 13 种注入错误类型的检出与修正表现（总计 5,110 条注入错误）**
 
 | 注入错误类型 | 注入描述 | 注入条数（n） | 正确修正 | 仅标记待审 | 修成错误值 |
 | --- | --- | --- | --- | --- | --- |
@@ -30,15 +30,14 @@ not an error, but a sleep period shorter than 3 or longer than 15 hours; or slee
 | 相邻一对颠倒超过 3 小时 | 颠倒幅度超出对调规则的范围 | 400 | 243 (60.8%) | 157 (39.3%) | 0 (0%) |
 | AM/PM 错误 | 上床或入睡的 AM/PM 填错，产生 12 小时或更大的间隔 | 400 | 226 (56.5%) | 174 (43.5%) | 0 (0%) |
 | AM/PM 错误加对调 | 一条记录上同时有两种错误 | 400 | 152 (38.0%) | 248 (62.0%) | 0 (0%) |
-| 把钟点填进 SOL | 例如把睡觉时间 "10:30" 填进 SOL 字段 | 400 | 7 (1.8%) | 393 (98.3%) | 0 (0%) |
-| 把钟点填进 WASO | 同上，填进 WASO 字段 | 400 | 13 (3.3%) | 387 (96.8%) | 0 (0%) |
+| 把钟点填进 SOL | 例如把睡觉时间 "10:30" 填进 SOL 字段 | 400 | 56 (14.0%) | 344 (86.0%) | 0 (0%) |
+| 把钟点填进 WASO | 同上，填进 WASO 字段 | 400 | 0 (0%) | 400 (100%) | 0 (0%) |
 | 时长没有冒号 | 用 "130" 代替 "1:30" | 400 | 400 (100%) | 0 (0%) | 0 (0%) |
 | 冒号错位 | "1:2:34"、":1234"、"123:4" | 400 | 400 (100%) | 0 (0%) | 0 (0%) |
-| 短时长被读成分钟:秒 | 真实的 "15 分钟" 写成看起来像 mm:ss 的形式 | 400 | 378 (94.5%) | 18 (4.5%) | 4 (1.0%) |
+| 短时长被读成分钟:秒 | 真实的 "15 分钟" 写成看起来像 mm:ss 的形式 | 400 | 363 (90.8%) | 28 (7.0%) | 9 (2.3%) |
 | 不合理地长的 SOL 或 WASO | 例如 SOL = 200 分钟，与这个人的基线无关 | 400 | 0 (0%) | 400 (100%) | 0 (0%) |
-| 某一天远离本人基线 | SOL 或 WASO 远高于该参与者通常的范围，但单看是合理的 | 236 | 0 (0%) | 214 (90.7%) | 22 (9.3%) |
-| SOL 长于上床到入睡的窗口 | 自报 SOL 放不进上床和入睡之间 | 355 | 0 (0%) | 355 (100%) | 0 (0%) |
-| **合计** | — | **5,391** | **2,619 (48.6%)** | **2,746 (50.9%)** | **26 (0.5%)** |
+| 某一天远离本人基线 | SOL 或 WASO 远高于该参与者通常的范围，但单看是合理的 | 310 | 0 (0%) | 257 (82.9%) | 53 (17.1%) |
+| **合计** | — | **5,110** | **2,640 (51.7%)** | **2,408 (47.1%)** | **62 (1.2%)** |
 
 # 3. 表 2（中文）
 
@@ -58,7 +57,7 @@ not an error, but a sleep period shorter than 3 or longer than 15 hours; or slee
 
 # 4. Table 1 (English)
 
-**Table 1. Detection and correction performance across the 14 injected error types in the synthetic benchmark (total = 5,391 injected errors)**
+**Table 1. Detection and correction performance across the 13 injected error types in the synthetic benchmark (total = 5,110 injected errors)**
 
 | Injected Error Type | Description | Injected (n) | Correctly Corrected | Flagged Only | Misrepaired |
 | --- | --- | --- | --- | --- | --- |
@@ -68,15 +67,14 @@ not an error, but a sleep period shorter than 3 or longer than 15 hours; or slee
 | Neighbouring pair reversed by more than 3 h | a reversal too large for the swap rule | 400 | 243 (60.8%) | 157 (39.3%) | 0 (0%) |
 | Wrong AM/PM | AM/PM wrong on bedtime or sleep onset, creating a gap of 12 h or more | 400 | 226 (56.5%) | 174 (43.5%) | 0 (0%) |
 | Wrong AM/PM and a swap together | both errors on one record | 400 | 152 (38.0%) | 248 (62.0%) | 0 (0%) |
-| Clock time typed as SOL | for example a sleep time "10:30" typed in the SOL field | 400 | 7 (1.8%) | 393 (98.3%) | 0 (0%) |
-| Clock time typed as WASO | the same, in the WASO field | 400 | 13 (3.3%) | 387 (96.8%) | 0 (0%) |
+| Clock time typed as SOL | for example a sleep time "10:30" typed in the SOL field | 400 | 56 (14.0%) | 344 (86.0%) | 0 (0%) |
+| Clock time typed as WASO | the same, in the WASO field | 400 | 0 (0%) | 400 (100%) | 0 (0%) |
 | Duration without a colon | "130" instead of "1:30" | 400 | 400 (100%) | 0 (0%) | 0 (0%) |
 | Misplaced colon | "1:2:34", ":1234", "123:4" | 400 | 400 (100%) | 0 (0%) | 0 (0%) |
-| Short duration read as minutes:seconds | a true "15 min" typed so that it looks like mm:ss | 400 | 378 (94.5%) | 18 (4.5%) | 4 (1.0%) |
+| Short duration read as minutes:seconds | a true "15 min" typed so that it looks like mm:ss | 400 | 363 (90.8%) | 28 (7.0%) | 9 (2.3%) |
 | Implausibly long SOL or WASO | for example SOL = 200 min, unrelated to the person's baseline | 400 | 0 (0%) | 400 (100%) | 0 (0%) |
-| One day far from the person's own baseline | SOL or WASO far above that participant's usual range, but plausible in isolation | 236 | 0 (0%) | 214 (90.7%) | 22 (9.3%) |
-| SOL longer than the bedtime-to-sleep window | reported SOL cannot fit between bedtime and sleep onset | 355 | 0 (0%) | 355 (100%) | 0 (0%) |
-| **Total** | — | **5,391** | **2,619 (48.6%)** | **2,746 (50.9%)** | **26 (0.5%)** |
+| One day far from the person's own baseline | SOL or WASO far above that participant's usual range, but plausible in isolation | 310 | 0 (0%) | 257 (82.9%) | 53 (17.1%) |
+| **Total** | — | **5,110** | **2,640 (51.7%)** | **2,408 (47.1%)** | **62 (1.2%)** |
 
 # 5. Table 2 (English)
 

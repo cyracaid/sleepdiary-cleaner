@@ -1,10 +1,10 @@
 # Supplementary tables
 
-*Draft, 2026-11-25. All numbers are read from committed files: `validation/synthetic/results/benchmark_table.csv`, `validation/synthetic/results/real_mix_outcome.csv`, `validation/synthetic/error_catalog.yaml`, and the figure index in `vignettes/figure-reference.Rmd`. Counts only.*
+*Draft, 2026-11-25. All numbers are read from committed files: `validation/synthetic/results/mrr_magnitude.csv` (Table S1; benchmark re-run 2026-12-09), `validation/synthetic/results/real_mix_outcome.csv`, `validation/synthetic/error_catalog.yaml`, and the figure index in `vignettes/figure-reference.Rmd`. Counts only.*
 
-## Table S1. The 14 error types injected in the synthetic benchmark, and what the pipeline did with each
+## Table S1. The 13 error types injected in the synthetic benchmark, and what the pipeline did with each
 
-The benchmark has 7,000 records: 5,391 with one injected error and 1,609 left untouched as controls (none of the 1,609 was flagged or changed). Each type was injected at its own target count (400 for most), independent of how common it is in real diaries. Every injected error was either corrected or flagged; none was missed.
+The benchmark has 7,000 records: 5,110 with one injected error and 1,890 left untouched as controls (none of the 1,890 was flagged or changed). Each type was injected at its own target count (400 for most), independent of how common it is in real diaries. Every injected error was either corrected or flagged; none was missed.
 
 | Error type | What was injected | Origin | n | Corrected to the true value | Flagged for review only | Corrected to a wrong value |
 |---|---|---|---|---|---|---|
@@ -14,19 +14,18 @@ The benchmark has 7,000 records: 5,391 with one injected error and 1,609 left un
 | Neighbouring pair reversed by more than 3 h | A reversal too large for the swap rule | seen in this study's data; a case the pipeline could not see until a check was added | 400 | 243 (60.8%) | 157 (39.2%) | 0 (0.0%) |
 | Wrong AM/PM | AM/PM wrong on bedtime or sleep onset, creating a gap of 12 h or more | seen in this study's data; reported in published diary studies | 400 | 226 (56.5%) | 174 (43.5%) | 0 (0.0%) |
 | Wrong AM/PM and a swap together | Both errors on one record | seen in this study's data; a case the pipeline could not see until a check was added | 400 | 152 (38.0%) | 248 (62.0%) | 0 (0.0%) |
-| Clock time typed in the SOL field | For example a sleep time "10:30" typed as the SOL duration | seen in this study's data; a case the pipeline could not see until a check was added | 400 | 7 (1.8%) | 393 (98.2%) | 0 (0.0%) |
-| Clock time typed in the WASO field | The same, in the WASO field | a case the pipeline could not see until a check was added | 400 | 13 (3.2%) | 387 (96.8%) | 0 (0.0%) |
+| Clock time typed in the SOL field | For example a sleep time "10:30" typed as the SOL duration | seen in this study's data; a case the pipeline could not see until a check was added | 400 | 56 (14.0%) | 344 (86.0%) | 0 (0.0%) |
+| Clock time typed in the WASO field | The same, in the WASO field | a case the pipeline could not see until a check was added | 400 | 0 (0.0%) | 400 (100.0%) | 0 (0.0%) |
 | Duration without a colon | "130" instead of "1:30" | seen in this study's data | 400 | 400 (100.0%) | 0 (0.0%) | 0 (0.0%) |
 | Misplaced colon | "1:2:34", ":1234", "123:4" | seen in this study's data | 400 | 400 (100.0%) | 0 (0.0%) | 0 (0.0%) |
-| Short duration read as minutes:seconds | A true "15 min" typed so that it looks like mm:ss | seen in this study's data | 400 | 378 (94.5%) | 18 (4.5%) | 4 (1.0%) |
+| Short duration read as minutes:seconds | A true "15 min" typed so that it looks like mm:ss | seen in this study's data | 400 | 363 (90.8%) | 28 (7.0%) | 9 (2.2%) |
 | Implausibly long SOL or WASO | For example SOL = 200 min, unrelated to the person's baseline | reported in published diary studies | 400 | 0 (0.0%) | 400 (100.0%) | 0 (0.0%) |
-| One day far from the person's own baseline | SOL or WASO far above that participant's usual range, but plausible in isolation | seen in this study's data | 236 | 0 (0.0%) | 214 (90.7%) | 22 (9.3%) |
-| SOL longer than the bedtime-to-sleep window | The reported SOL cannot fit between the two times | seen in this study's data; a case the pipeline could not see until a check was added | 355 | 0 (0.0%) | 355 (100.0%) | 0 (0.0%) |
-| **All** | | | **5,391** | **2619 (48.6%)** | **2746 (50.9%)** | **26 (0.5%)** |
+| One day far from the person's own baseline | SOL or WASO far above that participant's usual range, but plausible in isolation | seen in this study's data | 310 | 0 (0.0%) | 257 (82.9%) | 53 (17.1%) |
+| **All** | | | **5,110** | **2640 (51.7%)** | **2408 (47.1%)** | **62 (1.2%)** |
 
-Two catalogue entries are **not** among the 5,391: "final awakening answered as a night-time waking" has no injector yet, and "get-up time typed into the wake-time field" is opt-in and appears only in the separate stress test (0 of 236 flagged, because equal neighbouring times are treated as valid).
+Two catalogue entries are **not** among the 5,110: "final awakening answered as a night-time waking" has no injector yet, and "get-up time typed into the wake-time field" is opt-in and appears only in the separate stress test (0 of 236 flagged, because equal neighbouring times are treated as valid) [[not re-run since 2026-12-09 benchmark change]]. "SOL longer than the bedtime-to-sleep interval" is no longer injected: the sleep-time item is when the person tried to sleep (Carney et al., 2012), so SOL is not compared with that interval.
 
-Source: `validation/synthetic/results/benchmark_table.csv`; descriptions and origins from `validation/synthetic/error_catalog.yaml`. Figure S7 (F08) shows the same outcomes as percentages.
+Source: `validation/synthetic/results/mrr_magnitude.csv` and `correction_level_recall_per_category.csv`; descriptions and origins from `validation/synthetic/error_catalog.yaml`. Figure S7 (F08) shows the same outcomes as percentages.
 
 ## Table S2. Injection in the proportions found in this study (7,000 records, 350 injected, 6,650 clean)
 
