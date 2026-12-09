@@ -81,8 +81,9 @@ steps <- list(
 )
 with_grid <- "--with-grid" %in% args
 if (with_grid) steps <- c(steps, list(c("prevalence_grid.R")))   # 16 cells, several minutes more
-if ("--with-multiverse" %in% args) steps <- c(steps, list(c("multiverse.R")))
+# seeds before multiverse: multiverse.R picks the main curve from seed_sensitivity.csv
 if ("--with-seeds" %in% args) steps <- c(steps, list(c("seed_sensitivity.R")))
+if ("--with-multiverse" %in% args) steps <- c(steps, list(c("multiverse.R")))
 
 owd <- setwd(work); on.exit(setwd(owd), add = TRUE)
 for (st in steps) {

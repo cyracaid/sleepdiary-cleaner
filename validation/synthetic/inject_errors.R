@@ -467,8 +467,11 @@ simple_categories <- list(
        fn = function(i) inject_compound(i)),
   list(name = "adjacent_swap_large_gap_left_clean",
        fn = function(i) inject_adjacent_swap_large_gap(i)),
-  list(name = "sol_window_contradiction",
-       fn = function(i) inject_sol_window_contradiction(i)),
+  # sol_window_contradiction is no longer injected (2026-12-09): the sleep-time
+  # item is the time the person TRIED to sleep, so SOL comes after it and a SOL
+  # longer than bedtime->sleep time is not an error (Carney et al., 2012). The
+  # pipeline flag for it was removed in the same change. The injector above is
+  # kept for reference.
   list(name = "awake_is_getup", opt_in = TRUE,
        fn = function(i) inject_awake_is_getup(i))
 )

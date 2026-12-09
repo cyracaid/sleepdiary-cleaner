@@ -119,11 +119,12 @@ cat("Surviving dimensions:", paste(keep, collapse = ", "), "\n")
 if (length(keep) == 0) keep <- "D2"  # never collapse to nothing
 
 # ── Robust survivors (seed-sensitive selection, robustness #2) ───────────────
-# seed_sensitivity.csv shows the OAT survival decision is SEED-SENSITIVE:
-# seed 20260817 -> D1+D2; seed 20260915 -> D1 only. D2 (swap threshold) sits
-# at the 5min/1% edge and flips with the seed. For the MAIN spec curve we
-# only trust dimensions that survive across seeds; the full factorial (incl.
-# the marginal D2) is kept as spec_curve_full.csv appendix.
+# The OAT survival decision can depend on the seed: in the 1.9.0 run seed
+# 20260915 kept D1 only (D2, the swap threshold, sits at the 5min/1% edge);
+# in the 2026-12-09 run both OAT seeds keep D1+D2. For the MAIN spec curve we
+# only trust dimensions that survive across seeds (read from
+# seed_sensitivity.csv, so run seed_sensitivity.R first); the full factorial
+# is kept as spec_curve_full.csv. When both survive, the two files are equal.
 robust_keep <- keep
 ss_path <- file.path(SYN, "results", "seed_sensitivity.csv")
 if (file.exists(ss_path)) {
@@ -206,8 +207,8 @@ if (nrow(inst) > 0) {
 
 # ── Variance decomposition (ANOVA-like on mean TST) ─────────────────────────
 # Uses the FULL factorial (incl. marginal D2) so the D1/D2 split is visible;
-# the main spec_curve.csv is D1-only and would hide D2's (small, seed-marginal)
-# contribution.
+# the main spec_curve.csv can be D1-only (when D2 does not survive across
+# seeds) and would then hide D2's contribution.
 vd <- spec_curve_full %>%
   tidyr::separate(spec, into = paste0("D", seq_along(keep)), sep = "_", remove = FALSE) %>%
   mutate(across(starts_with("D"), ~ suppressWarnings(as.numeric(sub(".*=", "", .)))))

@@ -1,7 +1,7 @@
 metric,value
-n_injected,5391
+n_injected,5110
 detection_recall_L1,1
-correction_recall_L3,0.4858
-flag_only_share,0.5094
-misrepair_rate,0.0048
-false_correction_count,26
+correction_recall_L3,0.5166
+flag_only_share,0.4712
+misrepair_rate,0.0121
+false_correction_count,62

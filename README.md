@@ -106,8 +106,8 @@ file.copy(system.file("config_template.yaml", package = "sleepcleanr"),
 
 Full package in [VALIDATION_REPORT.md](VALIDATION_REPORT.md). Summary:
 
-- **Synthetic ground truth** (5,391 injected errors in 14 categories, plus 1,609 clean control rows): detection recall **0.995**
-  [0.993, 0.997], specificity 1.0. "Detection" means the record was flagged, not
+- **Synthetic ground truth** (5,110 injected errors in 13 categories, plus 1,890 clean control rows): detection recall **0.988**
+  [0.985, 0.991], specificity 1.0. "Detection" means the record was flagged, not
   that the corrected value was recovered — correction-level recall is lower and is
   reported per error category in the validation report.
 - **Real study data** (13,990 rows from 237 participants): in the study's run, the rules applied an
@@ -127,8 +127,9 @@ Full package in [VALIDATION_REPORT.md](VALIDATION_REPORT.md). Summary:
 *Figure 14 from a run on the bundled synthetic fixture (280 rows): what the pipeline flags for review at the end of a run.*
 
 Earlier automated variants silently misrepaired entries; the synthetic benchmark
-found and closed those defects, and the current benchmark reports 0% silent
-misrepair for SOL/WASO.
+found and closed those defects. In the current benchmark no clock time typed
+into a SOL or WASO field gets a wrong value; 62 of 5,110 injected errors (1.2%)
+still do, mostly one-day deviations from a person's own baseline.
 
 ### Why the hybrid (automated + human) design?
 
@@ -348,7 +349,7 @@ file.copy(system.file("config_template.yaml", package = "sleepcleanr"),
 
 完整证据包见 [VALIDATION_REPORT-zh.md](VALIDATION_REPORT-zh.md)（[English](VALIDATION_REPORT.md)）。摘要：
 
-- **合成真值**（14 类共 5,391 条注入错误，另有 1,609 行干净对照）：检出率 **0.995** [0.993, 0.997]，特异度 1.0。“检出”指记录被标记，不代表恢复了正确值——修正层面的召回率更低，验证报告里按错误类别分别给出。
+- **合成真值**（13 类共 5,110 条注入错误，另有 1,890 行干净对照）：检出率 **0.988** [0.985, 0.991]，特异度 1.0。“检出”指记录被标记，不代表恢复了正确值——修正层面的召回率更低，验证报告里按错误类别分别给出。
 - **真实研究数据**（237 名参与者的 13,990 行）：在该研究的运行中，规则对 93 行做了自动的顺序或格式修正（其中 10 行也被审核者修正过），审核者另外修正了 75 行。一轮运行结束时仍带 `waiting` 标签的行（第 8 步的标记，尚未被审核者接受为非错误），应用人工文件后为 13,990 行中的 227 行，不应用则为 307 行（占全部提交的 1.6% 和 2.2%）。其中四个时间都填了的 2,848 行里，这两个数是 226 和 297，即每 1,000 条日记 79 和 104 行。v1.4.5 审计标记的 1,048 行来自只报告、不改数据的一次运行。
 - **外部公开数据集**：经一段简短的转换脚本，管线可在其他 schema 上运行。这些数据集没有已知错误，所以只是可行性检查，不是准确性验证。
 
@@ -356,7 +357,7 @@ file.copy(system.file("config_template.yaml", package = "sleepcleanr"),
 
 *图 14，来自在内置合成数据（280 行）上的一次运行：一轮运行结束时管线标记待审的内容。*
 
-早期的自动化版本曾静默地误修条目；合成基准发现并堵住了这些缺陷，目前的基准显示 SOL/WASO 的静默误修率为 0%。
+早期的自动化版本曾静默地误修条目；合成基准发现并堵住了这些缺陷，目前的基准里，填进 SOL 或 WASO 栏的钟点没有一条被改成错值；5,110 条注入错误中仍有 62 条（1.2%）被改成错值，多数是某一天偏离本人基线的条目。
 
 ### 为什么是"自动 + 人工"混合设计？
 

@@ -1,6 +1,6 @@
 "layer","base_value","min_value","max_value"
-"multiverse_mean_tst_h",8.0586518850563,8.0586518850563,8.07184100767434
-"multiverse_mean_sol_min",31.1649999999998,22.6634285714286,58.0918571428572
-"multiverse_analyzable_n",6581,6327,6660
-"B1_tst_shift_min",29.6207897793263,NA,NA
+"multiverse_mean_tst_h",7.77440340151602,7.61826002821627,7.81708713302936
+"multiverse_mean_sol_min",31.1649999999998,22.5205714285716,58.8560000000002
+"multiverse_analyzable_n",5834,5556,5916
+"B1_tst_shift_min",29.5794066317624,NA,NA
 "B2_n_shift_records",1131,NA,NA

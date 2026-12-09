@@ -102,7 +102,13 @@ minus <- function(ts) {
   as.numeric(tt) / 60
 }
 
-pb <- minus(pipe$bedtime_selfreport_ts); ps <- minus(pipe$sleeponset_selfreport_ts)
+# Sleep time: the corrected time the person TRIED to sleep, as in the other arms.
+# sleeponset_selfreport_ts is that time plus self-reported SOL since 2026-12-04
+# (Carney et al., 2012), so it would not match the shared formula above.
+pcor <- readRDS(file.path(SYN, "run_ppv", "corrected_ema_data.rds"))
+pb <- minus(pipe$bedtime_selfreport_ts)
+# (as clock text, so it is read in UTC like the CSV columns)
+ps <- minus(format(pcor$time_sleep_corrected[match(pipe$row_id, pcor$row_id)], "%Y-%m-%d %H:%M:%S"))
 pa <- minus(pipe$awakening_selfreport_ts); pg <- minus(pipe$getup_selfreport_ts)
 D <- data.frame(sol = ps - pb, tst = pa - ps, tib = pg - pb,
                 se = ifelse(pg - pb > 0, 100 * (pa - ps) / (pg - pb), NA_real_))

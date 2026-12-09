@@ -72,7 +72,7 @@ Add rationale inline next to each threshold:
 
 These values are **reference values, not optimized ones.** The synthetic benchmark
 swept the adjacent-swap threshold (1 to 5 h) and the AM/PM flip threshold (8 to 14 h)
-over a 20-point grid: recall stayed between 0.9950 and 0.9957 and false alarms stayed
+over a 20-point grid: recall stayed between 0.9950 and 0.9957 [[sweep not re-run since the 2026-12-09 benchmark change]] and false alarms stayed
 at zero. The benchmark is therefore *insensitive* to these two thresholds over that
 range; it cannot tell 3 h from 2 h or 4 h, and it does not show that 3 h and 12 h are
 optimal. On the study data no threshold changed the mean total sleep time by more than

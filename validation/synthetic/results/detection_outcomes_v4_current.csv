@@ -5,12 +5,11 @@
 "adjacent_swap_time_sleep_am_time_awake_am",400,0,400,0,0,0,0
 "ampm_swap",400,226,174,0,0,0,56.5
 "compound_ampm_and_swap",400,152,248,0,0,0,38
-"cross_participant_spike",236,0,214,22,0,0,0
-"field_misentry_sol",400,7,393,0,0,0,1.8
-"field_misentry_waso",400,13,387,0,0,0,3.2
+"cross_participant_spike",310,0,257,53,0,0,0
+"field_misentry_sol",400,56,344,0,0,0,14
+"field_misentry_waso",400,0,400,0,0,0,0
 "format_malformed_colon",400,400,0,0,0,0,100
 "format_no_colon",400,400,0,0,0,0,100
 "implausible_duration",400,0,400,0,0,0,0
-"mmss_confusion",400,378,18,4,0,0,94.5
-"no_error_control",1609,0,0,0,1609,0,0
-"sol_window_contradiction",355,0,355,0,0,0,0
+"mmss_confusion",400,363,28,9,0,0,90.8
+"no_error_control",1890,0,0,0,1890,0,0

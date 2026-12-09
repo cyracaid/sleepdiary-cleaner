@@ -3,6 +3,7 @@ pipeline:
   version: 1.0.0
 data:
   tag: synth
+  timezone: America/Los_Angeles
   files:
     main: main.rds
     manual_error: manual_error_corrections.csv
@@ -11,6 +12,7 @@ data:
     manual_metric_duration: manual_sleep_metric_duration_corrections.csv
     manual_metric_accept: manual_metric_review_acceptances.csv
     second_review: second_review_checklist.csv
+    audit_dispositions: ''
 column_mapping:
   identifiers:
     pid: pid
@@ -100,7 +102,6 @@ timestamp:
     - A.M.
     - a.m.
   midnight_handling: next_day
-  midnight_threshold_hour: 6
   sequence:
     expected_order:
     - time_bed
@@ -109,10 +110,47 @@ timestamp:
     - time_getup
     max_gap_hours: 12
   interval:
-    mmss_threshold_minutes: 60
     max_plausible_minutes: 10000
     max_nap_minutes: 720
     max_exercise_minutes: 360
+review:
+  clean_categories:
+  - clean
+  - equal_time_ok
+  - reasonable_unusual
+  done_when:
+    max_needs_review: 0
+  step8_flags_need_review: no
+  missing_times_ok_after_manual: no
+  fail_if_not_done: no
+  suggestions:
+  - label: likely_real_issue
+    when:
+      auto_error_desc_matches: SE:negative|TST/TIB:exceeds_1|SOL:negative
+    reason: Mathematically impossible sleep metric (negative SE, TST/TIB > 1, or negative
+      SOL); likely needs timestamp or WASO/TST review.
+  - label: likely_false_positive
+    when:
+      sol_category: excessive
+      se_category: valid
+      tst_tib_ratio_category:
+      - normal
+      - normal_low
+    reason: SOL exceeds 120 min, but other sleep metrics are internally plausible;
+      likely real long sleep latency rather than input error.
+  suggestion_default:
+    label: needs_human
+    reason: Metric flag needs human review because the values are unusual but not
+      automatically classifiable from available fields.
+second_review:
+  on_invalid_rows: skip
+manual_corrections:
+  manual_overrides_parser: no
+duration_clock_rule:
+  enabled: yes
+  tolerance_min: 5
+  window_min: 60
+  near_min: 15
 normalize:
   swap_threshold_hours: 3
 cross_participant:
@@ -153,18 +191,20 @@ cross_participant:
       low_baseline_median_lt: 5
       low_baseline_value_gt: 150
 classification:
-  temporal:
-    min_sleep_duration_minutes: 120
-    max_sleep_duration_minutes: 780
-    min_time_in_bed_minutes: 120
-    max_time_in_bed_minutes: 960
-    max_sol_minutes: 180
-    max_waso_minutes: 240
+  step5:
+    error:
+      bed_to_sleep_max_hours: 7
+      awake_to_getup_max_hours: 7
+      sleep_to_awake_max_hours: 24
+    unusual:
+      sleep_to_awake_min_hours: 3
+      sleep_to_awake_max_hours: 15
+      bed_to_sleep_max_hours: 3
+      awake_to_getup_max_hours: 3
   metric_validation:
     sol:
       excessive_minutes: 120
       negative: yes
-      window_tolerance_minutes: 15
     se:
       min_valid_percent: 0
       max_valid_percent: 100
@@ -192,6 +232,8 @@ classification:
     self_reported_flag: SELF_REPORTED_FLAG
     clean: CLEAN
     clean_manually_fixed: CLEAN (Manually Fixed)
+    still_fails_manually_corrected: STILL FAILS (Manually Corrected)
+    not_checkable_manually_corrected: NOT CHECKABLE (Manually Corrected)
 output:
   figure:
     root_dir: output
@@ -207,3 +249,13 @@ output:
     correction_status: correction_status.csv
     correction_status_final: correction_status_final.csv
     flagged_self_reported: flagged_records_self_reported.csv
+  review:
+    status_file: review_status.csv
+    run_log: review_runs.csv
+visualization:
+  gap_analysis:
+    enabled: yes
+  detection_outcomes:
+    enabled: yes
+  threshold_noise:
+    enabled: yes

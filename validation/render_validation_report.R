@@ -171,8 +171,11 @@ r <- c(r, T(paste0("| ", real, " | 7. Co-review agreement | 64.0% (n=75) / 89.2%
             paste0("| ", real, " | 7. 共同审查一致率 | 64.0%（n=75）/ 89.2%（n=37），不是 κ |")))
 d2 <- fmt(100 * var_dec$prop[grepl("D2", var_dec$term)], 0)
 rec_rng <- paste0(fmt(min(seed$pooled_recall), 3), "–", fmt(max(seed$pooled_recall), 3))
-r <- c(r, T(paste0("| ", rob, " | 8. Multiverse + downstream + seeds | D2 = ", d2, "% of variation; TST robust, SOL sensitive; recall stable ", rec_rng, " |"),
-            paste0("| ", rob, " | 8. Multiverse + 下游 + 随机种子 | D2 = ", d2, "% 的变异；TST 稳健，SOL 敏感；召回率稳定在 ", rec_rng, " |")))
+tst_row <- down[down$layer == "multiverse_mean_tst_h", ]
+tst_shift <- sprintf("%+.0f to %+.0f min", 60 * (tst_row$min_value - tst_row$base_value), 60 * (tst_row$max_value - tst_row$base_value))
+tst_shift_zh <- sprintf("%+.0f 到 %+.0f 分钟", 60 * (tst_row$min_value - tst_row$base_value), 60 * (tst_row$max_value - tst_row$base_value))
+r <- c(r, T(paste0("| ", rob, " | 8. Multiverse + downstream + seeds | D2 = ", d2, "% of variation; mean TST moves ", tst_shift, " across specs, SOL sensitive; recall stable ", rec_rng, " |"),
+            paste0("| ", rob, " | 8. Multiverse + 下游 + 随机种子 | D2 = ", d2, "% 的变异；各规格间平均 TST 变动 ", tst_shift_zh, "，SOL 敏感；召回率稳定在 ", rec_rng, " |")))
 r <- c(r, "")
 
 # 3. Synthetic benchmark
@@ -185,15 +188,22 @@ r <- c(r, paste0("| ", T("Specificity", "特异度"), " | ", fmt(recall_ci$est[r
 r <- c(r, paste0("| ", T("FCR (clean records altered)", "FCR（被改动的干净记录）"), " | ", fcr_txt, " | fcr_pure_n10000_result.csv |"))
 r <- c(r, paste0("| ", T("FAR flag / alter", "FAR 标记 / 改动"), " | ", far_txt, T(" both", " 两者相同"), " | far_flag_alter.csv |"))
 r <- c(r, paste0("| ", T("Controls: no_cleaning / naive / pipeline", "对照：no_cleaning / naive / pipeline"), " | ", ctrl3, " | control_baselines.csv |"))
-r <- c(r, paste0("| ", T("Mis-repair rate (MRR)", "误修率（MRR）"), " | ", T("see mrr_magnitude.csv (0 in current run)", "见 mrr_magnitude.csv（当前运行为 0）"), " | mrr_magnitude.csv |"))
+mrr_inj <- bench[!is.na(bench$n_injected), ]
+mrr_hit <- mrr_inj[mrr_inj$false_correction > 0, ]
+mrr_txt <- sprintf("%d/%d (%.1f%%)", sum(mrr_inj$false_correction), sum(mrr_inj$n_injected),
+                   100 * sum(mrr_inj$false_correction) / sum(mrr_inj$n_injected))
+mrr_by  <- paste(sprintf("%s %d/%d", mrr_hit$category, mrr_hit$false_correction, mrr_hit$n_injected), collapse = ", ")
+r <- c(r, paste0("| ", T("Mis-repair rate (MRR)", "误修率（MRR）"), " | ", mrr_txt,
+                 if (nrow(mrr_hit) > 0) paste0(T(": ", "："), mrr_by) else "",
+                 " | benchmark_table.csv, mrr_magnitude.csv |"))
 r <- c(r, "")
 
 # 3b. Per-category benchmark table (detection vs correction)
 bench_cat <- bench[!grepl("^CONTROL", bench$category), ]
 bench_ctl <- bench[grepl("^CONTROL", bench$category), ]
 r <- c(r, T("### Per-category benchmark (detection vs correction separated)", "### 分类别基准（检出与修正分开）"), "")
-r <- c(r, T("Detection (\"the pipeline acted\") and correction (\"it got the right value\") are reported separately. `false_correction` = misrepaired (changed to a wrong value); `missed` = untouched, still wrong, unflagged. The clean-control block is reported on its own line — the raw `detection_outcomes_v4_current.csv` counted its 1,609 rows as MISSED and `correct_pct` 0, which read as \"0% correct\" when they simply carry no injected error; that miscompute is corrected here.",
-            "检出（“管线有所动作”）与修正（“得到了正确的值”）分开报告。`false_correction` = 误修（被改成了错误的值）；`missed` = 未被触动、仍然错误、也没有被标记。干净对照单独占一行——原始的 `detection_outcomes_v4_current.csv` 把它的 1,609 行算作 MISSED、`correct_pct` 为 0，读起来像“0% 正确”，其实它们根本没有注入错误；这个计算错误在这里已更正。"), "")
+r <- c(r, T(paste0("Detection (\"the pipeline acted\") and correction (\"it got the right value\") are reported separately. `false_correction` = misrepaired (changed to a wrong value); `missed` = untouched, still wrong, unflagged. The clean-control block is reported on its own line — the raw `detection_outcomes_v4_current.csv` counted its ", format(far$n_control[1], big.mark = ","), " rows as MISSED and `correct_pct` 0, which read as \"0% correct\" when they simply carry no injected error; that miscompute is corrected here."),
+            paste0("检出（“管线有所动作”）与修正（“得到了正确的值”）分开报告。`false_correction` = 误修（被改成了错误的值）；`missed` = 未被触动、仍然错误、也没有被标记。干净对照单独占一行——原始的 `detection_outcomes_v4_current.csv` 把它的 ", format(far$n_control[1], big.mark = ","), " 行算作 MISSED、`correct_pct` 为 0，读起来像“0% 正确”，其实它们根本没有注入错误；这个计算错误在这里已更正。")), "")
 r <- c(r, T("| Category | n | detected | correctly detected | flagged unresolved | false correction | missed | recall | misrepair rate |",
             "| 类别 | n | 检出 | 正确检出 | 已标记未解决 | 误修 | 漏检 | 召回率 | 误修率 |"), "|---|---|---|---|---|---|---|---|---|")
 for (i in seq_len(nrow(bench_cat))) {
@@ -324,8 +334,9 @@ r <- c(r, "")
 
 # 9. Caveats
 r <- c(r, T("## Honest caveats", "## 诚实的注意事项"), "")
-r <- c(r, T("1. **cross_participant_spike is the weakest family** — L1 0.886–0.907 across seeds, value-correct 0 by design (audit-only: a spike may be real).",
-            "1. **cross_participant_spike 是最弱的一族**——各种子下 L1 为 0.886–0.907，值正确率按设计为 0（仅用于审计：尖峰可能是真的）。"))
+spk_rng <- sprintf("%.3f–%.3f", min(seed$cross_participant_spike), max(seed$cross_participant_spike))
+r <- c(r, T(paste0("1. **cross_participant_spike is the weakest family** — L1 ", spk_rng, " across seeds, value-correct 0 by design (audit-only: a spike may be real)."),
+            paste0("1. **cross_participant_spike 是最弱的一族**——各种子下 L1 为 ", spk_rng, "，值正确率按设计为 0（仅用于审计：尖峰可能是真的）。")))
 r <- c(r, T("2. **SOL thresholds sit inside the ±75-min Bland-Altman noise band** — SOL flags are descriptive, routed to human review; never cited as accuracy.",
             "2. **SOL 阈值落在 ±75 分钟的 Bland-Altman 噪声带之内**——SOL 标记是描述性的，交人工审核；绝不引作准确性。"))
 r <- c(r, T("3. **Ablation recall uses a flag-based definition** (AUTO_FIXed records never enter the flag queue) — reported as supplementary; primary evidence is the multiverse variance decomposition.",
