@@ -44,6 +44,20 @@
 #' agreement between two methods of clinical measurement. *The Lancet*,
 #' 327(8476), 307-310.
 #'
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' owd <- setwd(tempdir())
+#' invisible(utils::capture.output(
+#'   cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+#' ))
+#' setwd(owd)
+#' ba <- bland_altman(cleaned,
+#'                    reported_col = "duration_totalmin_sol_estimate_am_mincalc",
+#'                    computed_col = "self_diffcalc_sol_minutes",
+#'                    label = "SOL (min)")
+#' ba$bias
+#' c(ba$lower_loa, ba$upper_loa)
 #' @export
 bland_altman <- function(data,
                          reported_col,
@@ -205,6 +219,15 @@ plot.bland_altman <- function(x, ...) {
 #'   \code{summary} attribute with free-text interpretation and
 #'   \code{bland_altman} attributes holding the raw BA result lists.
 #'
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' owd <- setwd(tempdir())
+#' invisible(utils::capture.output(
+#'   cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+#' ))
+#' setwd(owd)
+#' validate_thresholds(cleaned, cfg)
 #' @export
 validate_thresholds <- function(data, cfg = NULL) {
 

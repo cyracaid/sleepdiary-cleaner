@@ -32,3 +32,14 @@ dataset, so they describe records that survived to the end of the pipeline.
 \code{\link{figure_cleaning_effect}} for the companion before/after figure,
 and \code{\link{run_pipeline}} to produce the required input.
 }
+\examples{
+\donttest{
+proj <- file.path(tempdir(), "sleepcleanr_demo")
+dir.create(proj)
+run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
+# the figure is also saved under figures/ in the working directory
+owd <- setwd(proj)
+figure_pipeline_workflow()
+setwd(owd)
+}
+}

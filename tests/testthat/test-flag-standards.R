@@ -113,3 +113,13 @@ test_that("eval_duration_extreme: duration classification (sleep_duration_h)", {
   out <- eval_duration_extreme(d, cfg = NULL)
   expect_equal(out, c("Too long (>12h)", "Too short (<3h)", "OK", NA_character_, NA_character_))
 })
+
+test_that("eval_data_category: sleep period under 3 h or over 15 h is unusual (as the Step 5 worksheet)", {
+  t <- function(x) as.POSIXct(x, tz = "UTC")
+  df <- data.frame(
+    time_bed_corrected   = t(c("2020-01-01 23:00", "2020-01-01 22:00", "2020-01-01 23:00")),
+    time_sleep_corrected = t(c("2020-01-01 23:15", "2020-01-01 22:15", "2020-01-01 23:15")),
+    time_awake_corrected = t(c("2020-01-02 01:15", "2020-01-02 14:15", "2020-01-02 07:15")),
+    time_getup_corrected = t(c("2020-01-02 01:30", "2020-01-02 14:30", "2020-01-02 07:30")))
+  expect_equal(eval_data_category(df), c("unusual", "unusual", "clean"))
+})

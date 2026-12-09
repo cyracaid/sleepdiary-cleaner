@@ -12,6 +12,17 @@
 .step_ledger_env <- new.env(parent = emptyenv())
 
 #' Start a fresh ledger (call once at the top of run_pipeline).
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' owd <- setwd(tempdir())
+#' invisible(utils::capture.output(
+#'   cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+#' ))
+#' setwd(owd)
+#' init_step_ledger()          # start from an empty ledger
+#' log_step(cleaned, "7", "Compute metrics", cfg = cfg, verbose = FALSE)
+#' nrow(get_step_ledger_long()) > 0
 #' @export
 init_step_ledger <- function() {
   assign("rows", list(), envir = .step_ledger_env)
@@ -26,6 +37,17 @@ init_step_ledger <- function() {
 #' @param cfg      Config list (for thresholds).
 #' @param verbose  Logical. Print progress messages. Default: TRUE.
 #' @return invisibly the row that was appended.
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' owd <- setwd(tempdir())
+#' invisible(utils::capture.output(
+#'   cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+#' ))
+#' setwd(owd)
+#' init_step_ledger()
+#' row <- log_step(cleaned, "7", "Compute metrics", cfg = cfg, verbose = FALSE)
+#' row$step_id
 #' @export
 log_step <- function(df, step_id, label, cfg = NULL, verbose = TRUE) {
   if (!exists("rows", envir = .step_ledger_env)) init_step_ledger()
@@ -60,6 +82,17 @@ log_step <- function(df, step_id, label, cfg = NULL, verbose = TRUE) {
 }
 
 #' Flatten the ledger into a long data frame
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' owd <- setwd(tempdir())
+#' invisible(utils::capture.output(
+#'   cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+#' ))
+#' setwd(owd)
+#' init_step_ledger()
+#' log_step(cleaned, "7", "Compute metrics", cfg = cfg, verbose = FALSE)
+#' head(get_step_ledger_long())
 #' @export
 get_step_ledger_long <- function() {
   rows <- if (exists("rows", envir = .step_ledger_env))
@@ -82,6 +115,17 @@ get_step_ledger_long <- function() {
 
 #' Wide ledger for one standard
 #' @param standard Character. The standard to pivot wide. Default: "data_category".
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' owd <- setwd(tempdir())
+#' invisible(utils::capture.output(
+#'   cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+#' ))
+#' setwd(owd)
+#' init_step_ledger()
+#' log_step(cleaned, "7", "Compute metrics", cfg = cfg, verbose = FALSE)
+#' get_step_ledger_wide("data_category")
 #' @export
 get_step_ledger_wide <- function(standard = "data_category") {
   long <- get_step_ledger_long()
@@ -103,6 +147,19 @@ get_step_ledger_wide <- function(standard = "data_category") {
 
 #' Persist the ledger to CSV (long form)
 #' @param path Character. Output CSV file path.
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' owd <- setwd(tempdir())
+#' invisible(utils::capture.output(
+#'   cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+#' ))
+#' setwd(owd)
+#' init_step_ledger()
+#' log_step(cleaned, "7", "Compute metrics", cfg = cfg, verbose = FALSE)
+#' path <- tempfile(fileext = ".csv")
+#' write_step_ledger(path)
+#' head(read.csv(path))
 #' @export
 write_step_ledger <- function(path = "output/step_flag_ledger.csv") {
   long <- get_step_ledger_long()

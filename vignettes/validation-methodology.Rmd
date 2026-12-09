@@ -58,20 +58,20 @@ deliberately independent of the others.
   SYNTHETIC TIER (ground truth we record ourselves at injection)
   ────────────────────────────────────────────────────────────
   Step 1: Clean-input specificity ─── records altered / false alarms
-           (10,000 error-free records; expect ZERO changes/flags)
+           (10,000 error-free records + 1,890 control rows; expect ZERO)
                      │
                      ▼
-  Step 2: Injected-error benchmark ── pooled recall 0.995 [0.993, 0.997]
-           (400 errors/category; ground truth recorded at injection)
+  Step 2: Injected-error benchmark ── pooled recall 0.988 [0.985, 0.991]
+           (5,110 injected errors; ground truth recorded at injection)
                      │
                      ▼
   Step 3: Detection vs value-correctness ── flagged vs actually right gap
            (e.g. ampm_swap flagged 1.0 / value-correct 0.565 → routed to human)
                      │
                      ▼
-  Step 4: Controls ── no_cleaning 0 / naive_rule 0.623 / pipeline 0.995
+  Step 4: Controls ── no_cleaning 0 / naive_rule 0.657 / pipeline 0.988
 
-  REAL-DATA TIER (13,990 rows, 237 participants, no synthetic standard needed)
+  REAL-DATA TIER (13,990 rows, 237 participants, no synthetic standard needed) [[not re-run since 2026-12-09 benchmark change]]
   ────────────────────────────────────────────────────────────
   Step 5: Redundant-channel validation ── corrections move values
            toward self-report: 80/81 (98.8%) improved; 1 bad rule
@@ -91,42 +91,50 @@ deliberately independent of the others.
 
   ROBUSTNESS TIER (does the choice matter?)
   ────────────────────────────────────────────────────────────
-  Step 8: Multiverse + downstream + seeds ── full grid: adjacent-swap threshold = 44%
-           (seed-fragile → main curve AM/PM-flip only, full factorial in
-           appendix); TST robust, SOL sensitive (22.7–58.1 min);
-           recall stable 0.993–0.995 across seeds
+  Step 8: Multiverse + downstream + seeds ── full grid: adjacent-swap threshold = 47%
+           (main curve = AM/PM flip × adjacent swap, 9 specs);
+           TST moves −9 to +3 min, SOL sensitive (22.5–58.9 min);
+           recall stable 0.988–0.991 across seeds
 ```
 
 ## Step 1 — Does the pipeline touch clean data? (clean-input specificity)
 
-**What we do.** Generate synthetic data with *no errors at all* (10,000
-records), run the pipeline, and count how many records it changed or flagged.
+**What we do.** Two checks. First, generate synthetic data with *no errors at
+all* (10,000 records), run the pipeline, and count how many records it
+changed. Second, count flags and changes on the 1,890 clean control rows that
+sit inside the injected-error benchmark of Step 2.
 **The rule.** On clean input the correct answer is zero of both. Any change is
 pure iatrogenic damage; any flag is a false alarm.
 
-**Result.** **Records altered: 0 / 9,996**; **false alarm flags: 0 / 1,609**;
-**false alarm alterations: 0 / 1,609** (rule-of-three 95% upper bound ≈ 0.03%).
+**Result.** **Records altered: 0 / 9,996** (rule-of-three 95% upper bound
+≈ 0.03%); on the control rows, **false alarm flags: 0 / 1,890** and **false
+alarm alterations: 0 / 1,890** (95% upper bound ≈ 0.16%). The 10,000-record run
+counts changes only; flags are measured on the control rows.
 **Meaning.** The pipeline does no harm to good data.
 
 ## Step 2 — Does the pipeline catch known errors? (injected-error benchmark)
 
 **What we do.** Take clean synthetic data, deliberately corrupt it with known
-errors — 400 injections per error category — and record the true value of each
-injection *at injection time* (a ground-truth table). Run the pipeline on the
+errors — 400 injections per error category for 12 of the 13 categories and 310
+for `cross_participant_spike`, 5,110 in all — and record the true value of each injection *at injection time* (a
+ground-truth table). Run the pipeline on the
 corrupted data. Compare its output against the ground truth.
 
 **Result.**
 
 | Quantity | Value |
 |---|---|
-| Pooled recall (errors detected) | **0.995** [0.993, 0.997] |
+| Pooled recall (errors detected) | **0.988** [0.985, 0.991] |
 | Specificity | 1.0 |
 
 Cluster-bootstrap CIs at participant level (1,000 iterations), because
 records from the same participant are correlated.
 
-**Meaning.** 99.5% of injected errors are caught — either flagged for a human
-or auto-corrected. This benchmark is also how we found and fixed two real bugs
+**Meaning.** 98.8% of injected errors are caught — either flagged for a human
+or corrected to the true value. A row changed to a wrong value counts as a
+miss: 62 of the 5,110 (Step 3). Split three ways, 51.7% were corrected to the
+true value, 47.1% were flagged without a correction, and 1.2% were repaired
+wrongly. This benchmark is also how we found and fixed two real bugs
 that were invisible in logs and by eye (v1.4.1, see Step 3).
 
 **What this ground truth is — and is not (important).** The ground truth here
@@ -145,22 +153,25 @@ this from being circular:
 2. **A real-data layer that needs no synthetic standard at all** (Steps 5–7).
 3. **Closed-loop blind-spot closure**: when a new error type is discovered in
    real data, it is added to the catalog, injected, and the benchmark re-run.
-   Two concrete closures: `sol_window` recall 0.43 → 1.0 and `format_no_colon`
-   recall 0.11 → 1.0 (both blind-spot categories, injected and closed by this
-   loop).
+   One concrete closure: `format_no_colon` recall 0.11 → 1.0 (a blind-spot
+   category, injected and closed by this loop). An earlier closure,
+   `sol_window` (SOL longer than the bed-to-sleep interval), was later dropped
+   from the benchmark: the sleep-time item is when the person tried to sleep
+   (Carney et al., 2012), so SOL is not compared with that interval.
 
 ## Step 3 — When we fix, do we fix *right*? (detection vs. value-correctness)
 
 **What we do.** Split "caught" into two numbers: **flagged or corrected** (detection level) and **value-correct** (final value actually equals the ground truth). The gap between them is where human review lives.
 
-**Result.** `ampm_swap`: flagged 1.0, value-correct 0.565. `field_misentry`: flagged 1.0, value-correct 0.018. **Mis-repair rate** in the current run: **0 across all categories**.
+**Result.** `ampm_swap`: flagged 1.0, value-correct 0.565. `field_misentry_sol`: flagged 1.0, value-correct 0.14; `field_misentry_waso`: flagged 1.0, value-correct 0. **Mis-repair rate** in the current run: **62 / 5,110 (1.2%)**, all in two categories: `cross_participant_spike` 53/310 and `mmss_confusion` 9/400. Every other category has none.
 
 **Meaning.** Detection is not the same as guessing a correct value. When the
 correct restoration is uncertain (AM/PM flips, clock-time-in-duration fields),
 the pipeline flags for a human instead of guessing — that is the design
 working. The `field_misentry` **value-correct gap** is the *fixed* state of a bug the
 benchmark caught: pre-v1.4.1, 95.8% of these entries were silently "repaired"
-to wrong but plausible values; now 0% are — they go to human review.
+to wrong but plausible values; now 0% are — most go to human review, and
+some SOL entries (14%) are corrected to the true value.
 
 **The silent-misrepair bug and its fix.** An initial synthetic benchmark
 (2026-08-12, pre-patch) injected 400 field-misentry errors into each of the
@@ -186,12 +197,13 @@ installed `sleepcleanr` 1.4.5 (Part A4 patch included) — full
 `corrupted_enrichment.rds` (n=7,000, all 14 injected error categories plus the clean control (15 in the catalog count),
 participant-clustered injection), evaluated with `evaluate_detection.R` (v4)
 against the current `ground_truth_enrichment.csv`. This produced the first
-real post-patch numbers for this finding:
+real post-patch numbers for this finding. The table shows the current run
+(benchmark re-run 2026-12-09, 13 injected categories):
 
 | | field_misentry_sol | field_misentry_waso |
 |---|---|---|
-| **CORRECT** (auto-fixed to the true value) | 7/400 (1.8%) | 13/400 (3.2%) |
-| **FLAGGED_UNRESOLVED** (caught, routed to human review) | 393/400 (98.2%) | 387/400 (96.8%) |
+| **CORRECT** (auto-fixed to the true value) | 56/400 (14.0%) | 0/400 (0%) |
+| **FLAGGED_UNRESOLVED** (caught, routed to human review) | 344/400 (86.0%) | 400/400 (100%) |
 | **MISREPAIRED** (silently wrong) | **0/400 (0%)** | **0/400 (0%)** |
 
 The silent-misrepair bug is **fully closed** for both fields — 0% misrepaired,
@@ -200,9 +212,9 @@ SOL (that residual does not reproduce on the current code; not further
 investigated, but noted as an open thread rather than claiming certainty
 about why).
 
-**Important nuance:** the pipeline now routes virtually all field-misentry
-cases to human review (FLAGGED_UNRESOLVED: 98.2% SOL, 96.8% WASO). Only 1.8%
-(SOL) and 3.2% (WASO) are auto-corrected to the correct value (CORRECT). The
+**Important nuance:** the pipeline now routes most field-misentry
+cases to human review (FLAGGED_UNRESOLVED: 86.0% SOL, 100% WASO). Only 14.0%
+(SOL) and 0% (WASO) are auto-corrected to the correct value (CORRECT). The
 previously cited "96.5% caught" figure conflated auto-correction with
 human-review routing; the pipeline's real effect is converting a silent wrong
 answer into a **human-review flag**, not an automatic fix. Both are legitimate,
@@ -212,23 +224,27 @@ different claims and should be reported separately.
 ## Step 4 — Is the pipeline better than doing nothing? (controls)
 
 **What we do.** Compare three conditions on the same corrupted data: no
-cleaning at all, a naive regex-only rule, and the full pipeline. The no-cleaning
+cleaning at all, a simple structural rule, and the full pipeline. The simple
+rule flags a row when a duration is not a number or is over 720 minutes, when a
+clock time cannot be read, or when the four times are out of order. The no-cleaning
 condition is the floor (what the study team gets if they skip cleaning
 entirely); the naive rule is the "someone wrote a quick script" baseline; the
 pipeline is the full design. The gap between naive and pipeline is the
 *incremental* value of the rule families — the number that justifies the
 design's complexity.
 
-**Result.** no_cleaning **0** / naive_rule **0.623** / pipeline **0.995**.
-**Meaning.** Raw strings give zero detection; a naive rule catches 62%; the
-full pipeline 99.5%. The +37 points over naive is the value the rule families
+**Result.** no_cleaning **0** / naive_rule **0.657** / pipeline **0.988**.
+**Meaning.** Raw strings give zero detection; the simple rule catches 66%; the
+full pipeline 98.8%. Neither the simple rule nor the pipeline flagged a single
+control row. The +33 points over naive is the value the rule families
 add.
 
 ## Step 5 — Do corrections make real data *better*? (redundant-channel, no synthetic standard)
 
 **What we do.** Real diaries measure sleep-onset latency two independent ways:
-self-reported duration, and derived from timestamps. Step 4's correction logic
-never reads the duration columns (verified by source inspection), so comparing
+self-reported duration, and derived from timestamps. The pipeline's own Step 4
+(timestamp sequence normalisation), which makes these corrections, never reads
+the duration columns (verified by source inspection), so comparing
 the two after correction is non-circular. Run on real production data
 (13,990 rows) — no injection needed.
 
@@ -241,11 +257,11 @@ guard. Recomputed on the current pipeline with
 `validation/redundant_channel_check.R` (2026-10-01): that rule now applies to 3
 rows with a self-report (2 improved, 1 worsened), the other two rules are
 unchanged, and all three together read 80/81. The counts differ because the
-pipeline changed, not because the comparison did.
+pipeline changed, not because the comparison did. [[not re-run since 2026-12-09 benchmark change]]
 
 **Meaning.** Corrections move values toward self-report 99% of the time (80/81), on
 real data, with a redundant-channel yardstick that needs no synthetic
-standard. The one bad rule was found *by this step* and guarded.
+standard. The one bad rule was found *by this step* and guarded. [[not re-run since 2026-12-09 benchmark change]]
 
 ## Step 5.5 — How noisy is the self-report itself? (Bland-Altman, three analyses)
 
@@ -261,7 +277,7 @@ Three analyses, all from `bland_altman()` on real data (13,990 rows):
 | A2 | **WASO Bland-Altman** | self-reported WASO vs computed WASO | same as A1 |
 | A3 | **Threshold vs noise ratio** | each flag threshold ÷ its metric's **limits of agreement half-width** | per-threshold verdict: CONSERVATIVE / SAFE / BORDERLINE / INSIDE NOISE |
 
-**Result.**
+**Result.** [[not re-run since 2026-12-09 benchmark change]]
 
 | | Bias | **Limits of agreement half-width** | Threshold | Ratio | Verdict |
 |---|---|---|---|---|---|
@@ -271,7 +287,7 @@ Three analyses, all from `bland_altman()` on real data (13,990 rows):
 | A3 | — | — | SE poor (70%) | — | N/A (no self-report pair) |
 | A3 | — | — | TST/TIB ratio | — | N/A (no self-report pair) |
 
-**What this means (read carefully — this is a finding, not a bug).**
+**What this means (read carefully — this is a finding, not a bug).** [[not re-run since 2026-12-09 benchmark change]]
 
 1. Computed and reported SOL differ by up to **±75 min** — a quantified
    perception-bias estimate, and a publishable finding on its own.
@@ -294,17 +310,17 @@ Three analyses, all from `bland_altman()` on real data (13,990 rows):
 records; count what each rule family flags. No data is changed.
 
 **Result.** 0 AUTO_FIX, 1048 FLAG — of which **922 logical-window
-violations** (derived SOL longer than the bed→sleep window, max 225 min),
+violations** (self-reported SOL longer than the bed→sleep window, max 225 min),
 140 temporal order violations, 1 redundancy-confirmed worsening (the known
 boundary case, independently reproduced from the work log), 1 cross-day
 spike, 0 unmapped correction notes (all 14,338 notes map to known
-mechanisms).
+mechanisms). [[not re-run since 2026-12-09 benchmark change]]
 
 **Meaning.** The pipeline finds real, previously unknown problems in our data
 (922!) without changing a single value. This is the layer the synthetic
 benchmark cannot provide: synthetic proves *detection ability*, this proves
 *real-world prevalence*. Script: `audit_review_queue_m1_m7.R`; output
-`audit_m1_m7_decision.csv`.
+`audit_m1_m7_decision.csv`. [[not re-run since 2026-12-09 benchmark change]]
 
 ## Step 7 — Do the humans agree? (co-review agreement)
 
@@ -314,7 +330,7 @@ flagged. Report the proportion agreed on the spot vs. requiring discussion.
 **Result.** Flagged temporal errors: **64.0%** immediate agreement (n = 75),
 36.0% required discussion. Statistically atypical records: **89.2%** (n = 37),
 10.8% required discussion. The two tracks are independent and not additive;
-the flagged set grew 47 → 75 as detection rules strengthened.
+the flagged set grew 47 → 75 as detection rules strengthened. [[not re-run since 2026-12-09 benchmark change]]
 
 **Meaning.** Reported as **co-review agreement**, not inter-rater reliability
 / Cohen's κ — the review was collaborative (one shared worksheet), so the
@@ -326,8 +342,9 @@ a record is unusual is easier than deciding exactly how to fix it.
 
 **Why we ask this.** Every threshold and rule choice in the pipeline is a
 judgment call: the 12-hour AM/PM flip trigger, the 3-hour adjacent-swap
-window, the 4× MAD spike cutoff, the SOL/SE/WASO flag thresholds, the 6-minute
-verification tolerance. A cleaning pipeline whose *answers* depend heavily on
+window, the spike cutoff (at least 5 MADs from the person's median and at least
+4× that median), the SOL/SE/WASO flag thresholds, the 6-minute verification
+tolerance. A cleaning pipeline whose *answers* depend heavily on
 which of these reasonable values we picked is not trustworthy — the cleaning
 would be manufacturing its own conclusions. This step measures how much the
 results and the downstream metrics move when we vary those choices across a
@@ -336,74 +353,87 @@ specification grid.
 **What we do.** Three analyses, in increasing order of scope:
 
 1. **Multiverse analysis (specification curve).** Define the cleaning choices
-   that are genuinely open (continuous thresholds — 12 h, 3 h, midnight 6,
-   mmss 60, SOL 120/180, SE 70, WASO 1.5, TST/TIB 0.5, cross-participant spike cutoff 4× **median absolute deviation (MAD)** — plus discrete
-   branches: which rows to trust, cross-participant layer on/off, manual-review
-   layer on/off). Hard constraints are excluded (those are logic, not choice).
+   that are genuinely open, six config thresholds with three levels each:
+   D1 AM/PM flip trigger (11 / 12 / 13 h), D2 adjacent-swap window (1 / 3 / 6 h),
+   D3 SOL excessive (90 / 120 / 180 min), D4 poor SE (60 / 70 / 80%), D5 WASO
+   excessive (1.0 / 1.5 / 2.0 h), D6 TST/TIB minimum (0.4 / 0.5 / 0.6). There
+   are no discrete branches in the grid. Hard constraints are excluded (those
+   are logic, not choice).
    Screen with **one-at-a-time** runs, then a full factorial grid; each spec
    runs the real pipeline and records the same outputs. Two output contracts:
    a **specification curve** (Simonsohn-style plot of the metric across all
    specs) and a **variance decomposition** (how much of the variation each
    dimension explains). Script: `validation/synthetic/multiverse.R`; results
    in `results/multiverse/`.
-2. **Downstream sensitivity.** The same grid, but measuring the *deliverable*
-   quantities the study team actually uses: mean TST, mean SOL, and analyzable
-   n (records that survive the cleaning decisions).
+2. **Downstream sensitivity.** The same grid, on the same synthetic benchmark
+   data (7,000 rows), but measuring *deliverable* quantities: mean TST, mean
+   SOL, and analyzable n (records that survive the cleaning decisions).
 3. **Seed sensitivity.** Regenerate the whole benchmark under different random
    seeds and confirm the headline numbers do not move.
 
 **Result.**
 
-*Multiverse — which choice dominates?*
+*Multiverse — which choice dominates?* (re-run 2026-12-09)
 
 | Dimension | Share of variation |
 |---|---|
-| Adjacent-swap threshold | **44%** (seed-fragile) |
-| AM/PM flip trigger | 10% |
-| others | remainder |
+| Adjacent-swap threshold (D2) | **47%** |
+| AM/PM flip trigger (D1) | 6% |
+| residual | 48% |
 
-The adjacent-swap threshold's 44% holds only inside the full factorial grid and is **seed-fragile**:
-one-at-a-time screening keeps AM/PM flip + adjacent-swap under seed 20260817 but reduces
-the surviving set to AM/PM flip only under seed 20260915. The *main* specification
-curve is therefore reported **AM/PM-flip only** (3 specs — the cross-seed intersection),
-and the full factorial lives in the appendix as `spec_curve_full.csv`.
+D3–D6 did not move any downstream quantity in the one-at-a-time screen, so the
+full grid crosses D1 and D2 only.
+The main specification curve uses the dimensions that survive one-at-a-time screening under
+every seed tried. In the 2026-12-09 re-run both seeds (20260817 and 20260915) keep AM/PM flip +
+adjacent swap, so the *main* curve is the full **AM/PM flip × adjacent swap** grid (9 specs;
+`spec_curve.csv` equals `spec_curve_full.csv`). In the 1.9.0 run seed 20260915 kept AM/PM flip
+only, so the main curve then had 3 specs; the adjacent-swap threshold sits near the
+5-min / 1% survival edge.
 
-*Downstream — do the delivered metrics move?*
+*Downstream — do the delivered metrics move?* (main specification curve, 9 specs, re-run 2026-12-09)
 
 | Quantity | Base spec | Across specs |
 |---|---|---|
-| mean TST (h) | 8.06 | [8.06, 8.07] — robust (±0.01 h) |
-| mean SOL (min) | 31.2 | [22.7, 58.1] — **sensitive** |
-| analyzable n | 6,581 | [6,327, 6,660] |
+| mean TST (h) | 7.77 | [7.62, 7.82] — fairly stable (−9 to +3 min) |
+| mean SOL (min) | 31.2 | [22.5, 58.9] — **sensitive** |
+| analyzable n | 5,834 | [5,556, 5,916] |
 
-*Decision-relevant deltas (branch 1 / branch 2):* branch 1 (which rows to trust) moves mean TST by
+Mean SOL moves because the AM/PM flip trigger changes which synthetic rows count
+as errors (889, 979 and 1,246 at 11, 12 and 13 h), not because of perception
+bias. Mean TST is lower than in the 1.9.0 run (8.06 h) because TST now subtracts the
+reported SOL (Carney et al., 2012), and fewer rows are analyzable because TST is missing
+when SOL is missing or untrusted.
+
+*Decision-relevant deltas on real data (branch 1 / branch 2):* branch 1 (whether
+SOL is added to sleep onset when computing TST) moves mean TST by
 **29.6 min**; branch 2 (WASO trust gate variant) moves analyzable n by **1,131
 records**. These are not errors — they are the honest range of what a
-*different reasonable* decision produces.
+*different reasonable* decision produces. [[real-data output of 2026-12-03, before the Carney TST change; branch 1 no longer matches the current TST definition, re-run on current real output]]
 
-*Seeds:* pooled recall stable at 0.993–0.995 across 4 seeds, control **false alarm rate 0** in
-all; the one family that wobbles (0.886–0.907) is the known-weak
+*Seeds* (re-run 2026-12-09): pooled recall stable at 0.988–0.991 across 4 seeds, control **false alarm rate 0** in
+all; the one family that wobbles (0.829–0.867) is the known-weak
 `cross_participant_spike` — already disclosed as audit-only below.
 
 **Meaning.** Three separate questions, three clear answers: (1) *which decision
-matters most?* — the adjacent-swap threshold dominates the full grid at 44% of
-variation, but that share is seed-fragile, so the main curve is AM/PM-flip only
-and the adjacent-swap threshold is a documented sensitivity warning; (2) *which
-conclusions are robust?* — TST yes (±0.01 h on the AM/PM-flip main curve), SOL
-no (23–58 min), and we now know why (perception bias, Step 5.5); (3) *are the
-numbers reproducible?* — yes across seeds (recall 0.993–0.995, **false alarm rate 0**), with the
+matters most?* — the adjacent-swap threshold dominates the grid at 47% of
+variation, so it is a documented sensitivity warning (its largest effect: −9 min mean TST
+at a 6-h swap threshold with a 13-h flip trigger); (2) *which
+conclusions are robust?* — TST mostly (−9 to +3 min across the 9 specs), SOL
+no (23–59 min), because the flip trigger changes which rows count as errors;
+(3) *are the numbers reproducible?* — yes across seeds (recall 0.988–0.991, **false alarm rate 0**), with the
 single known-weak family disclosed rather than hidden.
 
 ## Honest caveats (read before using any number)
 
-1. **`cross_participant_spike` is the weakest family** — flagged 0.886–0.907 across
+1. **`cross_participant_spike` is the weakest family** — flagged 0.829–0.867 across
    seeds, value-correct 0 *by design* (it is audit-only: a single-day spike may
    be a real event — illness, shift work — so it flags for a human and never
-   auto-fixes).
+   auto-fixes). In the main run 257 of 310 injected spikes were flagged; the
+   other 53 ended with a wrong value and no flag, and count as misses.
 2. **SOL flag thresholds sit inside the ±75-min Bland-Altman noise band** of
    self-reported SOL — SOL flags are descriptive indicators routed to human
    review, not automated error signals (verified in code: `flag_severity` feeds
-   no correction path). WASO thresholds clear the noise floor by 3.3×.
+   no correction path). WASO thresholds clear the noise floor by 3.3×. [[not re-run since 2026-12-09 benchmark change]]
 3. **Ablation recall uses a flag-based definition** (auto-corrected records never
    enter the flag queue, so disabling a fixing rule inflates the flag count) —
    the ablation table is reported as supplementary with a footnote; the primary
@@ -415,11 +445,11 @@ single known-weak family disclosed rather than hidden.
 SYNTHETIC TIER (ground truth)
 ──────────────────────────────
 Step 1  Clean-input specificity ── 10k clean records → 0 changes/flags
-Step 2  Injected-error benchmark ── detection recall 0.995 [0.993, 0.997]
+Step 2  Injected-error benchmark ── detection recall 0.988 [0.985, 0.991]
 Step 3  Detection vs correctness ── L1 vs L3 gap → routes to human
-Step 4  Controls ── no_cleaning 0 / naive_rule 0.623 / pipeline 0.995
+Step 4  Controls ── no_cleaning 0 / naive_rule 0.657 / pipeline 0.988
 
-REAL-DATA TIER (13,990 rows, 237 participants)
+REAL-DATA TIER (13,990 rows, 237 participants) [[not re-run since 2026-12-09 benchmark change]]
 ──────────────────────────────
 Step 5  Redundant-channel ── 80/81 corrections improve (98.8%)
 Step 5.5  Bland-Altman ── SOL ±75-min noise band; WASO 3.3× above noise
@@ -428,7 +458,7 @@ Step 7  Human co-review ── 64–89% agreement
 
 ROBUSTNESS TIER
 ──────────────────────────────
-Step 8  Multiverse + seeds ── recall stable 0.993–0.995
+Step 8  Multiverse + seeds ── recall stable 0.988–0.991
 ```
 
-> **Validation statistics source:** All validation statistics above (recall 0.995, 98.8% of corrections improved (80/81), 0% silent misrepair for SOL/WASO, etc.) are derived from benchmarks run against `sleepcleanr` as of the v1.4.5 audit, except where a line says otherwise. The synthetic benchmark (`validation/synthetic/results/detection_outcomes_v4_current.csv`, 5,391 injected rows) regenerates from fixed seeds and can be re-run on the current code (see `validation/README.md`); the real-data audit (13,990 rows) cannot be re-run without the study data. These statistics supersede any earlier pre-patch numbers. See `VALIDATION_REPORT.md` and `validation/synthetic/SYNTHETIC_BENCHMARK_RESULTS.md` for the full evidence package.
+> **Validation statistics source:** All validation statistics above (recall 0.988, 98.8% of corrections improved (80/81) [[not re-run since 2026-12-09 benchmark change]], no wrong value for clock times typed into SOL/WASO, etc.) are derived from benchmarks run against `sleepcleanr` as of the v1.4.5 audit, except where a line says otherwise. The synthetic benchmark (`validation/synthetic/results/detection_outcomes_v4_current.csv`, 5,110 injected rows) regenerates from fixed seeds and can be re-run on the current code: on 2026-12-09 it was re-run with 13 injected categories (`sol_window_contradiction` dropped); the prevalence grid, seed and multiverse results were also re-run; the threshold sweep was not, and the real-data branches of the downstream check still use the 2026-12-03 output; the real-data audit (13,990 rows) cannot be re-run without the study data. These statistics supersede any earlier pre-patch numbers. See `VALIDATION_REPORT.md` and `validation/synthetic/SYNTHETIC_BENCHMARK_RESULTS.md` for the full evidence package.

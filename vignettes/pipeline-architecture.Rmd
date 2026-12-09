@@ -46,7 +46,8 @@ Raw Data ──→ Step 1: Load Data ──→ Step 2: Parse Timestamps ──�
                                                                                              (reads manual_error_corrections.csv)
                                                                                                       │
                                                                                              Step 6.5: Apply Duration Corrections
-                                                                                             (nap, exercise, SOL/WASO corrections)
+                                                                                             (nap, exercise, SOL/WASO corrections,
+                                                                                              clock-time rule for SOL/WASO text)
                                                                                                       │
                                                                                              Step 7: Compute Sleep Metrics
                                                                                              (TST, SOL, WASO, SE, TIB)
@@ -87,12 +88,23 @@ around it.
 |---|---|---|
 | **Timestamp standardization** | Non-uniform raw strings (`10.30`, `7:30`, bare hours, hms/difftime types) that can silently misparse (e.g. minutes read as seconds) | FLAG (format risk only) |
 | **Temporal order validation** | Bedtime entered after sleep onset; AM/PM flips near midnight; cross-day confusion | AUTO_FIX (needs corroboration) / FLAG |
-| **Free-text duration parsing** | SOL/WASO typed as text (`90:00` meaning 90 min, `0130`, `p` for 0) | FLAG (clock-form never auto-corrected) |
+| **Free-text duration parsing** | SOL/WASO typed as text (`90:00` meaning 90 min, `0130`, `p` for 0) | FLAG; since 1.8.0 the Step 6.5 clock-time rule settles a narrow set of clock-looking entries (see below) |
 | **Internal consistency check** | Derived SOL contradicts self-reported SOL; derived duration exceeds the bed→sleep window | AUTO_FIX component / AUDIT |
 | **Redundancy-confirmation check** | A "correction" that moves values *away* from self-report (silent worsening) | **Veto authority over AUTO_FIX** |
 | **Cross-day stability screening** | Implausible day-to-day SOL/WASO jumps within a participant | AUDIT-only (may be real signal) |
 | **Correction provenance audit** | Human correction notes no code path understands (blind spots) | AUDIT-only |
 | **Post-correction verification** | Corrected timestamps still disagree with reported durations | FLAG / PASS (release gate) |
+
+**Clock-time rule (Step 6.5, since 1.8.0).** Only SOL/WASO text the parser
+already reinterpreted (MM:SS or `dd:00`) is looked at, and rows a person
+corrected are never touched. A SOL typed as the sleep-onset time (within 5 min
+of the recorded sleep onset and 0–60 min after bedtime) is recomputed as that
+time minus bedtime; a SOL typed as the bedtime, and a WASO that looks like a
+clock time, are set to missing; text ending in `:00` stays as minutes;
+everything else is left as parsed and still flagged at Step 8. Each decision is
+logged to `output/duration_clock_rule_log.csv`. Thresholds:
+`duration_clock_rule.tolerance_min`, `window_min`, `near_min`;
+`duration_clock_rule.enabled = FALSE` turns it off.
 
 **Decision tri-state:**
 
@@ -113,7 +125,7 @@ validation-methodology vignette, Step 7).
 |--------|--------|------------|
 | `data_category` | Step 6 (temporal) | clean, error, unusual, equal_time_ok, skipped_na |
 | `has_correction` | Step 7 (traceability) | none, algorithmic, manual, both |
-| `flag_severity` | Step 7 (metrics) | Clean, Minor (1 flag), Major (2+ flags) |
+| `flag_severity` | Step 7 (metrics) | `Clean`, `Minor issues (1 flag)`, `Major issues (2+ flags)` |
 | `checkforerrors_summary` | Step 8 (auto-detect) | TIMESTAMP_ISSUE, DURATION_ISSUE, AMOUNT_FLAG, SELF_REPORTED_FLAG, CLEAN |
 
 ## Figures
@@ -124,8 +136,8 @@ variables) do not get confused.
 
 | Folder | Content |
 |--------|---------|
-| `pipeline_cleaning/` | Pipeline flow diagram, data quality dashboard, flag composition, per-participant flag rate, step flag ledger |
-| `research_ready/` | Correction impact (before/after delta), sleep variable distributions, perception bias, substance use, sleep regularity, correlation matrix |
+| `pipeline_cleaning/` | F01–F21: pipeline flow diagram, data quality dashboard, flag composition, per-participant flag rate, step flag ledger (F01–F16); out-of-order nights by mechanism and before/after (F17, F21), clock-time rule outcomes (F18, F19), reversal forms in a synthetic test (F20) |
+| `research_ready/` | F22–F37: correction impact (before/after delta), sleep variable distributions, perception bias, substance use, sleep regularity, correlation matrix |
 
 ## Non-destructive model
 
@@ -155,8 +167,8 @@ Output: N records, each with additional classification columns
 clean_data <- corrected_ema_data[corrected_ema_data$data_category %in% c("clean", "equal_time_ok"), ]
 ```
 
-**One exception:** records with all four sleep timestamps missing
-(`data_category = "skipped_na"`) stay in the file, but their TST/SOL/WASO
+**One exception:** records with any of the four sleep timestamps (bed, sleep,
+awake, get-up) missing (`data_category = "skipped_na"`) stay in the file, but their TST/SOL/WASO
 metrics are `NA` — sleep metrics cannot be computed without timestamps. They
 are available for compliance/attrition analyses (e.g. "how many days did each
 participant complete") but not for sleep-metric analyses.

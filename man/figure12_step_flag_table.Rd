@@ -2,7 +2,7 @@
 % Please edit documentation in R/figure12_step_flag_table.R
 \name{figure12_step_flag_table}
 \alias{figure12_step_flag_table}
-\title{Figure 12 (new) --- Step x Flag ledger table}
+\title{F15 --- Step x Flag ledger table}
 \usage{
 figure12_step_flag_table(
   cfg = NULL,
@@ -26,6 +26,17 @@ against the shared final standards, shows how each flag family is generated
 and reduced across steps. "not computable at this step" shows as "---".
 }
 \details{
-Drop-in: replace the current Figure 12 block in sleep_visualization.R with a
+Drop-in: replace the current F15 block in sleep_visualization.R with a
 call to `figure12_step_flag_table(cfg = cfg, output_dir = output_dir, save_png = save_png)`.
+}
+\examples{
+\donttest{
+proj <- file.path(tempdir(), "sleepcleanr_demo")
+dir.create(proj)
+run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
+res <- pipeline_results()
+out <- file.path(proj, "figures")
+dir.create(out)
+figure12_step_flag_table(cfg = res$pipeline_config, output_dir = out)
+}
 }

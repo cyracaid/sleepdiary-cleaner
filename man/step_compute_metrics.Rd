@@ -17,3 +17,18 @@ Produces the four public contract columns introduced in v1.2.0
 (\code{sleep_efficiency_pct}, \code{sol_h}, \code{waso_h},
 \code{sleep_duration_h}) that the flag evaluators consume.
 }
+\examples{
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+owd <- setwd(tempdir())
+x <- new_sleep_diary(raw, cfg = cfg)
+x <- step_process_timestamps(x)
+x <- step_process_intervals(x)
+x <- step_normalize_sequence(x)
+x <- step_apply_corrections(x, data.frame(), data.frame())
+x <- step_apply_duration_corrections(x)
+x <- step_compute_metrics(x)
+setwd(owd)
+x
+x$step$label
+}

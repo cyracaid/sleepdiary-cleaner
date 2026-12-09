@@ -43,6 +43,11 @@ utils::globalVariables(c("step_lab", "n_rows_out", ".data"))
 #'   for example \code{list(n_corrected = 12)}.
 #'
 #' @return An object of class \code{sleep_diary}.
+#' @examples
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' x <- new_sleep_diary(raw, step_id = "1", step_label = "Load data")
+#' x$step$n_rows
+#' class(x)
 #' @export
 new_sleep_diary <- function(data,
                             step_id = "0",
@@ -90,6 +95,12 @@ new_sleep_diary <- function(data,
 #'
 #' @param x An object to validate.
 #' @return \code{x}, invisibly, if valid; otherwise an error is raised.
+#' @examples
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' x <- new_sleep_diary(raw)
+#' validate_sleep_diary(x)
+#' # a data frame is not a sleep_diary
+#' try(validate_sleep_diary(raw))
 #' @export
 validate_sleep_diary <- function(x) {
   if (!inherits(x, "sleep_diary")) {
@@ -120,6 +131,13 @@ validate_sleep_diary <- function(x) {
 #' @param x A data frame, or an existing sleep_diary (returned unchanged).
 #' @param ... Passed to \code{new_sleep_diary()}.
 #' @return A \code{sleep_diary} object.
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' x <- as_sleep_diary(raw, step_id = "1", step_label = "Load data", cfg = cfg)
+#' is_sleep_diary(x)
+#' # an existing sleep_diary is returned unchanged
+#' identical(as_sleep_diary(x), x)
 #' @export
 as_sleep_diary <- function(x, ...) {
   if (inherits(x, "sleep_diary")) return(x)
@@ -130,6 +148,9 @@ as_sleep_diary <- function(x, ...) {
 #'
 #' @param x Any object.
 #' @return Logical scalar.
+#' @examples
+#' is_sleep_diary(new_sleep_diary(data.frame(pid = 1)))
+#' is_sleep_diary(data.frame(pid = 1))
 #' @export
 is_sleep_diary <- function(x) inherits(x, "sleep_diary")
 

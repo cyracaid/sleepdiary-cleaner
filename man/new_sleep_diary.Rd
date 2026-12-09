@@ -34,3 +34,9 @@ An object of class \code{sleep_diary}.
 \description{
 Construct a sleep_diary object
 }
+\examples{
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+x <- new_sleep_diary(raw, step_id = "1", step_label = "Load data")
+x$step$n_rows
+class(x)
+}

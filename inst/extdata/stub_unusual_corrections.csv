@@ -1,1 +1,1 @@
-pid,day_num,row_id,unusual_type,sleep_duration_h,notes
+pid,day_num,row_id,problem_humanidentified,solution_humanidentified,column_to_adjust,correction_value,column_to_adjust_2,correction_value_2,review_resolution,resolved_at,resolved_by

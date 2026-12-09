@@ -110,6 +110,16 @@ flag_statistical_outliers <- function(data,
 #' @param data A data frame after calling \code{flag_statistical_outliers()}.
 #' @param group_col Character. Participant column.
 #' @return A data frame: one row per participant with flag counts per metric.
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' owd <- setwd(tempdir())
+#' invisible(utils::capture.output(
+#'   cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+#' ))
+#' setwd(owd)
+#' flagged <- flag_statistical_outliers(cleaned)
+#' head(summarise_outliers(flagged))
 #' @export
 summarise_outliers <- function(data, group_col = "pid") {
   stopifnot("iqr_outlier" %in% names(data))

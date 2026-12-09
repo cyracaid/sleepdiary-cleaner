@@ -348,10 +348,16 @@ apply_sleep_metrics <- function(data) {
   if (!"duration_totalmin_sol_estimate_am_checkforerrors" %in% names(data)) {
     data$duration_totalmin_sol_estimate_am_checkforerrors <- FALSE
   }
-  
+  # WASO = 0 when nothing was typed in the WASO-duration item AND the person
+  # reported 0 night awakenings (same rule as R/sleep_time_metrics.R).
+  data$.waso_none_reported <- if (all(c("duration_totalmin_waso_estimate_am", "num_waso_estimate_am") %in% names(data))) {
+    (is.na(trimws(as.character(data$duration_totalmin_waso_estimate_am))) |
+       trimws(as.character(data$duration_totalmin_waso_estimate_am)) == "") &
+      suppressWarnings(as.numeric(as.character(data$num_waso_estimate_am))) %in% 0
+  } else rep(FALSE, nrow(data))
+
   cleaned_data <- data %>%
     mutate(self_diffcalc_sol_minutes = as.numeric(difftime(time_sleep_corrected, time_bed_corrected, units = "mins"))) %>%
-    mutate(self_diffcalc_sleeponset = time_sleep_corrected) %>%
     mutate(self_diffcalc_totaltrysleep_minutes = as.numeric(difftime(time_awake_corrected, time_sleep_corrected, units = "mins"))) %>%
     mutate(
       sol_duration_for_review_status = case_when(
@@ -368,10 +374,18 @@ apply_sleep_metrics <- function(data) {
         NA_real_
       )
     ) %>%
+
+    # 2. Calculated sleep onset = try-to-sleep time + self-reported SOL (Carney et al., 2012).
+    #    The diary item asks when the person TRIED to go to sleep, so SOL comes after it.
+    #    If SOL is missing or untrusted, the calculated sleep onset is NA and so is TST.
+    mutate(self_diffcalc_sleeponset =
+             time_sleep_corrected +
+             duration_totalmin_sol_estimate_am_mincalc_for_review * 60) %>%   # minutes -> seconds
     mutate(self_diffcalc_timeinbed_minutes = as.numeric(difftime(time_getup_corrected, time_bed_corrected, units = "mins"))) %>%
     mutate(self_diffcalc_sleepperiod_minutes = as.numeric(difftime(time_awake_corrected, self_diffcalc_sleeponset, units = "mins"))) %>%
     mutate(
       waso_duration_for_metrics_status = case_when(
+        is.na(duration_totalmin_waso_estimate_am_mincalc) & .waso_none_reported ~ "zero_no_awakenings",
         is.na(duration_totalmin_waso_estimate_am_mincalc) ~ "missing",
         duration_totalmin_waso_estimate_am_checkforerrors %in% TRUE ~ "untrusted_interval_flag",
         !is.na(self_diffcalc_sleepperiod_minutes) &
@@ -379,13 +393,16 @@ apply_sleep_metrics <- function(data) {
         duration_totalmin_waso_estimate_am_mincalc < 0 ~ "untrusted_negative",
         TRUE ~ "used"
       ),
-      duration_totalmin_waso_estimate_am_mincalc_used = if_else(
-        waso_duration_for_metrics_status == "used",
-        as.numeric(duration_totalmin_waso_estimate_am_mincalc),
-        NA_real_
+      duration_totalmin_waso_estimate_am_mincalc_used = case_when(
+        waso_duration_for_metrics_status == "used" ~ as.numeric(duration_totalmin_waso_estimate_am_mincalc),
+        waso_duration_for_metrics_status == "zero_no_awakenings" ~ 0,
+        TRUE ~ NA_real_
       )
      ) %>%
-     mutate(self_diffcalc_totalsleeptime_minutes = self_diffcalc_sleepperiod_minutes - duration_totalmin_waso_estimate_am_mincalc_used) %>%
+     mutate(self_diffcalc_totalsleeptime_minutes = if_else(
+      is.na(time_getup_corrected), NA_real_,
+      self_diffcalc_sleepperiod_minutes - duration_totalmin_waso_estimate_am_mincalc_used
+    )) %>%
      mutate(self_diffcalc_sleepefficiency_percent = self_diffcalc_totalsleeptime_minutes / self_diffcalc_totaltrysleep_minutes) %>%
      {if ("num_waso_estimate_am" %in% names(.)) {
        mutate(., num_waso_estimate_am = as.numeric(num_waso_estimate_am)) %>%
@@ -399,6 +416,7 @@ apply_sleep_metrics <- function(data) {
        mutate(., avg_waso_estimate_am_minutes = NA_real_)
      }}
    
+   cleaned_data$.waso_none_reported <- NULL
    return(cleaned_data)
 }
 
@@ -2284,10 +2302,10 @@ if(checkforerrors_exists && nrow(checkforerrors_processed) > 0) {
           grepl("\\[Metrics\\].*SOL:", auto_error_desc) ~ "SOL metric abnormal",
           grepl("\\[Metrics\\].*SE:", auto_error_desc) ~ "Sleep efficiency abnormal",
           grepl("\\[Metrics\\].*TST/TIB:", auto_error_desc) ~ "TST/TIB ratio abnormal",
-          # SOL window check (window_tolerance_minutes): notes read
-          # "SOL_estimate:exceeds_bed_to_sleep_window", not "SOL:" -- without
-          # this every metric flag fell into "Other" and the figure was skipped.
-          grepl("\\[Metrics\\].*SOL_estimate:", auto_error_desc) ~ "SOL exceeds bed-to-sleep window",
+          # SOL estimate checks: notes read "SOL_estimate:<reason>", not "SOL:"
+          # -- without this every metric flag fell into "Other" and the figure
+          # was skipped.
+          grepl("\\[Metrics\\].*SOL_estimate:", auto_error_desc) ~ "SOL estimate inconsistent",
           grepl("\\[Metrics\\].*WASO_estimate:", auto_error_desc) ~ "WASO estimate inconsistent",
           grepl("duration_totalmin_sol_estimate_am", auto_error_desc) ~ "SOL interval format",
           grepl("duration_totalmin_waso_estimate_am", auto_error_desc) ~ "WASO interval format",

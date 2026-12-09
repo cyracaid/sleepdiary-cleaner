@@ -15,3 +15,7 @@ Logical scalar.
 \description{
 Test whether an object is a sleep_diary
 }
+\examples{
+is_sleep_diary(new_sleep_diary(data.frame(pid = 1)))
+is_sleep_diary(data.frame(pid = 1))
+}

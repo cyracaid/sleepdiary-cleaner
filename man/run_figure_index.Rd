@@ -16,3 +16,12 @@ Invisibly TRUE.
 \description{
 Regenerate the figure_index.png contact sheet
 }
+\examples{
+\donttest{
+proj <- file.path(tempdir(), "sleepcleanr_demo")
+dir.create(proj)
+run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
+viz <- list.files(proj, "^latest_visualization", full.names = TRUE)[1]
+run_figure_index(viz)
+}
+}

@@ -17,3 +17,10 @@ Checks the structural invariants the pipeline relies on. Called by the step
 adapters so a malformed object fails loudly at the boundary rather than
 silently three steps later.
 }
+\examples{
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+x <- new_sleep_diary(raw)
+validate_sleep_diary(x)
+# a data frame is not a sleep_diary
+try(validate_sleep_diary(raw))
+}

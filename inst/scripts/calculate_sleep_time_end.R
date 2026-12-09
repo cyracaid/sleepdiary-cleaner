@@ -19,13 +19,13 @@
 #
 # --- Computed metrics (plain-language summary) ---
 #
-#   self_diffcalc_sol_minutes          Sleep Onset Latency (SOL).
-#                                      Minutes from bedtime to sleep onset.
-#                                      SOL = 0 means the person fell asleep
-#                                      immediately (bedtime == sleep onset).
+#   self_diffcalc_sol_minutes          Bed-to-try-sleep interval in minutes
+#                                      (time_sleep - time_bed). Not SOL: SOL is
+#                                      the self-reported duration, counted from
+#                                      the try-to-sleep time.
 #
-#   self_diffcalc_sleeponset           The actual clock time when sleep began,
-#                                      taken from time_sleep_corrected.
+#   self_diffcalc_sleeponset           Calculated sleep onset: try-to-sleep time + SOL,
+#                                      in minutes (Carney et al., 2012).
 #
 #   self_diffcalc_totaltrysleep_minutes Total time spent "trying to sleep,"
 #                                       i.e. from initial sleep onset to the
@@ -75,6 +75,17 @@ if (!exists(".sc_config", mode = "function")) {
   .sc_config <- function() get0("pipeline_config", envir = globalenv(), ifnotfound = NULL)
 }
 
+# TRUE for a night whose WASO-duration item was left blank AND whose reported
+# number of night awakenings is 0. FALSE when either column is absent.
+waso_none_reported <- function(data) {
+  n <- nrow(data)
+  if (!all(c("duration_totalmin_waso_estimate_am", "num_waso_estimate_am") %in% names(data)))
+    return(rep(FALSE, n))
+  txt <- trimws(as.character(data$duration_totalmin_waso_estimate_am))
+  cnt <- suppressWarnings(as.numeric(as.character(data$num_waso_estimate_am)))
+  (is.na(txt) | txt == "") & cnt %in% 0
+}
+
 calculate_sleep_time_vars_end <- function(data, cfg = NULL) {
   # dplyr + lubridate used via NAMESPACE imports
 
@@ -88,7 +99,7 @@ calculate_sleep_time_vars_end <- function(data, cfg = NULL) {
   # provides a clear, actionable message when columns are missing.
   required_cols <- c(
     "time_bed_corrected",         # Bedtime (when they got into bed)
-    "time_sleep_corrected",       # Self-reported sleep onset time
+    "time_sleep_corrected",       # Time they tried to go to sleep (SOL comes after it)
     "time_awake_corrected",       # Final morning awakening time
     "time_getup_corrected",       # Time they got out of bed
     # "num_waso_estimate_am",       # Number of WASO bouts (OPTIONAL — may not be in source data)
@@ -116,33 +127,30 @@ calculate_sleep_time_vars_end <- function(data, cfg = NULL) {
     data$duration_totalmin_sol_estimate_am_checkforerrors <- FALSE
   }
   
+  # WASO = 0 when nothing was typed in the WASO-duration item AND the person
+  # reported 0 night awakenings (the diary skips the duration item after
+  # "0 awakenings"). Both conditions must hold; without both columns nothing changes.
+  data$.waso_none_reported <- waso_none_reported(data)
+
   # --- Metric calculations ---
   # Each mutate() step derives a single sleep variable. The pipeline processes
   # one row per sleep episode (one night per participant).
   cleaned_data <- data %>%
     
-    # 1. Sleep Onset Latency (SOL)
-    # SOL = time_sleep_corrected - time_bed_corrected.
-    # Measures how many minutes elapsed between getting into bed and falling
-    # asleep. SOL = 0 means the person's self-reported sleep onset coincides
-    # exactly with their bedtime (they fell asleep immediately).
+    # 1. Bed-to-try-sleep interval (column name kept for compatibility)
+    # = time_sleep_corrected - time_bed_corrected. time_sleep is when the person
+    # TRIED to go to sleep, so this interval is NOT sleep-onset latency; SOL is
+    # the self-reported duration (duration_totalmin_sol_estimate_am_mincalc).
     mutate(self_diffcalc_sol_minutes = as.numeric(difftime(time_sleep_corrected, time_bed_corrected, units = "mins"))) %>%
 
-    # 2. Actual sleep onset clock time
-    # time_sleep_corrected is already the corrected sleep-onset timestamp.
-    # The separate SOL duration field is kept for consistency checks, but
-    # should not be added here or SOL gets double-counted.
-    mutate(self_diffcalc_sleeponset = time_sleep_corrected) %>%
-    
     # 3. Total try-sleep duration
-    # The period from self-reported sleep onset (time_sleep_corrected) to the
-    # final awakening (time_awake_corrected). This is the window during which
-    # the person was attempting to sleep, excluding pre-sleep latency.
+    # The period from the try-to-sleep time (time_sleep_corrected) to the
+    # final awakening (time_awake_corrected). It includes SOL.
     mutate(self_diffcalc_totaltrysleep_minutes = as.numeric(difftime(time_awake_corrected, time_sleep_corrected, units = "mins"))) %>%
 
     # 3b. SOL duration audit gate
-    # The parsed SOL duration is useful for checking questionnaire consistency,
-    # but it is not allowed to redefine sleep onset or TST.
+    # Self-reported SOL is used for the calculated sleep onset (step 2) only
+    # when it passes these checks; otherwise sleep onset and TST are NA.
     mutate(
       sol_duration_for_review_status = case_when(
         is.na(duration_totalmin_sol_estimate_am_mincalc) ~ "missing",
@@ -158,6 +166,13 @@ calculate_sleep_time_vars_end <- function(data, cfg = NULL) {
         NA_real_
       )
     ) %>%
+
+    # 2. Calculated sleep onset = try-to-sleep time + self-reported SOL (Carney et al., 2012).
+    #    The diary item asks when the person TRIED to go to sleep, so SOL comes after it.
+    #    If SOL is missing or untrusted, the calculated sleep onset is NA and so is TST.
+    mutate(self_diffcalc_sleeponset =
+             time_sleep_corrected +
+             duration_totalmin_sol_estimate_am_mincalc_for_review * 60) %>%   # minutes -> seconds
     
     # 4. Total time in bed
     # The full interval from bedtime attempt (time_bed_corrected) to getting
@@ -166,8 +181,8 @@ calculate_sleep_time_vars_end <- function(data, cfg = NULL) {
     mutate(self_diffcalc_timeinbed_minutes = as.numeric(difftime(time_getup_corrected, time_bed_corrected, units = "mins"))) %>%
     
     # 5. Sleep period duration
-    # The window from corrected sleep onset (self_diffcalc_sleeponset) to
-    # the final morning awakening (time_awake_corrected).
+    # Calculated sleep period: calculated sleep onset (self_diffcalc_sleeponset)
+    # to the final morning awakening (time_awake_corrected).
     mutate(self_diffcalc_sleepperiod_minutes = as.numeric(difftime(time_awake_corrected, self_diffcalc_sleeponset, units = "mins"))) %>%
 
     # 5b. WASO duration trust gate
@@ -175,6 +190,7 @@ calculate_sleep_time_vars_end <- function(data, cfg = NULL) {
     # it passes its own parser flag and is possible inside the sleep period.
     mutate(
       waso_duration_for_metrics_status = case_when(
+        is.na(duration_totalmin_waso_estimate_am_mincalc) & .waso_none_reported ~ "zero_no_awakenings",
         is.na(duration_totalmin_waso_estimate_am_mincalc) ~ "missing",
         duration_totalmin_waso_estimate_am_checkforerrors %in% TRUE ~ "untrusted_interval_flag",
         !is.na(self_diffcalc_sleepperiod_minutes) &
@@ -182,18 +198,22 @@ calculate_sleep_time_vars_end <- function(data, cfg = NULL) {
         duration_totalmin_waso_estimate_am_mincalc < 0 ~ "untrusted_negative",
         TRUE ~ "used"
       ),
-      duration_totalmin_waso_estimate_am_mincalc_used = if_else(
-        waso_duration_for_metrics_status == "used",
-        as.numeric(duration_totalmin_waso_estimate_am_mincalc),
-        NA_real_
+      duration_totalmin_waso_estimate_am_mincalc_used = case_when(
+        waso_duration_for_metrics_status == "used" ~ as.numeric(duration_totalmin_waso_estimate_am_mincalc),
+        waso_duration_for_metrics_status == "zero_no_awakenings" ~ 0,
+        TRUE ~ NA_real_
       )
     ) %>%
     
     # 6. Total Sleep Time (TST)
-    # The length of actual sleep obtained during the sleep period. Computed by
-    # subtracting estimated total WASO minutes from the sleep period duration.
-    # This is the primary outcome for quantifying sleep quantity.
-    mutate(self_diffcalc_totalsleeptime_minutes = self_diffcalc_sleepperiod_minutes - duration_totalmin_waso_estimate_am_mincalc_used) %>%
+    # TST = (getup - try-to-sleep) - SOL - WASO - (getup - final awakening)
+    #     = calculated sleep period - WASO          (Carney et al., 2012)
+    # Get-up time cancels algebraically, but a night without it is incomplete,
+    # so TST is left missing when get-up time is missing.
+    mutate(self_diffcalc_totalsleeptime_minutes = if_else(
+      is.na(time_getup_corrected), NA_real_,
+      self_diffcalc_sleepperiod_minutes - duration_totalmin_waso_estimate_am_mincalc_used
+    )) %>%
     
     # 7. Sleep efficiency
     # TST divided by total-try-sleep duration, expressed as a proportion.
@@ -234,6 +254,8 @@ calculate_sleep_time_vars_end <- function(data, cfg = NULL) {
   # Store audit information on the returned dataframe so downstream consumers
   # can verify that sleep calculations have been applied. This is especially
   # useful when chaining multiple processing steps in a pipeline.
+  cleaned_data$.waso_none_reported <- NULL
+
   attr(cleaned_data, "sleep_vars_calculated") <- TRUE
   attr(cleaned_data, "calculation_timestamp") <- Sys.time()
   attr(cleaned_data, "source_dataframe") <- data_name
@@ -241,7 +263,10 @@ calculate_sleep_time_vars_end <- function(data, cfg = NULL) {
   # ---- Block 1: 5 standard contract columns ----
   cleaned_data$sleep_efficiency_pct <- cleaned_data$self_diffcalc_sleepefficiency_percent * 100
   cleaned_data$sol_h  <- cleaned_data$self_diffcalc_sol_minutes / 60
-  cleaned_data$waso_h <- cleaned_data$duration_totalmin_waso_estimate_am_mincalc / 60
+  cleaned_data$waso_h <- ifelse(
+    cleaned_data$waso_duration_for_metrics_status %in% "zero_no_awakenings", 0,
+    cleaned_data$duration_totalmin_waso_estimate_am_mincalc / 60
+  )
   cleaned_data$sleep_duration_h <- cleaned_data$self_diffcalc_totalsleeptime_minutes / 60
   cleaned_data$time_in_bed_h <- cleaned_data$self_diffcalc_timeinbed_minutes / 60
 

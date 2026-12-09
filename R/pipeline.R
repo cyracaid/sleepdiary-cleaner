@@ -113,6 +113,20 @@ utils::globalVariables(c(
 #'   before version 1.5.0), pass it here.
 #'
 #' @return Invisibly returns TRUE on successful completion.
+#' @examples
+#' \donttest{
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' # Work on a copy of the bundled synthetic data in a scratch directory
+#' proj <- file.path(tempdir(), "sleepcleanr_run")
+#' dir.create(proj)
+#' cfg$data$files$main  <- system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr")
+#' cfg$data$files$extra <- system.file("extdata", "synthetic_ema_data.csv", package = "sleepcleanr")
+#' for (f in c("manual_error", "manual_unusual", "manual_nap_exercise",
+#'             "manual_metric_duration", "manual_metric_accept", "second_review"))
+#'   cfg$data$files[[f]] <- NULL
+#' run_pipeline(config = cfg, project_dir = proj, verbose = FALSE)   # about 20 s
+#' head(pipeline_results()$corrected_ema_data)
+#' }
 #' @export
 run_pipeline <- function(config = NULL, project_dir = ".", skip_visualization = FALSE,
                          finalize = TRUE, verbose = TRUE, data = NULL,
@@ -608,6 +622,13 @@ run_pipeline <- function(config = NULL, project_dir = ".", skip_visualization = 
 #'   list (from \code{load_config()}), or NULL for the bundled default.
 #' @param project_dir Character. Path to the project root. Default ".".
 #' @return Invisibly TRUE.
+#' @examples
+#' \donttest{
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' proj <- file.path(tempdir(), "sleepcleanr_setup")
+#' dir.create(proj)
+#' run_setup(config = cfg, project_dir = proj)
+#' }
 #' @export
 run_setup <- function(config = NULL, project_dir = ".") {
   env  <- .pipeline_init(config, project_dir, verbose = TRUE)
@@ -628,6 +649,13 @@ run_setup <- function(config = NULL, project_dir = ".") {
 #'   list (from \code{load_config()}), or NULL for the bundled default.
 #' @param project_dir Character. Path to the project root. Default ".".
 #' @return Invisibly TRUE.
+#' @examples
+#' \donttest{
+#' proj <- file.path(tempdir(), "sleepcleanr_demo")
+#' dir.create(proj)
+#' run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
+#' run_visualization(config = pipeline_results()$pipeline_config, project_dir = proj)
+#' }
 #' @export
 run_visualization <- function(config = NULL, project_dir = ".") {
   env  <- .pipeline_init(config, project_dir, verbose = TRUE)
@@ -645,6 +673,13 @@ run_visualization <- function(config = NULL, project_dir = ".") {
 #'   list (from \code{load_config()}), or NULL for the bundled default.
 #' @param project_dir Character. Path to the project root. Default ".".
 #' @return Invisibly TRUE.
+#' @examples
+#' \donttest{
+#' proj <- file.path(tempdir(), "sleepcleanr_demo")
+#' dir.create(proj)
+#' run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
+#' run_report(config = pipeline_results()$pipeline_config, project_dir = proj)
+#' }
 #' @export
 run_report <- function(config = NULL, project_dir = ".") {
   env  <- .pipeline_init(config, project_dir, verbose = TRUE)
@@ -658,6 +693,14 @@ run_report <- function(config = NULL, project_dir = ".") {
 #' @param viz_dir Character. Path to the figure run directory. Default
 #'   \code{"latest_visualization"}.
 #' @return Invisibly TRUE.
+#' @examples
+#' \donttest{
+#' proj <- file.path(tempdir(), "sleepcleanr_demo")
+#' dir.create(proj)
+#' run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
+#' viz <- list.files(proj, "^latest_visualization", full.names = TRUE)[1]
+#' run_figure_index(viz)
+#' }
 #' @export
 run_figure_index <- function(viz_dir = "latest_visualization") {
   # generate_figure_index is defined in inst/scripts/make_figure_index.R

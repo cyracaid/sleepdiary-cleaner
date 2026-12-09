@@ -17,6 +17,11 @@
 #'     internal_col, match_rule, confidence, status, candidate_set.}
 #'   \item{mapping}{list in the config \code{column_mapping} shape, ready to
 #'     merge into a config for \code{adapt_columns()}.}
+#' @examples
+#' g <- guess_column_mapping(c("ID", "Day", "BedTime", "SleepTime", "SOL", "notes"))
+#' subset(g$decisions, status == "matched", select = c(user_col, internal_col, confidence))
+#' # the mapping part can be merged into a config's column_mapping
+#' names(g$mapping)
 #' @export
 guess_column_mapping <- function(cols) {
   norm <- function(x) tolower(gsub("[^a-zA-Z0-9]", "", x))

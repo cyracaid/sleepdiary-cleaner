@@ -17,3 +17,17 @@ Chains the correction appliers: nap/exercise, then sleep-metric durations
 (manual file), then the clock-time rule for reinterpreted SOL / WASO text,
 then human metric acceptances.
 }
+\examples{
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+owd <- setwd(tempdir())
+x <- new_sleep_diary(raw, cfg = cfg)
+x <- step_process_timestamps(x)
+x <- step_process_intervals(x)
+x <- step_normalize_sequence(x)
+x <- step_apply_corrections(x, data.frame(), data.frame())
+x <- step_apply_duration_corrections(x)
+setwd(owd)
+x
+x$step$label
+}

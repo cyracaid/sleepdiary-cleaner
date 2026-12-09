@@ -1,3 +1,4 @@
-pid,day_num,row_id,unusual_type,sleep_duration_h,notes
-1001,10,4,short_sleep,3.5,"Consistent with participant's self-reported insomnia pattern"
-1003,7,5,delayed_phase,10.2,"Late bedtime (3 AM) but normal duration — likely delayed sleep phase"
+pid,day_num,row_id,problem_humanidentified,solution_humanidentified,column_to_adjust,correction_value,column_to_adjust_2,correction_value_2,review_resolution,resolved_at,resolved_by
+1001,10,4,Reasonable unusual record,"Long sleep latency; the participant's note confirms it",,,,,corrected,2026-06-15,RATER_A
+1003,7,5,Manual unusual,"Get-up typed as 1:30 PM; the participant's note says 10:30 AM",time_getup_corrected,Same day 10:30 AM,,,corrected,2026-06-16,RATER_B
+1002,11,15,Manual unusual,"Sleep onset typed 3 h late; wake time unreadable",time_sleep_corrected,Same day 11:40 PM,time_awake_corrected,Set to missing,corrected,2026-06-16,RATER_B

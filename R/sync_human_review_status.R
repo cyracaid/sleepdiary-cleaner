@@ -3,6 +3,15 @@
 #' @param csv_path Path to CSV file
 #' @param overwrite Whether to overwrite existing fields (default TRUE)
 #' @return Updated data.frame (returned invisibly)
+#' @examples
+#' f <- tempfile(fileext = ".csv")
+#' write.csv(data.frame(pid = c(1, 2),
+#'                      human_metric_review_note = c("checked against the paper diary", ""),
+#'                      review_resolution = NA_character_,
+#'                      resolved_at = NA_character_,
+#'                      resolved_by = NA_character_), f, row.names = FALSE)
+#' synced <- sync_human_review_status(f)
+#' synced[, c("pid", "review_resolution")]
 #' @export
 #' @importFrom readr read_csv write_csv
 #' @importFrom dplyr rowwise mutate ungroup case_when

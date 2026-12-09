@@ -37,3 +37,13 @@ borderline and warrants a close look at the per-participant data.
 This function is \strong{advisory only}. It does not change any threshold
 and its output is never fed back into the pipeline decision tree.
 }
+\examples{
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+owd <- setwd(tempdir())
+invisible(utils::capture.output(
+  cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+))
+setwd(owd)
+validate_thresholds(cleaned, cfg)
+}

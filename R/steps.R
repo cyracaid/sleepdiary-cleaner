@@ -81,6 +81,15 @@ NULL
 #'   default) uses the config value \code{data.timezone}, then
 #'   \code{getOption("sleepcleanr.timezone", "America/Los_Angeles")}.
 #' @return A \code{sleep_diary} object.
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' owd <- setwd(tempdir())
+#' x <- new_sleep_diary(raw, cfg = cfg)
+#' x <- step_process_timestamps(x)
+#' setwd(owd)
+#' x
+#' x$step$label
 #' @export
 step_process_timestamps <- function(x,
                                     vars = c("time_bed_am", "time_sleep_am",
@@ -108,6 +117,16 @@ step_process_timestamps <- function(x,
 #' @param x A \code{sleep_diary} object.
 #' @param vars Character vector of interval variables to process.
 #' @return A \code{sleep_diary} object.
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' owd <- setwd(tempdir())
+#' x <- new_sleep_diary(raw, cfg = cfg)
+#' x <- step_process_timestamps(x)
+#' x <- step_process_intervals(x)
+#' setwd(owd)
+#' x
+#' x$step$label
 #' @export
 step_process_intervals <- function(x,
                                    vars = c("duration_totalmin_sol_estimate_am",
@@ -139,6 +158,17 @@ step_process_intervals <- function(x,
 #'   order error is corrected by swapping the pair. Defaults to the
 #'   configured \code{normalize.swap_threshold_hours}, or 3.
 #' @return A \code{sleep_diary} object.
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' owd <- setwd(tempdir())
+#' x <- new_sleep_diary(raw, cfg = cfg)
+#' x <- step_process_timestamps(x)
+#' x <- step_process_intervals(x)
+#' x <- step_normalize_sequence(x)
+#' setwd(owd)
+#' x
+#' x$step$label
 #' @export
 step_normalize_sequence <- function(x, flip_gap_hours = NULL, swap_threshold_hours = NULL) {
   if (is.null(flip_gap_hours)) {
@@ -166,6 +196,18 @@ step_normalize_sequence <- function(x, flip_gap_hours = NULL, swap_threshold_hou
 #' @param corrections_df Data frame of manual error corrections.
 #' @param manual_unusual_df Data frame of manual unusual-pattern decisions.
 #' @return A \code{sleep_diary} object.
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' owd <- setwd(tempdir())
+#' x <- new_sleep_diary(raw, cfg = cfg)
+#' x <- step_process_timestamps(x)
+#' x <- step_process_intervals(x)
+#' x <- step_normalize_sequence(x)
+#' x <- step_apply_corrections(x, data.frame(), data.frame())
+#' setwd(owd)
+#' x
+#' x$step$label
 #' @export
 step_apply_corrections <- function(x, corrections_df, manual_unusual_df) {
   .run_step(x, "6", "Manual corrections", function(df) {
@@ -190,6 +232,19 @@ step_apply_corrections <- function(x, corrections_df, manual_unusual_df) {
 #'
 #' @param x A \code{sleep_diary} object.
 #' @return A \code{sleep_diary} object.
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' owd <- setwd(tempdir())
+#' x <- new_sleep_diary(raw, cfg = cfg)
+#' x <- step_process_timestamps(x)
+#' x <- step_process_intervals(x)
+#' x <- step_normalize_sequence(x)
+#' x <- step_apply_corrections(x, data.frame(), data.frame())
+#' x <- step_apply_duration_corrections(x)
+#' setwd(owd)
+#' x
+#' x$step$label
 #' @export
 step_apply_duration_corrections <- function(x) {
   .run_step(x, "6.5", "Duration corrections", function(df) {
@@ -213,6 +268,20 @@ step_apply_duration_corrections <- function(x) {
 #'
 #' @param x A \code{sleep_diary} object.
 #' @return A \code{sleep_diary} object.
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' owd <- setwd(tempdir())
+#' x <- new_sleep_diary(raw, cfg = cfg)
+#' x <- step_process_timestamps(x)
+#' x <- step_process_intervals(x)
+#' x <- step_normalize_sequence(x)
+#' x <- step_apply_corrections(x, data.frame(), data.frame())
+#' x <- step_apply_duration_corrections(x)
+#' x <- step_compute_metrics(x)
+#' setwd(owd)
+#' x
+#' x$step$label
 #' @export
 step_compute_metrics <- function(x) {
   .run_step(x, "7", "Compute metrics", function(df) {
@@ -230,6 +299,18 @@ step_compute_metrics <- function(x) {
 #' @param error Logical. If TRUE (default) raise on a missing column; if FALSE
 #'   return the missing names.
 #' @return Character vector of missing columns, invisibly.
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' owd <- setwd(tempdir())
+#' invisible(utils::capture.output(
+#'   cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+#' ))
+#' setwd(owd)
+#' # Return the missing columns instead of stopping
+#' assert_contract_columns(cleaned, error = FALSE)
+#' # A data frame with no pipeline columns fails the contract
+#' assert_contract_columns(data.frame(pid = 1), error = FALSE)
 #' @export
 assert_contract_columns <- function(x, error = TRUE) {
   df <- if (is_sleep_diary(x)) x$data else x

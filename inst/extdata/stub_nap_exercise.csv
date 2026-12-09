@@ -1,1 +1,1 @@
-pid,day_num,row_id,variable,old_value,new_value,correction_type
+pid,day_num,row_id,variable,corrected_mincalc,manually_corrected,problem_humanidentified

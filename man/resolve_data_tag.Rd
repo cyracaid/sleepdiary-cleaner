@@ -26,3 +26,8 @@ guessed: when \code{data.tag} is not set, an interactive session asks once
 (Rscript, CI, tests, knitting) stops with an error saying what to add to the
 config. The answer applies to this run only; the config file is not changed.
 }
+\examples{
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+cfg$data$tag <- "synth"
+resolve_data_tag(cfg, ask = FALSE)$tag
+}

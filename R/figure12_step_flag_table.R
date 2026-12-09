@@ -10,6 +10,16 @@
 #' @param output_dir Directory for saving output PNG.
 #' @param save_png Optional save function for PNG output.
 #' @param filename Output PNG filename without extension.
+#' @examples
+#' \donttest{
+#' proj <- file.path(tempdir(), "sleepcleanr_demo")
+#' dir.create(proj)
+#' run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
+#' res <- pipeline_results()
+#' out <- file.path(proj, "figures")
+#' dir.create(out)
+#' figure12_step_flag_table(cfg = res$pipeline_config, output_dir = out)
+#' }
 #' @export
 figure12_step_flag_table <- function(cfg = NULL, output_dir = ".", save_png = NULL,
                                       filename = "F15") {

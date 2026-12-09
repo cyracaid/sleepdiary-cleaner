@@ -649,29 +649,30 @@ if (all(required_metrics %in% names(data))) {
       metric_duration_notes
     )
   }
-  # SOL vs bed->sleep window (M4 audit 2026-08-17): the sleep-to-awake window
-  # above catches SOL > the whole try-sleep period, but a SOL that fits inside
-  # try-sleep yet EXCEEDS the bed->sleep gap is still impossible (SOL is the
-  # bed->sleep latency -- it cannot be longer than the gap it occupies).
-  # The 2026-08-17 closed-loop benchmark confirmed this blind spot: injected
-  # sol_window_contradiction rows (SOL > bed->sleep window) passed silently
-  # 202/355 (recall 0.431). Mirror of the 922-row M4 audit finding on real data.
-  if (all(c("duration_totalmin_sol_estimate_am_mincalc",
-            "time_bed_corrected", "time_sleep_corrected") %in% names(data))) {
-    sol_est <- data$duration_totalmin_sol_estimate_am_mincalc
-    bed_sleep_win <- as.numeric(difftime(data$time_sleep_corrected,
-                                         data$time_bed_corrected, units = "mins"))
-    # tolerance: clean rows carry parse/rounding noise (benchmark control
-    # excess max ~10 min, median 0); injected contradictions start at 30 min.
-    # tol=15 -> FAR 0 on 1,609 control rows, catches all injected.
-    sol_win_tol <- cfg_get("classification.metric_validation.sol.window_tolerance_minutes", 15,
-                           cfg = pipeline_config)
-    sol_win_bad <- !is.na(sol_est) & !is.na(bed_sleep_win) &
-      bed_sleep_win >= 0 & sol_est > bed_sleep_win + sol_win_tol
-    metric_duration_needs <- metric_duration_needs | sol_win_bad
+  # No check of SOL against the bedtime-to-sleep-time gap. The diary asks when the
+  # person TRIED to go to sleep, so SOL comes after that time, not between bedtime
+  # and it (Carney et al., 2012). The two are different spans; a gap is not an error.
+  # A SOL or WASO typed exactly as one of that night's clock times (for example
+  # the sleep time "01:23" typed into the SOL field) is a field misentry, not a
+  # duration. Step 1.5 lists these rows; flag them here so they reach review.
+  same_text <- function(a, b) !is.na(a) & !is.na(b) & trimws(as.character(a)) == trimws(as.character(b))
+  if (all(c("duration_totalmin_sol_estimate_am", "time_bed_am_hhmm", "time_sleep_am_hhmm") %in% names(data))) {
+    sol_txt <- data$duration_totalmin_sol_estimate_am
+    sol_is_clock <- same_text(sol_txt, data$time_sleep_am_hhmm) | same_text(sol_txt, data$time_bed_am_hhmm)
+    metric_duration_needs <- metric_duration_needs | sol_is_clock
     metric_duration_notes <- ifelse(
-      sol_win_bad,
-      paste0(metric_duration_notes, "SOL_estimate:exceeds_bed_to_sleep_window; "),
+      sol_is_clock,
+      paste0(metric_duration_notes, "SOL_estimate:equals_clock_time; "),
+      metric_duration_notes
+    )
+  }
+  if (all(c("duration_totalmin_waso_estimate_am", "time_awake_am_hhmm", "time_getup_am_hhmm") %in% names(data))) {
+    waso_txt <- data$duration_totalmin_waso_estimate_am
+    waso_is_clock <- same_text(waso_txt, data$time_awake_am_hhmm) | same_text(waso_txt, data$time_getup_am_hhmm)
+    metric_duration_needs <- metric_duration_needs | waso_is_clock
+    metric_duration_notes <- ifelse(
+      waso_is_clock,
+      paste0(metric_duration_notes, "WASO_estimate:equals_clock_time; "),
       metric_duration_notes
     )
   }

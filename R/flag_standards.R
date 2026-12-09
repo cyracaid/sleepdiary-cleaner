@@ -29,6 +29,15 @@
 #' reasonable_unusual | skipped_na.
 #' @param df A data frame with corrected timestamp columns.
 #' @param cfg Pipeline configuration list.
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' owd <- setwd(tempdir())
+#' invisible(utils::capture.output(
+#'   cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+#' ))
+#' setwd(owd)
+#' table(eval_data_category(cleaned, cfg), useNA = "ifany")
 #' @export
 eval_data_category <- function(df, cfg = NULL) {
   n <- nrow(df)
@@ -62,7 +71,11 @@ eval_data_category <- function(df, cfg = NULL) {
 
   bed_sleep_susp   <- bed_sleep_diff_h   > thr$bed_sleep_unusual & !is_error & !is_equal_time
   awake_getup_susp <- awake_getup_diff_h > thr$awake_getup_unusual & !is_error & !is_equal_time
-  is_unusual <- (bed_sleep_susp | awake_getup_susp) & !is_error & !is_equal_time
+  # Sleep period shorter than 3 h or longer than 15 h, as the Step 5
+  # worksheet classifier does (recalculate_and_mark_errors()).
+  sleep_awake_susp <- (sleep_awake_diff_h < thr$sleep_awake_min | sleep_awake_diff_h > thr$sleep_awake_max) &
+    !is_error & !is_equal_time
+  is_unusual <- (bed_sleep_susp | awake_getup_susp | sleep_awake_susp) & !is_error & !is_equal_time
 
   out <- rep("clean", n)
   out[is_unusual]     <- "unusual"
@@ -77,6 +90,15 @@ eval_data_category <- function(df, cfg = NULL) {
 #' Prereq: Step 7 metrics. Clean (0) | Minor issues (1 flag) | Major issues (2+ flags).
 #' @param df A data frame with sleep_efficiency_pct, sol_h, waso_h columns.
 #' @param cfg Pipeline configuration list.
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' owd <- setwd(tempdir())
+#' invisible(utils::capture.output(
+#'   cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+#' ))
+#' setwd(owd)
+#' table(eval_flag_severity(cleaned, cfg), useNA = "ifany")
 #' @export
 eval_flag_severity <- function(df, cfg = NULL) {
   n <- nrow(df)
@@ -103,6 +125,15 @@ eval_flag_severity <- function(df, cfg = NULL) {
 #' Evaluate duration_extreme (separate from severity count)
 #' @param df A data frame with sleep_duration_h column.
 #' @param cfg Pipeline configuration list.
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' owd <- setwd(tempdir())
+#' invisible(utils::capture.output(
+#'   cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+#' ))
+#' setwd(owd)
+#' table(eval_duration_extreme(cleaned, cfg), useNA = "ifany")
 #' @export
 eval_duration_extreme <- function(df, cfg = NULL) {
   n <- nrow(df)
@@ -120,6 +151,15 @@ eval_duration_extreme <- function(df, cfg = NULL) {
 #' SELF_REPORTED_FLAG | CLEAN | NEEDS_REVIEW.
 #' @param df A data frame with checkforerrors columns.
 #' @param cfg Pipeline configuration list.
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' owd <- setwd(tempdir())
+#' invisible(utils::capture.output(
+#'   cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+#' ))
+#' setwd(owd)
+#' table(eval_checkforerrors(cleaned, cfg), useNA = "ifany")
 #' @export
 eval_checkforerrors <- function(df, cfg = NULL) {
   n <- nrow(df)
@@ -136,6 +176,15 @@ eval_checkforerrors <- function(df, cfg = NULL) {
 #' Evaluate field_misentry (cross-participant field misentry, Step 1.5)
 #' @param df A data frame with SOL/WASO and timestamp columns.
 #' @param cfg Pipeline configuration list.
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' owd <- setwd(tempdir())
+#' invisible(utils::capture.output(
+#'   cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+#' ))
+#' setwd(owd)
+#' table(eval_field_misentry(cleaned, cfg), useNA = "ifany")
 #' @export
 eval_field_misentry <- function(df, cfg = NULL) {
   n <- nrow(df)
@@ -158,6 +207,17 @@ eval_field_misentry <- function(df, cfg = NULL) {
 #' Evaluate ALL standards, returning per-record label data frame.
 #' @param df A data frame to evaluate all standards against.
 #' @param cfg Pipeline configuration list.
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' owd <- setwd(tempdir())
+#' invisible(utils::capture.output(
+#'   cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+#' ))
+#' setwd(owd)
+#' labels <- evaluate_all_standards(cleaned, cfg)
+#' head(labels)
+#' table(labels$data_category)
 #' @export
 evaluate_all_standards <- function(df, cfg = NULL) {
   data.frame(

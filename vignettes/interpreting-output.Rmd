@@ -85,7 +85,7 @@ This describes the shape of a record's *timestamps*. Every record falls into exa
 
 ### Metric flags: `flag_severity`
 
-This counts how many derived-metric problems a record triggers: sleep efficiency below 70%, sleep onset latency above 1 h, and wake after sleep onset above 1.5 h (defaults; set under `classification.flag_severity.*`). `Clean` = 0 flags, `Minor` = 1 flag, `Major` = 2 or more.
+This counts how many derived-metric problems a record triggers: sleep efficiency below 70%, sleep onset latency above 1 h, and wake after sleep onset above 1.5 h (defaults; set under `classification.flag_severity.*`). `Clean` = 0 flags, `Minor issues (1 flag)` = 1 flag, `Major issues (2+ flags)` = 2 or more.
 
 It is a **different system** from `data_category`: a record can be `clean` in `data_category` and `Major` in `flag_severity` (order fine, computed metrics extreme). The three classes add up to `n_total`.
 
@@ -111,7 +111,7 @@ run_pipeline(config = "my_study.yaml", skip_visualization = TRUE)          # cle
 |---|---|
 | `config` | Path to your config YAML (copy `inst/config_template.yaml` and edit the `data` section). |
 | `include_manual_corrections` | **Default `FALSE`.** With `FALSE` the run is algorithmic-only: every human-review CSV is treated as absent, and a banner says no human corrections were applied. Set `TRUE` to apply the manual-correction files named in the config. It is off by default so a dataset can never be modified silently by review files left in the working directory. |
-| `skip_visualization` | `TRUE` skips the figures (Steps 9 and F05). |
+| `skip_visualization` | `TRUE` skips the figures (Steps 9 and 11). |
 | `finalize` | Default `TRUE`: writes the delivered datasets (Step 10). `FALSE` stops after cleaning. |
 
 **Say what the data is: `data.tag` in the config.** `real` (participant data; figures go under `output/`, which is gitignored) or `synth` (synthetic or test data; figures go outside `output/`). The pipeline never guesses it. If it is not set and the run makes figures, an interactive session asks once when the run starts (`r` / `s` / `n` to stop), for that run only; a non-interactive run (`Rscript`, CI, knitting) stops with an error that says what to add. Runs with `skip_visualization = TRUE` do not need it. `RUN_INFO.txt` and `output/review_runs.csv` record the tag and whether it came from the config or from the prompt.
@@ -157,13 +157,13 @@ and out of release builds (`.gitignore` + `.Rbuildignore` cover them all).
 
 | CSV (config key) | Consumed at | Why it exists | Created by |
 |------------------|-------------|---------------|------------|
-| `second_review_checklist.csv` | Step 4.75 (`apply_second_review`) | Locks the second-review consensus for records that were previously reviewed, before corrections are applied | Started by hand; `apply_second_review` appends routed rows |
-| `manual_error_corrections.csv` | Step 6 (`step_apply_corrections`) | Human correction decisions for records classified `error` | Step 5 writes `[NEW]manual_error_correction_review.csv`; reviewers fill `new_value_*` and it is saved under this name |
-| `manual_unusual_corrections.csv` | Step 6 (`step_apply_corrections`) | Human decisions for records classified `unusual` | Step 5 writes `[NEW]manual_unusual_review.csv`; same review-fill flow |
-| `manual_nap_exercise_corrections.csv` | Step 6.5 (`apply_nap_exercise_corrections`) | Corrections to nap and exercise durations | Hand-created; `apply_second_review` may append |
-| `manual_sleep_metric_duration_corrections.csv` | Step 6.5 (`apply_sleep_metric_duration_corrections`) | Fixes internal inconsistencies in derived sleep durations | Hand-created |
-| `manual_metric_review_acceptances.csv` | Step 6.5 (`apply_metric_review_acceptances`) | Manual accept/reject decisions for computed sleep metrics (TST, SOL, WASO, SE) | Hand-created; `apply_second_review` may append |
-| `audit_dispositions.csv` | After Step 9 (`audit_data_integrity`) | Audit ledger recording the disposition of every changed record, for reversibility | Written by the pipeline itself |
+| `second_review_checklist.csv` (`second_review`) | Step 5.75 (`apply_second_review`) | Sends each record a second reviewer agreed on to the file that should hold the decision, before corrections are applied | By hand. Step 5.75 appends the rows routed to `manual_metric_review_acceptances`; for the other two routes it only prints `[VERIFY]` lines naming rows that should already be in that file |
+| `manual_error_corrections.csv` (`manual_error`) | Step 6 (`step_apply_corrections`) | Human correction decisions for records classified `error` | Step 5 writes `[NEW]manual_error_correction_review.csv`; reviewers fill the human columns (below) and save it under this name |
+| `manual_unusual_corrections.csv` (`manual_unusual`) | Step 6 (`step_apply_corrections`) | Human decisions for records classified `unusual` | Step 5 writes `[NEW]manual_unusual_review.csv`; same review-fill flow |
+| `manual_nap_exercise_corrections.csv` (`manual_nap_exercise`) | Step 6.5 (`apply_nap_exercise_corrections`) | Corrections to nap and exercise durations | By hand |
+| `manual_sleep_metric_duration_corrections.csv` (`manual_metric_duration`) | Step 6.5 (`apply_sleep_metric_duration_corrections`) | Replaces a self-reported SOL or WASO duration that was read as an impossible number of minutes | By hand |
+| `manual_metric_review_acceptances.csv` (`manual_metric_accept`) | Step 6.5 (`apply_metric_review_acceptances`) | Records that a person checked a metric warning (TST, SOL, WASO, SE) and accepted the row. The data are not changed; the warning is withdrawn | By hand; Step 5.75 may append |
+| `audit_dispositions.csv` (`audit_dispositions`) | Step 10 (`finalize_columns`) | Private ledger of the silent-error audit decisions, one row per field; rolled up into `audit_disposition` in Dataset B | By hand (header in `inst/extdata/template_audit_dispositions.csv`); optional. The pipeline only reads it |
 
 **Audit ledger path:** the private audit ledger is optional. Name it in the
 config as `data.files.audit_dispositions` (empty by default: inactive, and
@@ -172,13 +172,61 @@ not exist, the run stops rather than silently writing `"none"`. The
 consistency check against the manual metric-duration corrections uses the same
 file the run applied (`data.files.manual_metric_duration`).
 
-**Format:** each file is a plain CSV; the error/unusual files carry
-`pid, day_num, row_id, variable, old_value_hhmm, old_value_ampm,
-new_value_hhmm, new_value_ampm, correction_type, confidence, reviewer_notes`
-(the `[NEW]` review files from Step 5 are pre-filled with diagnostics — fill
-the `new_value_*` and `reviewer_notes` columns). Column templates live in
+**Format.** Each file is a plain CSV. The pipeline reads only the columns
+below; any other column is kept but ignored. Column templates live in
 `templates/template_*.csv`; `inst/extdata/stub_*.csv` are shipped in the
-package as header-only format examples (no real data).
+package as header-only copies of the same columns (no real data).
+
+| File | Columns the pipeline reads | How a row is used |
+|---|---|---|
+| error | `pid`, `day_num`, `row_id`, `solution_humanidentified`, `column_to_correct`, `correct_value`, `column_to_correct_2`, `correct_value_2`; optional `review_resolution`, `resolved_at`, `resolved_by` | With `column_to_correct` and `correct_value` filled, the pairs are applied (and a switch written in `solution_humanidentified`). With them empty, the text in `solution_humanidentified` is read as instructions (below) |
+| unusual | `pid`, `day_num`, `row_id`, `problem_humanidentified`, `solution_humanidentified`, `column_to_adjust`, `correction_value`, `column_to_adjust_2`, `correction_value_2`; optional `review_resolution`, `resolved_at`, `resolved_by` | Applied only when `problem_humanidentified` contains `Manual unusual`. Write `Reasonable unusual record` there to accept the record as reported (`reasonable_unusual`). Other rows change nothing |
+| nap/exercise | `pid`, `day_num`, `row_id`, `variable`, `corrected_mincalc`, `manually_corrected`, `problem_humanidentified` | Applied only when `manually_corrected` is `TRUE` (or `verified_recode`). `variable` is the column name without `_mincalc`, for example `duration_totalmin_napstoday_PM`; `corrected_mincalc` is the new value in minutes |
+| sleep-metric duration | the nap/exercise columns plus `solution_humanidentified` | Applied only when `manually_corrected` is `TRUE`. Leave `corrected_mincalc` empty to remove the value. Rows not applied are listed with a reason in `output/manual_corrections_not_applied.csv` |
+| metric acceptances | `pid`, `day_num`, `row_id`, `human_metric_review_status`, `human_metric_review_note`; `sync_human_review_status()` also needs `review_resolution`, `resolved_at`, `resolved_by` | Only `confirmed_not_error_do_not_correct` withdraws the warning (counted as `n_suppressed` in the ledger, §5) |
+| second review | `target_csv`, `pid`, `day_num`, `row_id`, `decision_type` | `target_csv` is `manual_metric_review_acceptances`, `manual_error_corrections` or `manual_nap_exercise_corrections` (no `.csv`); any other value stops the run. `pid` and `day_num` must be numbers |
+
+The error and unusual files find the record by `pid` and `day_num`; the other
+files by `pid`, `day_num` and `row_id`.
+
+Step 5.75 writes the rows it routes to `manual_metric_review_acceptances.csv`
+in the working directory with the columns `pid`, `day_num`, `row_id`,
+`reason` (copied from `decision_type`), `source` and `date_added`. Their
+`human_metric_review_status` is empty, so they withdraw nothing until you
+write `confirmed_not_error_do_not_correct` in it. If the file did not exist,
+add the `human_metric_review_status` column yourself.
+
+**Values for `correct_value` / `correction_value` (and `_2`).** The column
+named in `column_to_correct` / `column_to_adjust` is one of
+`time_bed_corrected`, `time_sleep_corrected`, `time_awake_corrected`,
+`time_getup_corrected`; several may be written in one cell, separated by `+`,
+a comma or a space, and all get the same value.
+
+| Value | Effect |
+|---|---|
+| `HH:MM` or `HH:MM:SS` | sets the clock time (24-hour), keeps the date |
+| `Same day HH:MM`, `Same day HH:MM AM`, `Same day HH:MM PM` | the same, and accepts AM/PM |
+| `Plus 12 hours`, `Minus 12 hours` | moves the time by 12 hours (the date can change) |
+| `YYYY-MM-DD HH:MM` or `YYYY-MM-DD HH:MM:SS` | sets date and time |
+| `Set to missing` | blanks the time |
+
+Write `Set to missing`, not `NA`: a cell that says NA is read as empty, so the
+row becomes a column name without a value and is skipped.
+
+**Instructions in `solution_humanidentified`** (error file, when no
+column/value pair is filled): `Undo correction` (back to the raw entries; any
+other instruction in the row is applied on top), `bed-sleep switch`,
+`awake-getup switch`, `sleep-awake switch`, `bed time AM/PM conversion` (also
+`sleep`, `awake`, `getup`), `Align sleep time's hour to bed time's hour`,
+`Change bed time into HH:MM`, `Plus 12 hours` / `Minus 12 hours` (all four
+times). In the unusual file the text is read for `Undo correction`, the
+switches and the AM/PM conversions.
+
+A value, column name or instruction the pipeline cannot read is skipped, never
+guessed. The run prints `WARNING: N instruction(s) in the manual files could
+not be read and were skipped`, lists each in
+`output/manual_corrections_not_applied.csv`, and puts the record in
+`needs_review` in `review_status.csv` (§3).
 
 <a id="s-2-1"></a>
 
@@ -221,7 +269,7 @@ participant rows — do not commit them.
 | `reasonable_unusual_records.csv` | Step 6 | The `unusual` rows you marked "reasonable unusual record" (odd but plausible, left as is) | A record of what was accepted |
 | `cross_participant_flagged_rows.csv` | Step 8.5 | Days whose SOL or WASO is far from that participant's **own** median (for example 5–30 min on most days, 400 min on one) | Review as a possible entry error |
 | `cross_participant_suspicious_slices.csv` | Step 8.5 | All days of the participants in the file above | Context: is the day a one-off or the participant's usual pattern? |
-| `cross_participant_field_misentries.csv` | Step 8.5 | Rows where the SOL or WASO number looks like it was typed into another time field | Review as a possible mis-entered field |
+| `cross_participant_field_misentries.csv` | Step 1.5 | Rows where the SOL field holds the same clock time as the bed or sleep time, or the WASO field the same clock time as the wake or get-up time: a clock time typed into a duration field | Review as a possible mis-entered field |
 
 <a id="s-3"></a>
 
@@ -240,7 +288,9 @@ randomness.** Every run of Step 5 re-classifies every record and writes two
 Step 5: classify ALL records → write [NEW]manual_error_correction_review.csv
                                  and [NEW]manual_unusual_review.csv
    ↓
-Human review: fill in `column_to_correct` + `correct_value` (+ notes)
+Human review: fill in `column_to_correct` + `correct_value` (error sheet) or
+              `column_to_adjust` + `correction_value` (unusual sheet),
+              or an instruction in `solution_humanidentified` (§2)
    ↓
 Remove the [NEW] prefix → save as manual_error_corrections.csv /
                             manual_unusual_corrections.csv
@@ -288,8 +338,10 @@ benign (see the Terminology section).
 | Raw entries | `time_bed/sleep/awake/getup_am_hhmm_ampm` | What the participant typed (unchanged) |
 | Parsed times | `time_bed/sleep/awake/getup_corrected` | Pipeline's current best guess |
 | Diffs | `bed_sleep_diff_h`, `sleep_awake_diff_h`, `awake_getup_diff_h`, `reasonable_temporal_order` | The numbers the rules above fired on |
-| Machine verdict | `error_type`, `corrected`, `correction_type` | Which rule fired; whether the algorithm already fixed it |
-| **Human fills in** | `problem_humanidentified`, `solution_humanidentified`, `column_to_correct`, `correct_value`, `manually_corrected` | Blank columns — write which column is wrong, what the right value is, and whether you fixed it |
+| Machine verdict (error sheet) | `error_type`, `corrected`, `correction_type` | Which rule fired; whether the algorithm already fixed it |
+| Machine verdict (unusual sheet) | `unusual_type`, `bed_sleep_suspicious`, `sleep_awake_suspicious`, `awake_getup_suspicious` | Which gap rule fired. The unusual sheet also shows the self-reported SOL, WASO and nap durations after the identity columns |
+| **Human fills in** (error sheet) | `problem_humanidentified`, `solution_humanidentified`, `column_to_correct`, `correct_value`, `manually_corrected` | Blank columns — write which column is wrong, what the right value is, and whether you fixed it. The format and accepted values are in §2 |
+| **Human fills in** (unusual sheet) | `problem_humanidentified`, `solution_humanidentified`, `column_to_adjust`, `correction_value`, `manually_corrected` | Write `Manual unusual` in `problem_humanidentified` to have the adjustment applied, or `Reasonable unusual record` to accept the record as reported (§2) |
 | **Status** (added after the corrections) | `source`, `status_after_corrections`, `category_before_corrections`, `category_after_corrections`, `step8_flags_after_corrections` | Where the row came from and what happened to it (see below). Step 8 flags are reported separately and do not change the status |
 | **Where it was handled** (added by the pipeline) | `in_manual_file`, `review_resolution`, `resolved_at`, `resolved_by` | Copied from the matching row of your manual file. All four empty means nobody has handled this record yet |
 
@@ -318,7 +370,7 @@ At the end of each run the pipeline prints how many rows of each worksheet are i
 
 | `review_state` | Rule (first that applies) |
 |---|---|
-| `needs_review` | became an error after the corrections; or marked pending (`flagged_unresolved` / `resolved_by` = `pending`) in the manual file; or still fails the re-check; or has a time missing after the corrections, so the order cannot be re-checked (unless it is in a manual file and `review.missing_times_ok_after_manual: true`); or — only if `review.step8_flags_need_review: true` — has a Step 8 flag |
+| `needs_review` | became an error after the corrections; or marked pending (`flagged_unresolved` / `resolved_by` = `pending`) in the manual file; or an instruction for it in a manual file could not be read and was skipped (§2); or has a time missing after the corrections, so the order cannot be re-checked (unless it is in a manual file and `review.missing_times_ok_after_manual: true`); or still fails the re-check; or — only if `review.step8_flags_need_review: true` — has a Step 8 flag |
 | `incorporated` | a manual decision for it was applied in this run, and it passes the re-check |
 | `not_incorporated` | no manual decision changed it in this run, and it passes the re-check (the rules fixed it, or manual corrections were not applied) |
 
@@ -417,17 +469,18 @@ into this category?"*
 | `standard` | The evaluation system being tracked (see below) |
 | `category` | The specific category within that standard |
 | `count` | Number of records in this category (NA = not yet computed at this step) |
-| `n_corrected` | Records manually corrected at this step |
+| `n_corrected` | Records marked `manually_corrected` at this point (data changed) |
+| `n_suppressed` | Records whose metric warning a person accepted (`human_metric_review_status` = `confirmed_not_error_do_not_correct`); the data are unchanged. NA before that column exists |
 
 The ledger uses 5 independent evaluation systems:
 
 | Standard | First step with numbers | What it evaluates | Key categories |
 |----------|:----------------------:|-------------------|----------------|
 | `field_misentry` | 1.5 | Whether a duration estimate (SOL, WASO) exactly matches a timestamp — may indicate "typed in wrong box" | `none`, `SOL=time_sleep`, `SOL=time_bed`, `WASO=time_awake`, `WASO=time_getup` |
-| `data_category` | 4 | Temporal order and plausibility of the bed → sleep → awake → getup sequence | `clean`, `error`, `unusual`, `equal_time_ok`, `skipped_na` |
-| `flag_severity` | 7 | How many derived-metric flags (low SE, high SOL, high WASO) each record triggered | `Clean`, `Minor (1 flag)`, `Major (2+ flags)` |
-| `duration_extreme` | 7 | Total sleep time outside physiologically plausible bounds | `OK`, `Too short (< 3 h)`, `Too long (> 12 h)` |
-| `checkforerrors` | 8 | Summary of all auto-detection flags assembled in Step 8 | `TIMESTAMP_ISSUE`, `DURATION_ISSUE`, `AMOUNT_FLAG`, `SELF_REPORTED_FLAG` |
+| `data_category` | 4 | Temporal order and plausibility of the bed → sleep → awake → getup sequence | `clean`, `unusual`, `reasonable_unusual`, `equal_time_ok`, `error`, `skipped_na` |
+| `flag_severity` | 7 | How many derived-metric flags (low SE, high SOL, high WASO) each record triggered | `Clean`, `Minor issues (1 flag)`, `Major issues (2+ flags)` |
+| `duration_extreme` | 7 | Total sleep time outside physiologically plausible bounds | `OK`, `Too short (<3h)`, `Too long (>12h)` |
+| `checkforerrors` | 8 | Summary of all auto-detection flags assembled in Step 8 | `CLEAN`, `NEEDS_REVIEW`, `TIMESTAMP_ISSUE`, `DURATION_ISSUE`, `AMOUNT_FLAG`, `SELF_REPORTED_FLAG` |
 
 **Conceptual rule:** Standards are computed once and never re-computed. If a
 standard's counts change after its first computation step, something is wrong.
@@ -448,8 +501,9 @@ standard's counts change after its first computation step, something is wrong.
 ```
 Step 7 (Compute metrics):
   data_category:    equal_time_ok = 266, skipped_na = 14        266 + 14 = 280 ✓
-  flag_severity:    Clean = 251, Minor = 28, Major = 1         251 + 28 + 1 = 280 - 14 ✓
-  duration_extreme: OK = 262, Too short = 1, Too long = 0
+  flag_severity:    Clean = 251, Minor issues (1 flag) = 28,
+                    Major issues (2+ flags) = 1                251 + 28 + 1 = 280 ✓
+  duration_extreme: OK = 262, Too short (<3h) = 1, Too long (>12h) = 0
 ```
 
 <a id="s-6"></a>

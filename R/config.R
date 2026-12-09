@@ -6,6 +6,10 @@
 #' @param config_file Character. Path to a YAML config file, or NULL to use
 #'   the bundled default (\code{inst/config_default.yaml}).
 #' @return List of pipeline configuration values.
+#' @examples
+#' cfg <- load_config()                 # the bundled defaults
+#' names(cfg)
+#' # or one of your own: cfg <- load_config("my_study.yaml")
 #' @export
 load_config <- function(config_file = NULL) {
   if (is.null(config_file)) {
@@ -77,6 +81,11 @@ config_get <- function(config, key, default = NULL) {
 #'   **From v1.3.1, passing \code{cfg} explicitly is the preferred path.**
 #'   The global-environment fallback is deprecated and will emit a warning.
 #' @return The config value, or \code{default}.
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' cfg_get("classification.metric_validation.sol.excessive_minutes", cfg = cfg)
+#' # a key that is not in the config returns the default
+#' cfg_get("no.such.key", default = NA, cfg = cfg)
 #' @export
 cfg_get <- function(key, default = NULL, cfg = NULL) {
   if (is.null(cfg)) {
@@ -105,6 +114,10 @@ cfg_get <- function(key, default = NULL, cfg = NULL) {
 #'   (default \code{readline}); replaceable for testing.
 #' @return A list with \code{tag} and \code{source} ("config" when stated in
 #'   the config, "asked at run time" when answered at the prompt).
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' cfg$data$tag <- "synth"
+#' resolve_data_tag(cfg, ask = FALSE)$tag
 #' @export
 resolve_data_tag <- function(cfg, ask = .is_interactive(), read = readline) {
   tags <- c("real", "synth", "unknown")
@@ -167,6 +180,9 @@ resolve_data_tag <- function(cfg, ask = .is_interactive(), read = readline) {
 #' @param data_tag Character. "real", "synth", or "unknown".
 #' @param n_records Numeric or NULL. Row count appended to the directory name.
 #' @return Character. Relative path to the figure output directory.
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' figure_run_dir(cfg, data_tag = "synth", n_records = 280)
 #' @export
 figure_run_dir <- function(cfg = NULL, data_tag, n_records = NULL) {
   base <- if (identical(data_tag, "real")) {
@@ -248,6 +264,12 @@ config_col <- function(config, internal_name) {
 #' @param data Data frame. Raw input data with user's column names.
 #' @param config List. Configuration list from \code{load_config()}.
 #' @return Data frame with columns renamed to pipeline-internal names.
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' # Rename the user's columns to the pipeline's internal names
+#' adapted <- adapt_columns(raw, cfg)
+#' head(names(adapted))
 #' @export
 adapt_columns <- function(data, config) {
   # Config keys are LOGICAL column names (e.g. time_bed_hhmm); the pipeline's
@@ -308,6 +330,11 @@ adapt_columns <- function(data, config) {
 #' @param required Character vector of column names that must exist.
 #' @param label Character. Description of what's being checked (for error message).
 #' @return Invisibly TRUE. Stops with error if columns are missing.
+#' @examples
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' validate_columns(raw, c("pid", "day_num"))
+#' # a missing column stops with a message naming it
+#' try(validate_columns(raw, "no_such_column"))
 #' @export
 validate_columns <- function(data, required, label = "data") {
   missing <- setdiff(required, names(data))
@@ -328,6 +355,15 @@ validate_columns <- function(data, required, label = "data") {
 #'   Use \code{"numeric"}, \code{"character"}, \code{"POSIXct"}, \code{"Date"}.
 #' @param label Character. Description of data being checked.
 #' @return Invisibly TRUE. Stops with error on mismatch.
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' owd <- setwd(tempdir())
+#' invisible(utils::capture.output(
+#'   cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+#' ))
+#' setwd(owd)
+#' validate_column_types(raw, list(pid = "numeric"), label = "synthetic diary")
 #' @export
 validate_column_types <- function(data, type_spec, label = "data") {
   for (col in names(type_spec)) {
@@ -357,6 +393,10 @@ validate_column_types <- function(data, type_spec, label = "data") {
 #' R expressions like paste0(...) or file.path(...). Call during
 #' pipeline setup to catch config errors early.
 #' @param cfg Config list (from load_config)
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' # the bundled config has plain file names, so this returns without error
+#' validate_no_r_code_in_paths(cfg)
 #' @export
 validate_no_r_code_in_paths <- function(cfg) {
   rds <- config_get(cfg, "data.files.main", "")

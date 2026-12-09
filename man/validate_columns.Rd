@@ -19,3 +19,9 @@ Invisibly TRUE. Stops with error if columns are missing.
 \description{
 Validate that required columns exist
 }
+\examples{
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+validate_columns(raw, c("pid", "day_num"))
+# a missing column stops with a message naming it
+try(validate_columns(raw, "no_such_column"))
+}

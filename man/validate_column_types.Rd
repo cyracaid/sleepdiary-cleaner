@@ -21,3 +21,13 @@ Invisibly TRUE. Stops with error on mismatch.
 \description{
 Checks that specified columns have the expected R types.
 }
+\examples{
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+owd <- setwd(tempdir())
+invisible(utils::capture.output(
+  cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+))
+setwd(owd)
+validate_column_types(raw, list(pid = "numeric"), label = "synthetic diary")
+}

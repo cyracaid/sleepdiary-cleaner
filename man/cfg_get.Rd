@@ -23,3 +23,9 @@ The config value, or \code{default}.
 Use this in standalone scripts (sleep_visualization.R, checkforerrors_processing.R)
 where pipeline_config may not exist in the calling scope.
 }
+\examples{
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+cfg_get("classification.metric_validation.sol.excessive_minutes", cfg = cfg)
+# a key that is not in the config returns the default
+cfg_get("no.such.key", default = NA, cfg = cfg)
+}

@@ -1,5 +1,6 @@
 ---
 title: "Data-first entry: clean_sleep_diary()"
+description: "Run the pipeline without a config file: column names are inferred, every inference decision is recorded, and a provenance manifest is written next to the cleaned output."
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Data-first entry: clean_sleep_diary()}
@@ -35,8 +36,8 @@ clean_sleep_diary("my_diary.csv", dry_run = TRUE)
 | `cleaned` | Cleaned Dataset A as a data.frame (`NULL` in dry-run)           |
 | `config`  | Full effective config used (defaults + overrides)               |
 | `guesses` | Per-column mapping decisions (recorded, never silent)           |
-| `ledger`  | Per-step row-count ledger (step_id, label, n_rows)              |
-| `outputs` | Named output paths (`cleaned_csv`, `ledger_csv`, `manifest_json`)|
+| `ledger`  | Per-step ledger read from `output/step_flag_ledger.csv`: `step_id`, `label`, `n_total`, `standard`, `category`, `count`, `n_corrected`, `n_suppressed` (one row per step × standard × category; empty in dry-run) |
+| `outputs` | Named output paths (`cleaned_csv`, `ledger_csv`, `manifest_json`); in dry-run only `dry_run_manifest_json` |
 | `manifest`| Provenance manifest (also written to `outputs$manifest_json`)   |
 
 ## Column auto-guessing
@@ -64,15 +65,30 @@ Each full run writes `run_manifest_<timestamp>.json`:
 - `timestamp_utc` (UTC only)
 - environment: R version, platform, package versions
 - the full effective `config`
-- the per-step `ledger` (row counts per pipeline step)
+- `steps`: the per-step ledger, the same table as `ledger` above
 - output file paths
 
 ## dry-run
 
 `dry_run = TRUE` stops after input hashing + schema detection + column mapping
 + config resolution. It prints the mapping preview, writes
-`dry_run_manifest.json`, and **never writes a cleaned dataset**. The raw input
-is never modified in any mode.
+`output/dry_run_manifest.json` (under `project_dir`), and **never writes a
+cleaned dataset**. The returned `outputs` then holds only
+`dry_run_manifest_json`. The raw input is never modified in any mode.
+
+## Data tag
+
+Without a config file the run uses the bundled defaults, where `data.tag` is
+empty. The tag decides where figures go (real data under `output/`, synthetic
+data outside it), so a run that makes figures needs it. In an interactive
+session the run asks (r = real, s = synthetic, n = stop); in a script it stops
+with a message. To avoid the question, pass `skip_visualization = TRUE` (it is
+passed on to `run_pipeline()`), or give a config whose `data.tag` is set. A
+config with its own `column_mapping` is used as is, and no columns are guessed.
+
+```r
+res <- clean_sleep_diary("my_diary.csv", skip_visualization = TRUE)
+```
 
 ## Raw input is never modified
 

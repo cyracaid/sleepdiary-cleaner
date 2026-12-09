@@ -19,3 +19,9 @@ A list with `clean_categories` (from `review.clean_categories`),
 Reads the `review:` block of a config and fills any key the config leaves out
 with the bundled default. Nothing else decides these values.
 }
+\examples{
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+rules <- review_rules(cfg)
+rules$clean_categories
+rules$max_needs_review
+}

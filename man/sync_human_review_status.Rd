@@ -14,3 +14,13 @@ Updated data.frame (returned invisibly)
 \description{
 Read manual_metric_review_acceptances.csv and auto-sync review_resolution / resolved_at / resolved_by based on human review traces
 }
+\examples{
+f <- tempfile(fileext = ".csv")
+write.csv(data.frame(pid = c(1, 2),
+                     human_metric_review_note = c("checked against the paper diary", ""),
+                     review_resolution = NA_character_,
+                     resolved_at = NA_character_,
+                     resolved_by = NA_character_), f, row.names = FALSE)
+synced <- sync_human_review_status(f)
+synced[, c("pid", "review_resolution")]
+}

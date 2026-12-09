@@ -1,1 +1,1 @@
-pid,day_num,row_id,variable,old_value_hhmm,old_value_ampm,new_value_hhmm,new_value_ampm,correction_type,confidence,reviewer_notes
+pid,day_num,row_id,problem_humanidentified,solution_humanidentified,column_to_correct,correct_value,column_to_correct_2,correct_value_2,review_resolution,resolved_at,resolved_by

@@ -44,6 +44,11 @@
 #'   `max_needs_review`, `step8_flags_need_review`,
 #'   `missing_times_ok_after_manual`,
 #'   `fail_if_not_done`, `suggestions` and `suggestion_default`.
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' rules <- review_rules(cfg)
+#' rules$clean_categories
+#' rules$max_needs_review
 #' @export
 review_rules <- function(cfg = NULL) {
   r <- if (is.null(cfg)) list() else config_get(cfg, "review", list())
@@ -85,6 +90,16 @@ review_rules <- function(cfg = NULL) {
 #' @param rules Output of [review_rules()]; defaults to the bundled rules.
 #' @return `df` with `ai_label`, `ai_reason` and `ai_rule` (the rule's position
 #'   in `review.suggestions`, or "default").
+#' @examples
+#' cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+#' raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+#' owd <- setwd(tempdir())
+#' invisible(utils::capture.output(
+#'   cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+#' ))
+#' setwd(owd)
+#' labelled <- suggest_review_labels(cleaned)
+#' table(labelled$ai_label)
 #' @export
 suggest_review_labels <- function(df, rules = review_rules(NULL)) {
   n <- nrow(df)
@@ -309,6 +324,15 @@ build_unified_review_status <- function(ws_list, final, flags = NULL,
 #' @return A list of class `review_verdict` with `done` (TRUE/FALSE), `counts`
 #'   (named integer: needs_review, not_incorporated, incorporated), `rule` and
 #'   `manual_applied` (NA when not known).
+#' @examples
+#' \donttest{
+#' proj <- file.path(tempdir(), "sleepcleanr_demo")
+#' dir.create(proj)
+#' run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
+#' review_verdict()
+#' # or for a status table you read from disk:
+#' # review_verdict(read.csv(file.path(proj, "review_status.csv")), cfg = cfg)
+#' }
 #' @export
 review_verdict <- function(status = NULL, cfg = NULL) {
   res <- pipeline_results()

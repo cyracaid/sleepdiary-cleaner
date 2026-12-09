@@ -12,3 +12,17 @@ write_step_ledger(path = "output/step_flag_ledger.csv")
 \description{
 Persist the ledger to CSV (long form)
 }
+\examples{
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+owd <- setwd(tempdir())
+invisible(utils::capture.output(
+  cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+))
+setwd(owd)
+init_step_ledger()
+log_step(cleaned, "7", "Compute metrics", cfg = cfg, verbose = FALSE)
+path <- tempfile(fileext = ".csv")
+write_step_ledger(path)
+head(read.csv(path))
+}

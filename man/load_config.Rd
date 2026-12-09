@@ -17,3 +17,8 @@ List of pipeline configuration values.
 Reads a YAML config file and returns a list of settings.
 Falls back to the bundled default config if no file is specified.
 }
+\examples{
+cfg <- load_config()                 # the bundled defaults
+names(cfg)
+# or one of your own: cfg <- load_config("my_study.yaml")
+}

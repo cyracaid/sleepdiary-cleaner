@@ -1257,6 +1257,21 @@ apply_manual_corrections_and_recalculate <- function(ema_data, corrections_df, m
                  paste(missing_in_ema, collapse=", ")))
   }
 
+  # A manual file may leave out instruction columns (no second pair, or an
+  # older template). Add them empty so a missing column means "no
+  # instruction" instead of stopping the run on is.na(NULL).
+  add_missing <- function(df, cols) {
+    if (is.null(df)) return(df)
+    for (cc in setdiff(cols, names(df))) df[[cc]] <- rep(NA_character_, nrow(df))
+    df
+  }
+  corrections_df <- add_missing(corrections_df,
+    c("solution_humanidentified", "column_to_correct", "correct_value",
+      "column_to_correct_2", "correct_value_2"))
+  manual_unusual_df <- add_missing(manual_unusual_df,
+    c("solution_humanidentified", "column_to_adjust", "correction_value",
+      "column_to_adjust_2", "correction_value_2"))
+
   # Create the marking column up front: it was created lazily by the first
   # per-record assignment, and that assignment's replacement read warned
   # "Unknown or uninitialised column: manually_corrected" on inputs that

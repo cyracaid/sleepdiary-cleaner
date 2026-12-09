@@ -1,4 +1,6 @@
-pid,day_num,row_id,variable,old_value_hhmm,old_value_ampm,new_value_hhmm,new_value_ampm,correction_type,confidence,reviewer_notes
-1001,5,1,time_bed_am,09:30,PM,09:30,AM,ampm_fix,high,"Likely AM/PM inversion — bedtime at 9:30 AM implausible"
-1001,8,2,time_sleep_am,11:00,PM,12:00,AM,order_error,medium,"Sleep time after midnight — shifted to next day"
-1002,3,3,time_getup_am,06:00,AM,06:00,PM,ampm_fix,high,"Get-up at 6:00 AM would make TIB < 2h"
+pid,day_num,row_id,problem_humanidentified,solution_humanidentified,column_to_correct,correct_value,column_to_correct_2,correct_value_2,review_resolution,resolved_at,resolved_by
+1001,5,1,"Bedtime entered as AM; the participant meant PM",,time_bed_corrected,Plus 12 hours,,,corrected,2026-06-15,RATER_A
+1001,8,2,"Sleep onset and wake time both off",,time_sleep_corrected,Same day 11:15 PM,time_awake_corrected,07:00,corrected,2026-06-15,RATER_A
+1002,3,3,"Get-up time unreadable (typed 99:99)",,time_getup_corrected,Set to missing,,,corrected,2026-06-16,RATER_B
+1002,6,13,"Wake and get-up times typed in each other's fields",awake-getup switch,,,,,corrected,2026-06-16,RATER_B
+1003,4,14,"Sleep onset after midnight but dated the evening before",,time_sleep_corrected,2026-03-02 00:30,,,corrected,2026-06-16,RATER_B

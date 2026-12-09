@@ -58,6 +58,16 @@ utils::globalVariables(c(
 #' are extracted from \code{corrected_ema_data} in the global environment.
 #'
 #' @return The ggplot object, invisibly.
+#' @examples
+#' \donttest{
+#' proj <- file.path(tempdir(), "sleepcleanr_demo")
+#' dir.create(proj)
+#' run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
+#' # the figure is also saved under figures/ in the working directory
+#' owd <- setwd(proj)
+#' figure_pipeline_workflow()
+#' setwd(owd)
+#' }
 #' @export
 figure_pipeline_workflow <- function() {
   .guard()
@@ -223,6 +233,16 @@ figure_pipeline_workflow <- function() {
 #' for combined layout.
 #'
 #' @return The combined ggplot object, invisibly.
+#' @examples
+#' \donttest{
+#' proj <- file.path(tempdir(), "sleepcleanr_demo")
+#' dir.create(proj)
+#' run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
+#' # the figure is also saved under figures/ in the working directory
+#' owd <- setwd(proj)
+#' figure_cleaning_effect()
+#' setwd(owd)
+#' }
 #' @export
 figure_cleaning_effect <- function() {
   .guard()

@@ -22,3 +22,13 @@ Counts the rows of a review status table in each state and compares the
 number of `needs_review` rows with `review.done_when.max_needs_review`. The
 answer depends only on the table and the config.
 }
+\examples{
+\donttest{
+proj <- file.path(tempdir(), "sleepcleanr_demo")
+dir.create(proj)
+run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
+review_verdict()
+# or for a status table you read from disk:
+# review_verdict(read.csv(file.path(proj, "review_status.csv")), cfg = cfg)
+}
+}

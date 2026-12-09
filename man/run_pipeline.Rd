@@ -71,3 +71,18 @@ automatic provenance tracking, contract assertions, and a 2.6x speed-up.
 Steps that write files or read human-reviewed CSVs remain as direct
 \code{source()} calls for backward compatibility.
 }
+\examples{
+\donttest{
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+# Work on a copy of the bundled synthetic data in a scratch directory
+proj <- file.path(tempdir(), "sleepcleanr_run")
+dir.create(proj)
+cfg$data$files$main  <- system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr")
+cfg$data$files$extra <- system.file("extdata", "synthetic_ema_data.csv", package = "sleepcleanr")
+for (f in c("manual_error", "manual_unusual", "manual_nap_exercise",
+            "manual_metric_duration", "manual_metric_accept", "second_review"))
+  cfg$data$files[[f]] <- NULL
+run_pipeline(config = cfg, project_dir = proj, verbose = FALSE)   # about 20 s
+head(pipeline_results()$corrected_ema_data)
+}
+}

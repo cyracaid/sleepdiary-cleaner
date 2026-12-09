@@ -14,3 +14,15 @@ evaluate_all_standards(df, cfg = NULL)
 \description{
 Evaluate ALL standards, returning per-record label data frame.
 }
+\examples{
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+owd <- setwd(tempdir())
+invisible(utils::capture.output(
+  cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+))
+setwd(owd)
+labels <- evaluate_all_standards(cleaned, cfg)
+head(labels)
+table(labels$data_category)
+}

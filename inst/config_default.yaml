@@ -165,19 +165,19 @@ column_mapping:
 # TIMESTAMP SETTINGS
 # =============================================================================
 timestamp:
-  # Format of raw timestamp columns
-  # Supported: "hh:mm AM/PM", "HH:MM", "HH:MM:SS", "HH.MM"
+  # NOT READ by any code: input_format, ampm.pm_keywords, ampm.am_keywords and
+  # midnight_handling are kept for reference only. Changing them changes
+  # nothing; the timestamp parser recognises its formats and AM/PM labels on
+  # its own, and the night crossing is set in Step 2 (bed/sleep times at
+  # 16:00 or later belong to the evening before).
   input_format: "hh:mm AM/PM"
 
-  # AM/PM settings (only relevant for "hh:mm AM/PM" format)
+  # ampm.enabled is read only by the schema check (R/validate_schema.R).
   ampm:
     enabled: true
     pm_keywords: ["PM", "pm", "P.M.", "p.m."]
     am_keywords: ["AM", "am", "A.M.", "a.m."]
 
-  # Midnight handling
-  # "next_day": timestamps < 6:00 AM are considered next day
-  # "as_is": no adjustment
   midnight_handling: "next_day"
 
   # Sequence validation
@@ -367,7 +367,6 @@ classification:
     sol:
       excessive_minutes: 120               # SOL > 2h -> flag (lenient; clinical cutoff ~30min. rationale: see THRESHOLDS.md)
       negative: true                       # SOL < 0 -> flag
-      window_tolerance_minutes: 15         # SOL > bed->sleep window + tol -> flag (parse/rounding noise floor)
     se:
       min_valid_percent: 0                 # SE < 0 -> flag
       max_valid_percent: 100               # SE > 100 -> flag
@@ -461,21 +460,21 @@ output:
 # inst/scripts/sleep_visualization.R's Figure 13B/13C/13D comment blocks and
 # 2026-09-04_work_log.md for the full audit trail.
 visualization:
-  # Figure 13B: Adjacent timestamp gap distribution (raw, pre-correction).
+  # Figure F07 (formerly 13B): Adjacent timestamp gap distribution (raw, pre-correction).
   # The 3-6h negative-gap band it highlights is a locked definition (see
   # validation/derive_timegap_candidates.R), not configurable from here --
   # there is deliberately no thresholds_to_show/pairs key below any more.
   gap_analysis:
     enabled: true
 
-  # Figure 13C: Synthetic error-injection detection-outcome heatmap, from
+  # Figure F08 (formerly 13C): Synthetic error-injection detection-outcome heatmap, from
   # validation/synthetic/results/detection_outcomes_v4.csv. Skips gracefully
   # (prints a warning, doesn't error) if that file isn't present -- e.g. the
   # benchmark harness hasn't been (re-)run in this checkout.
   detection_outcomes:
     enabled: true
 
-  # Figure 13D: Cleaning thresholds vs Bland-Altman measurement-noise ratio.
+  # Figure F09 (formerly 13D): Cleaning thresholds vs Bland-Altman measurement-noise ratio.
   # Reuses the .ba_result computed earlier in this script; skips gracefully
   # if corrected_ema_data wasn't available or validate_thresholds() failed.
   threshold_noise:

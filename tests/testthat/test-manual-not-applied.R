@@ -57,3 +57,20 @@ test_that("the file is written, header only, when every row was applied", {
   expect_equal(nrow(na), 0)
   unlink(d, recursive = TRUE)
 })
+
+test_that("unreadable error/unusual instructions are written even without a metric-duration file", {
+  d <- tempfile("na"); dir.create(d)
+  cfg <- list(data = list(files = list(manual_metric_duration = file.path(d, "absent.csv"))),
+              output = list(report = list(dir = file.path(d, "out"))))
+  old <- sleepcleanr:::.sc_get("manual_corrections_not_applied_error")
+  on.exit(sleepcleanr:::.sc_set("manual_corrections_not_applied_error", old), add = TRUE)
+  sleepcleanr:::.sc_set("manual_corrections_not_applied_error",
+    data.frame(pid = "1", day_num = "1", row_id = "1", variable = "correct_value",
+               reason = "unreadable", stringsAsFactors = FALSE))
+  invisible(capture.output(res <- sleepcleanr:::apply_sleep_metric_duration_corrections(mk_data(), cfg = cfg)))
+  na <- utils::read.csv(file.path(d, "out", "manual_corrections_not_applied.csv"), stringsAsFactors = FALSE)
+  expect_equal(nrow(na), 1)
+  expect_equal(na$reason, "unreadable")
+  expect_equal(res, mk_data())
+  unlink(d, recursive = TRUE)
+})

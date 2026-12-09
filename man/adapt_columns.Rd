@@ -18,3 +18,10 @@ Data frame with columns renamed to pipeline-internal names.
 Renames columns in \code{data} according to the mapping defined in config.
 Columns whose mapped name is NULL are skipped.
 }
+\examples{
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+# Rename the user's columns to the pipeline's internal names
+adapted <- adapt_columns(raw, cfg)
+head(names(adapted))
+}

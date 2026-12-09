@@ -15,13 +15,15 @@ apply_sleep_metric_duration_corrections <- function(data, cfg = NULL) {
   cat("\n=== Applying sleep metric duration corrections ===\n")
 
   corr_file <- cfg_get("data.files.manual_metric_duration", "manual_sleep_metric_duration_corrections.csv", cfg = cfg)
+  # No early return without the file: the not-applied ledger at the end also
+  # carries unreadable error/unusual instructions and must still be written.
   if (!file.exists(corr_file)) {
     cat(sprintf("  No corrections file found (%s) - skipping\n", corr_file))
-    return(data)
+    corr <- data.frame()
+  } else {
+    corr <- read.csv(corr_file, stringsAsFactors = FALSE)
+    cat(sprintf("  Read %d correction records from %s\n", nrow(corr), corr_file))
   }
-
-  corr <- read.csv(corr_file, stringsAsFactors = FALSE)
-  cat(sprintf("  Read %d correction records from %s\n", nrow(corr), corr_file))
 
   applied_count <- 0
   skipped_count <- 0

@@ -17,3 +17,11 @@ A \code{sleep_diary} object.
 \description{
 Coerce a data frame into a sleep_diary
 }
+\examples{
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+x <- as_sleep_diary(raw, step_id = "1", step_label = "Load data", cfg = cfg)
+is_sleep_diary(x)
+# an existing sleep_diary is returned unchanged
+identical(as_sleep_diary(x), x)
+}

@@ -38,8 +38,19 @@ The returned object is a stable 6-field list:
   \item{cleaned}{Cleaned Dataset A as a data.frame. NULL when \code{dry_run = TRUE}.}
   \item{config}{The full effective config used (defaults + overrides).}
   \item{guesses}{Per-column mapping decisions from \code{guess_column_mapping()}.}
-  \item{ledger}{Per-step row-count ledger (step_id, label, n_rows).}
+  \item{ledger}{Per-step flag ledger (step_id, label, n_total, standard, category, count, n_corrected, n_suppressed).}
   \item{outputs}{Named list of output file paths.}
   \item{manifest}{The provenance manifest (also written to \code{outputs$manifest_json}).}
+}
+}
+\examples{
+\donttest{
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+# Preview how the columns would be mapped, without cleaning anything
+proj <- file.path(tempdir(), "sleepcleanr_dry_run")
+dir.create(proj)
+preview <- clean_sleep_diary(raw, dry_run = TRUE, project_dir = proj)
+head(preview$guesses$decisions)
+names(preview)
 }
 }

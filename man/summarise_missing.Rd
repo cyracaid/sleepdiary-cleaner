@@ -18,3 +18,14 @@ A data frame: per participant, counts of each missing reason
 \description{
 Summarise missing-data patterns per participant
 }
+\examples{
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+owd <- setwd(tempdir())
+invisible(utils::capture.output(
+  cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+))
+setwd(owd)
+handled <- handle_missing(cleaned)
+head(summarise_missing(handled))
+}

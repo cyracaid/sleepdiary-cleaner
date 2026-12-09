@@ -18,3 +18,11 @@ Invisibly TRUE.
 \description{
 Checks R packages and input files without loading or cleaning data.
 }
+\examples{
+\donttest{
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+proj <- file.path(tempdir(), "sleepcleanr_setup")
+dir.create(proj)
+run_setup(config = cfg, project_dir = proj)
+}
+}

@@ -15,3 +15,13 @@ eval_data_category(df, cfg = NULL)
 Authoritative from Step 5. Categories: clean | error | unusual | equal_time_ok |
 reasonable_unusual | skipped_na.
 }
+\examples{
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+owd <- setwd(tempdir())
+invisible(utils::capture.output(
+  cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+))
+setwd(owd)
+table(eval_data_category(cleaned, cfg), useNA = "ifany")
+}

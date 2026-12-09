@@ -32,13 +32,14 @@ The catalog has **17 entries**:
 
 - **1 negative control** (`no_error_control`): rows left untouched, used to
   measure false alarms.
-- **16 error types.** Of these, **14 are injected in the committed synthetic
-  benchmark** (7,000 rows, 5,391 rows with an injected error, 1,609 clean
-  control rows). The other two are not in that run: `awake_misread_as_waso` is
+- **16 error types.** Of these, **13 are injected in the committed synthetic
+  benchmark** (7,000 rows, 5,110 rows with an injected error, 1,890 clean
+  control rows). The other three are not in that run: `sol_window_contradiction` is
+  no longer treated as an error (see its row below), `awake_misread_as_waso` is
   documented but has no injector yet, and `awake_is_getup` is opt-in and was run
   separately (see below).
 
-So "14 error categories" (README) and "15 categories" (the 2026-09-02
+Before 2026-12-09 the benchmark had 14 injected types. So "14 error categories" (earlier README) and "15 categories" (the 2026-09-02
 re-run described in [Validation Methodology](validation-methodology.html)) are
 the same benchmark: 14 injected error types, and 15 when the clean control is
 counted as a category.
@@ -68,9 +69,9 @@ Where none does, the catalog says so and does not supply a number.
 |---|---|---|---|
 | `ampm_swap` | An evening time is entered with the wrong AM/PM, giving an apparent gap of 12 hours or more | observed, literature | Step 4 subtracts 12 hours when that restores a plausible order; otherwise the row goes to review |
 | `adjacent_swap_bed_sleep` | Bedtime and sleep onset entered in each other's field, gap under 3 hours | observed, literature | Swapped back in Step 4 |
-| `adjacent_swap_sleep_awake` | Sleep onset and final awakening exchanged, gap under 3 hours | observed, literature | Swapped back in Step 4 |
+| `adjacent_swap_sleep_awake` | Sleep onset and final awakening exchanged, gap under 3 hours | observed, literature | Flagged for review, not swapped back; in the benchmark all 400 were flagged and none restored |
 | `adjacent_swap_awake_getup` | Awakening and get-up exchanged, gap under 3 hours | observed, literature | Swapped back in Step 4 |
-| `adjacent_swap_large_gap_left_clean` | An exchanged pair with a gap above 3 hours, which the swap rule deliberately leaves alone | observed, blind_spot | Left to the order check, which should flag it |
+| `adjacent_swap_large_gap_left_clean` | An exchanged pair with a gap above 3 hours, which the swap rule deliberately leaves alone | observed, blind_spot | Left to the order check, which should flag it; in the benchmark 243 of 400 ended at the true value and 157 were flagged |
 | `compound_ampm_and_swap` | An AM/PM error and an exchanged pair on the same night | observed, blind_spot | The two rules each look at one pair, so the pipeline can blame the wrong field; this type measures that risk |
 | `awake_is_getup` | The rise time is typed in the wake-time field, so the two agree | literature | Equal times are valid, so this form cannot be told from a true entry. Opt-in; run as a stress test |
 | `awake_misread_as_waso` | A brief awakening in the night is given as the final awakening | observed, blind_spot | Documented only; no injector yet |
@@ -79,14 +80,14 @@ Where none does, the catalog says so and does not supply a number.
 
 | Type | What happens | Source | What the pipeline does |
 |---|---|---|---|
-| `field_misentry_sol` | A clock time is typed where the sleep-onset latency was asked for | observed, blind_spot | Step 1.5 checks for it; since 1.8.0 Step 6.5 also recomputes the latency when the typed time is close to the recorded sleep onset |
-| `field_misentry_waso` | A clock time is typed where the wake-after-sleep-onset duration was asked for | blind_spot | Step 1.5 checks for it; since 1.8.0 the value is set to missing when it looks like a clock time |
+| `field_misentry_sol` | A clock time is typed where the sleep-onset latency was asked for | observed, blind_spot | Step 1.5 checks for it; since 1.8.0 Step 6.5 also recomputes the latency when the typed time is close to the recorded sleep onset; a value identical to that night's bedtime or sleep time is flagged for review |
+| `field_misentry_waso` | A clock time is typed where the wake-after-sleep-onset duration was asked for | blind_spot | Step 1.5 checks for it; since 1.8.0 the value is set to missing when it looks like a clock time; a value identical to that night's final awakening or get-up time is flagged for review |
 | `format_no_colon` | A duration typed without a colon | observed | Read by digit count in the interval parser |
 | `format_malformed_colon` | Colons in unusual places | observed | Regrouped by pattern in the interval parser |
-| `mmss_confusion` | A short duration whose text can be read as minutes and seconds | observed | The MM:SS rule can read it wrongly; the entry is flagged for review |
+| `mmss_confusion` | A short duration whose text can be read as minutes and seconds | observed | The MM:SS rule can read it wrongly; in the benchmark 363 of 400 were read right, 28 were flagged and 9 were given a wrong value |
 | `implausible_duration` | A well-formed but extreme duration, whatever the person's own baseline | literature | Row-level thresholds in Step 8 |
-| `cross_participant_spike` | A well-formed value far outside that person's own usual range | observed | Step 8.5 |
-| `sol_window_contradiction` | The reported latency does not fit between bedtime and sleep onset | observed, blind_spot | Flagged in Step 8 |
+| `cross_participant_spike` | A well-formed value far outside that person's own usual range | observed | Step 8.5 flags it; in the benchmark 257 of 310 were flagged and 53 ended with a wrong value |
+| `sol_window_contradiction` | The reported latency does not fit between bedtime and sleep onset | observed, blind_spot | No longer an error (2026-12-09): the sleep-time item is when the person tried to sleep (Carney et al., 2012), so SOL is not compared with this interval; not injected |
 
 ### Control
 
@@ -113,7 +114,7 @@ are not an ordering problem, which leaves 134 (4.7%). By mechanism:
 | Get-up value unusable | 6 |
 
 The package function `classify_reversals()` assigns each night to one of these
-and `reversal_summary()` counts them; Figure 33 plots the result. See the
+and `reversal_summary()` counts them; F17 plots the result. See the
 function help for the exact classes and thresholds.
 
 In the study data the automatic rules repaired 89 of the 140 nights and human
@@ -123,17 +124,20 @@ the bedtime is 12 hours out or the whole night has moved; those need a person.
 
 ## What the benchmark and the external rates show
 
-- With the committed synthetic benchmark, detection means "the row was flagged",
-  not "the value was recovered". Correction is reported separately per type in
-  the [validation report](validation-methodology.html).
+- With the committed synthetic benchmark, detection means "the row was flagged
+  or its value was restored to the true value"; a row changed to a wrong value
+  counts as missed. Correction is reported separately per type in the
+  per-category table of the [validation report](https://github.com/cyracaid/sleepdiary-cleaner/blob/main/VALIDATION_REPORT.md).
 - Two published studies give rates that do not come from this project's data.
   SHUTi reports 487 of 45,598 diaries (1.07%) needing a date or AM/PM
   correction. RESTING (3,382 diary-days) reports confusing wake time with rise
   time as its commonest entry error (150 diary-days) and 28 AM/PM errors. Two
   error mixes were built from these at 5% of rows and injected into this
   project's own synthetic diary data. In the first, wake and rise are exchanged;
-  every injected row was corrected. In the second, the rise time is typed in
-  both fields; none was detected, because equal times are valid. The mean total
+  all 282 exchanged pairs were corrected, and of its 68 AM/PM rows 40 were
+  corrected and 28 flagged. In the second, the rise time is typed in both
+  fields; none of those 236 rows was detected, because equal times are valid
+  (its 68 AM/PM rows came out as in the first mix). The mean total
   sleep time that this could bias is bounded at about 0.8 minutes under stated
   assumptions. Clean rows were not altered in either mix.
 
@@ -150,7 +154,7 @@ the rate in other data.
 |---|---|
 | The catalog, machine-readable | `validation/synthetic/error_catalog.yaml` |
 | The injectors and the benchmark runs | `validation/synthetic/` |
-| The external-rate mixes | `validation/synthetic/prevalence_grid.R` |
+| The external-rate mixes | `validation/synthetic/prevalence_grid.R`, per form in `external_mix_by_form.R` |
 | The out-of-order classification | `classify_reversals()`, `reversal_summary()` |
 | The duration clock-time rule | Step 6.5, `duration_clock_rule` in `config_default.yaml` |
 | Figures on real data | F17 (out-of-order nights by mechanism), F18 (what Step 6.5 did with each reinterpreted SOL / WASO entry), F19 (SOL entries typed like a clock time against the person's own bedtime and sleep onset), F21 (out-of-order nights before and after the corrections); F20 shows the same out-of-order forms in a synthetic test; cards in [Interpreting Output](interpreting-output.html) |

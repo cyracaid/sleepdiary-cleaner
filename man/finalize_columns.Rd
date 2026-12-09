@@ -61,3 +61,17 @@ drift apart: the column whitelist, the rename mapping, and the data
 dictionary itself. Adding a column means editing one CSV row, not three
 places.
 }
+\examples{
+\donttest{
+proj <- file.path(tempdir(), "sleepcleanr_demo")
+dir.create(proj)
+run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
+res <- pipeline_results()
+# write = FALSE: inspect Dataset A (final) and B (pre/post correction) in memory
+out <- finalize_columns(res$corrected_ema_data,
+                        review_data = res$review_output$data_with_flags,
+                        write = FALSE, verbose = FALSE)
+names(out)
+dim(out$final)
+}
+}

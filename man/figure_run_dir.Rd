@@ -33,3 +33,7 @@ to data whose identity is unverified. Before 2026-08-11, "unknown" fell
 into the \code{else} branch and was treated exactly like "real"; that has
 been fixed so only "real" gets the privileged path.
 }
+\examples{
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+figure_run_dir(cfg, data_tag = "synth", n_records = 280)
+}

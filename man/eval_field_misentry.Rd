@@ -14,3 +14,13 @@ eval_field_misentry(df, cfg = NULL)
 \description{
 Evaluate field_misentry (cross-participant field misentry, Step 1.5)
 }
+\examples{
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))
+owd <- setwd(tempdir())
+invisible(utils::capture.output(
+  cleaned <- as.data.frame(run_cleaning_chain(raw, cfg = cfg, verbose = FALSE))
+))
+setwd(owd)
+table(eval_field_misentry(cleaned, cfg), useNA = "ifany")
+}

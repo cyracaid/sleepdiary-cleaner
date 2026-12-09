@@ -33,6 +33,19 @@
 #'   `sleepcleanr.audit_manual_corrections` option, then the working directory.
 #' @return Invisibly, a list with `final` (Dataset A), `prepost` (Dataset B)
 #'   and `full` (everything, unchanged).
+#' @examples
+#' \donttest{
+#' proj <- file.path(tempdir(), "sleepcleanr_demo")
+#' dir.create(proj)
+#' run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
+#' res <- pipeline_results()
+#' # write = FALSE: inspect Dataset A (final) and B (pre/post correction) in memory
+#' out <- finalize_columns(res$corrected_ema_data,
+#'                         review_data = res$review_output$data_with_flags,
+#'                         write = FALSE, verbose = FALSE)
+#' names(out)
+#' dim(out$final)
+#' }
 #' @export
 finalize_columns <- function(data,
                              review_data = NULL,

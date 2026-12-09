@@ -29,3 +29,9 @@ fields is marked \code{ambiguous} with its candidate set and is NOT mapped.
 Required schema fields with no matching column are marked \code{absent} so
 \code{validate_schema()} can fail loudly instead of guessing.
 }
+\examples{
+g <- guess_column_mapping(c("ID", "Day", "BedTime", "SleepTime", "SOL", "notes"))
+subset(g$decisions, status == "matched", select = c(user_col, internal_col, confidence))
+# the mapping part can be merged into a config's column_mapping
+names(g$mapping)
+}
