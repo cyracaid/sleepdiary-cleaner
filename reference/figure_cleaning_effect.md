@@ -51,7 +51,7 @@ to produce the required input.
 # \donttest{
 proj <- file.path(tempdir(), "sleepcleanr_demo")
 dir.create(proj)
-#> Warning: '/tmp/RtmpU05rem/sleepcleanr_demo' already exists
+#> Warning: '/tmp/RtmpuMWnYS/sleepcleanr_demo' already exists
 run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
 #>   [log_step 1   ] Load data                              n=280 | computable: field_misentry
 #> === Field-Misentry Check: SOL/WASO vs time columns ===
@@ -709,7 +709,7 @@ run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
 #>   Report: output/audit_integrity_report.csv
 #> 
 #> ────────────────────────────────────────────────────────────
-#>   FINAL CORRECTION STATUS  (run 20261209_1434)
+#>   FINAL CORRECTION STATUS  (run 20261209_1445)
 #> ────────────────────────────────────────────────────────────
 #>                    A (After Step 4 (auto-normalize)) E (After Step 8 (auto-detection))         Δ
 #>   ──────────────────────────────────────────────────────
@@ -724,18 +724,18 @@ run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
 #>   TIMESTAMP_ISSUE: 0  DURATION_ISSUE: 10  AMOUNT_FLAG: 0  SELF_REPORTED_FLAG: 4
 #> ────────────────────────────────────────────────────────────
 #> 
-#> [WARNING] Failed to process research_ready/F35.png : R: cache resources exhausted `/tmp/RtmpU05rem/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F35.png' @ error/cache.c/OpenPixelCache/3996 
-#> [WARNING] Failed to process research_ready/F36.png : R: cache resources exhausted `/tmp/RtmpU05rem/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F36.png' @ error/cache.c/OpenPixelCache/3996 
-#> [WARNING] Failed to process research_ready/F37.png : R: cache resources exhausted `/tmp/RtmpU05rem/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F37.png' @ error/cache.c/OpenPixelCache/3996 
-#> [WARNING] Failed to process research_ready/F29.png : R: cache resources exhausted `/tmp/RtmpU05rem/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F29.png' @ error/cache.c/OpenPixelCache/3996 
-#> [WARNING] Failed to process research_ready/F30.png : R: cache resources exhausted `/tmp/RtmpU05rem/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F30.png' @ error/cache.c/OpenPixelCache/3996 
-#> [WARNING] Failed to process research_ready/F31.png : R: cache resources exhausted `/tmp/RtmpU05rem/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F31.png' @ error/cache.c/OpenPixelCache/3996 
-#> [WARNING] Failed to process research_ready/F32.png : R: cache resources exhausted `/tmp/RtmpU05rem/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F32.png' @ error/cache.c/OpenPixelCache/3996 
-#> [WARNING] Failed to process research_ready/F33.png : R: cache resources exhausted `/tmp/RtmpU05rem/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F33.png' @ error/cache.c/OpenPixelCache/3996 
-#> [WARNING] Failed to process research_ready/F34.png : R: cache resources exhausted `/tmp/RtmpU05rem/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F34.png' @ error/cache.c/OpenPixelCache/3996 
-#> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmpU05rem/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F22.png' @ error/cache.c/OpenPixelCache/3996 
-#> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmpU05rem/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F24.png' @ error/cache.c/OpenPixelCache/3996 
-#> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmpU05rem/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F26.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] Failed to process research_ready/F35.png : R: cache resources exhausted `/tmp/RtmpuMWnYS/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F35.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] Failed to process research_ready/F36.png : R: cache resources exhausted `/tmp/RtmpuMWnYS/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F36.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] Failed to process research_ready/F37.png : R: cache resources exhausted `/tmp/RtmpuMWnYS/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F37.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] Failed to process research_ready/F29.png : R: cache resources exhausted `/tmp/RtmpuMWnYS/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F29.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] Failed to process research_ready/F30.png : R: cache resources exhausted `/tmp/RtmpuMWnYS/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F30.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] Failed to process research_ready/F31.png : R: cache resources exhausted `/tmp/RtmpuMWnYS/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F31.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] Failed to process research_ready/F32.png : R: cache resources exhausted `/tmp/RtmpuMWnYS/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F32.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] Failed to process research_ready/F33.png : R: cache resources exhausted `/tmp/RtmpuMWnYS/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F33.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] Failed to process research_ready/F34.png : R: cache resources exhausted `/tmp/RtmpuMWnYS/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F34.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmpuMWnYS/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F22.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmpuMWnYS/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F24.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmpuMWnYS/sleepcleanr_demo/latest_visualization_synth_n280/research_ready/F26.png' @ error/cache.c/OpenPixelCache/3996 
 # the figure is also saved under figures/ in the working directory
 owd <- setwd(proj)
 figure_cleaning_effect()

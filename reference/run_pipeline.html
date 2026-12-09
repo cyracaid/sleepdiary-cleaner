@@ -30,6 +30,7 @@ source() calls for backward compatibility."></head><body>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting started</a></li>
     <li><a class="dropdown-item" href="../articles/column-mapping.html">Input Data and Configuration</a></li>
     <li><a class="dropdown-item" href="../articles/data-first.html">Data-first entry: clean_sleep_diary()</a></li>
+    <li><a class="dropdown-item" href="../articles/workflow.html">A complete workflow on the synthetic data</a></li>
     <li><a class="dropdown-item" href="../articles/interpreting-output.html">Reading the Output and the Review Loop</a></li>
     <li><a class="dropdown-item" href="../articles/figure-reference.html">Figure Reference (F01-F37)</a></li>
     <li><a class="dropdown-item" href="../articles/review-flags.html">Flags, terminology and the review workflow</a></li>
@@ -44,6 +45,7 @@ source() calls for backward compatibility."></head><body>
     <li><a class="dropdown-item" href="../articles/getting-started-zh.html">快速开始</a></li>
     <li><a class="dropdown-item" href="../articles/column-mapping-zh.html">输入数据与配置</a></li>
     <li><a class="dropdown-item" href="../articles/data-first-zh.html">数据优先入口：clean_sleep_diary()</a></li>
+    <li><a class="dropdown-item" href="../articles/workflow-zh.html">完整工作流：用自带的合成数据</a></li>
     <li><a class="dropdown-item" href="../articles/interpreting-output-zh.html">读懂输出与审核循环</a></li>
     <li><a class="dropdown-item" href="../articles/figure-reference-zh.html">逐图参考（F01-F37）</a></li>
     <li><a class="dropdown-item" href="../articles/review-flags-zh.html">Flag、术语与审核流程</a></li>
@@ -845,7 +847,7 @@ before version 1.5.0), pass it here.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Report: output/audit_integrity_report.csv</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ────────────────────────────────────────────────────────────</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   FINAL CORRECTION STATUS  (run 20261209_1436)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   FINAL CORRECTION STATUS  (run 20261209_1448)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ────────────────────────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                    A (After Step 4 (auto-normalize)) E (After Step 8 (auto-detection))         Δ</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ──────────────────────────────────────────────────────</span>
@@ -860,9 +862,13 @@ before version 1.5.0), pass it here.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   TIMESTAMP_ISSUE: 0  DURATION_ISSUE: 10  AMOUNT_FLAG: 0  SELF_REPORTED_FLAG: 4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ────────────────────────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmpU05rem/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F29.png' @ error/cache.c/OpenPixelCache/3996 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmpU05rem/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F31.png' @ error/cache.c/OpenPixelCache/3996 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmpU05rem/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F33.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmpuMWnYS/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F25.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmpuMWnYS/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F26.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmpuMWnYS/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F28.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmpuMWnYS/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F36.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmpuMWnYS/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F29.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmpuMWnYS/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F31.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmpuMWnYS/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F33.png' @ error/cache.c/OpenPixelCache/3996 </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="pipeline_results.html">pipeline_results</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">corrected_ema_data</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    pid day_num row_id  StartDate time_bed_am_hhmm time_bed_am_ampm</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 1001       1      1 2026-01-15            12:20               AM</span>

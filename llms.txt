@@ -783,6 +783,12 @@ need them; [中文版请看下面 / Chinese articles below ↓](#chinese).
   every inference decision is recorded, and a provenance manifest is
   written next to the cleaned output.
 
+- [A complete workflow on the bundled synthetic
+  data](https://cyracaid.github.io/sleepdiary-cleaner/articles/workflow.md):
+
+  Run every stage of sleepcleanr on the synthetic diary that ships with
+  the package, with the code evaluated.
+
 - [Reading the Output and the Review
   Loop](https://cyracaid.github.io/sleepdiary-cleaner/articles/interpreting-output.md):
 
@@ -860,6 +866,10 @@ need them; [中文版请看下面 / Chinese articles below ↓](#chinese).
 
   无需配置文件即可运行管线：列名自动推断、每个推断决策都被记录、清洗结果旁边会写出一份来源清单（provenance
   manifest）。
+
+- [完整工作流：用自带的合成数据（中文）](https://cyracaid.github.io/sleepdiary-cleaner/articles/workflow-zh.md):
+
+  在包自带的合成日记上跑完 sleepcleanr 的每一个阶段，代码都会被执行。
 
 - [读懂输出与审核循环（中文）](https://cyracaid.github.io/sleepdiary-cleaner/articles/interpreting-output-zh.md):
 

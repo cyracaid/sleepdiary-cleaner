@@ -26,7 +26,9 @@ articles:
   troubleshooting: troubleshooting.html
   validation-methodology-zh: validation-methodology-zh.html
   validation-methodology: validation-methodology.html
-last_built: 2026-12-09T14:33Z
+  workflow-zh: workflow-zh.html
+  workflow: workflow.html
+last_built: 2026-12-09T14:43Z
 urls:
   reference: https://cyracaid.github.io/sleepdiary-cleaner/reference
   article: https://cyracaid.github.io/sleepdiary-cleaner/articles
