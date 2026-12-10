@@ -170,39 +170,6 @@ if (dir.exists(output_dir)) unlink(output_dir, recursive = TRUE)
 dir.create(file.path(output_dir, "pipeline_cleaning"), recursive = TRUE, showWarnings = FALSE)
 dir.create(file.path(output_dir, "research_ready"),    recursive = TRUE, showWarnings = FALSE)
 
-# ── Bland-Altman advisory plots (self-reported vs pipeline-computed SOL/WASO) ──
-# Regenerated on every run from THIS run's corrected_ema_data, via
-# validate_thresholds() (R/bland_altman.R), which already knows the correct
-# reported/computed column pairs. Previously these two PNGs were one-off
-# artifacts from a 2026-08-06 manual analysis that nothing ever refreshed --
-# they sat in verification/ looking like current output while actually being
-# almost a week stale relative to the run they appeared to belong to, with no
-# record anywhere of when or how they were made. Generating them here fixes
-# that at the root: whatever is in verification_dir now really did come from
-# this run. Wrapped in tryCatch so a plotting failure here degrades gracefully
-# (skips the plots, logs why) instead of aborting the whole visualization run.
-if (exists("corrected_ema_data")) {
-  .ba_result <- tryCatch(
-    validate_thresholds(get("corrected_ema_data"), cfg = pipeline_config),
-    error = function(e) {
-      cat(sprintf("⚠ Bland-Altman validation skipped: %s\n", conditionMessage(e)))
-      NULL
-    }
-  )
-  if (!is.null(.ba_result)) {
-    .ba <- attr(.ba_result, "bland_altman")
-    if (!is.null(.ba$sol$plot)) {
-      ggsave(file.path(verification_dir, "bland_altman_sol.png"), .ba$sol$plot,
-             width = 8, height = 6, dpi = 150)
-    }
-    if (!is.null(.ba$waso$plot)) {
-      ggsave(file.path(verification_dir, "bland_altman_waso.png"), .ba$waso$plot,
-             width = 8, height = 6, dpi = 150)
-    }
-    write.csv(.ba_result, file.path(verification_dir, "threshold_validation.csv"), row.names = FALSE)
-    cat(sprintf("✓ Bland-Altman plots + threshold_validation.csv written to %s/\n", verification_dir))
-  }
-}
 cat(sprintf("\nFigures auto-saving to: %s/\n", output_dir))
 
 # ----------------------------------------------------------------------------
@@ -2066,51 +2033,8 @@ if(checkforerrors_exists && nrow(checkforerrors_processed) > 0) {
     cat("⊘ Figure F08 skipped (visualization.detection_outcomes.enabled = false)\n\n")
   }
 
-  # --------------------------------------------------------------------------
-  # Figure F09: Cleaning Thresholds vs Bland-Altman Measurement-Noise Ratio
-  # --------------------------------------------------------------------------
-  if (cfg_get("visualization.threshold_noise.enabled", TRUE, cfg = pipeline_config)) {
-    cat("Generating Figure F09 (Threshold vs Noise Ratio)...\n")
-    if (exists(".ba_result") && !is.null(.ba_result)) {
-      ba_df <- as.data.frame(.ba_result)
-      n_no_ba <- sum(is.na(ba_df$ratio_to_noise))
-      ba_df <- ba_df[!is.na(ba_df$ratio_to_noise), ]
-      if (nrow(ba_df) > 0) {
-        ba_df$threshold_name <- factor(ba_df$threshold_name,
-                                        levels = ba_df$threshold_name[order(ba_df$ratio_to_noise)])
-        p13d <- ggplot(ba_df, aes(x = ratio_to_noise, y = threshold_name, fill = ratio_to_noise)) +
-          geom_vline(xintercept = c(2, 3), linetype = "dashed", color = "grey40", linewidth = 0.5) +
-          geom_col(na.rm = TRUE, width = 0.6) +
-          geom_text(aes(label = sprintf("%.1fx", ratio_to_noise)),
-                    hjust = -0.15, size = 3.4, color = "grey20") +
-          scale_fill_gradient2(low = sc_col("vermillion"), mid = "grey85", high = sc_col("blue"),
-                                midpoint = 3, guide = "none") +
-          labs(
-            title = "Figure F09: Cleaning Thresholds vs Bland-Altman Measurement Noise",
-            subtitle = paste0(
-              "Ratio = threshold value / 95% limits-of-agreement half-width (self-report vs ",
-              "pipeline-computed). Dashed lines at 2x (borderline) and 3x (safe) per ",
-              "validate_thresholds()'s own rule.",
-              if (n_no_ba > 0) sprintf(" %d threshold(s) omitted -- no self-report counterpart to validate against (e.g. SE, TST/TIB ratio).", n_no_ba) else ""
-            ),
-            x = "Threshold / measurement-noise ratio", y = NULL
-          ) +
-          theme_minimal(base_size = 13) +
-          theme(plot.subtitle = element_text(size = 8.5))
-
-        print(p13d)
-        save_png(p13d, "F09", subdir = "pipeline_cleaning")
-        cat(sprintf("✓ Figure F09 completed (%s)\n\n",
-                    paste(sprintf("%s=%.1fx", ba_df$threshold_name, ba_df$ratio_to_noise), collapse = ", ")))
-      } else {
-        cat("⚠ Cannot generate Figure F09: no thresholds have a valid noise ratio (no BA data)\n\n")
-      }
-    } else {
-      cat("⚠ Cannot generate Figure F09: .ba_result not available (corrected_ema_data missing or validate_thresholds() failed earlier in this run)\n\n")
-    }
-  } else {
-    cat("⊘ Figure F09 skipped (visualization.threshold_noise.enabled = false)\n\n")
-  }
+  # Figure F09 (thresholds vs Bland-Altman noise) was retired on 2026-12-10: the diary has no
+  # second, independent measure of SOL or WASO, so there is no noise band to compare with.
 
   # --------------------------------------------------------------------------
   # Figure F10: Sleep Duration - Clean vs Flagged (PRE-CORRECTION / AUTO-DETECTION)
@@ -3617,7 +3541,6 @@ cat("  F05  Flag co-occurrence heatmap\n")
 cat("  F06  Error category distribution (auto-detection)\n")
 cat("  F07  Adjacent timestamp gap distribution (raw)\n")
 cat("  F08  Detection outcomes heatmap (synthetic error injection)\n")
-cat("  F09  Thresholds vs Bland-Altman measurement noise\n")
 cat("  F10  Sleep duration distribution (pre-correction / auto-detection)\n")
 cat("  F11  Timing of flagged temporal patterns over the study period\n")
 cat("  F12  Most common error patterns (auto-detection)\n")
@@ -3743,7 +3666,7 @@ if (exists("checkforerrors_summary") && is.list(checkforerrors_summary) && "revi
   "pipeline_cleaning/  cleaning progress and quality control",
   "research_ready/     sleep metrics, substance use, perception",
   "",
-  "Verification artifacts (snapshots, Bland-Altman, audit reports) for",
+  "Verification artifacts (snapshots, audit reports) for",
   "this run live in a SEPARATE, stable directory, not inside this one:",
   sprintf("  %s/", verification_dir),
   "It is not wiped when this directory is rebuilt on the next run.",
@@ -3879,7 +3802,6 @@ generate_appendix_ledger()
   "pipeline_cleaning/F06.png",
   "pipeline_cleaning/F07.png",
   "pipeline_cleaning/F08.png",
-  "pipeline_cleaning/F09.png",
   "pipeline_cleaning/F10.png",
   "pipeline_cleaning/F11.png",
   "pipeline_cleaning/F12.png",

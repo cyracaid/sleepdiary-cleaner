@@ -9,6 +9,9 @@ generate_figure_index <- function(viz_dir) {
   }
   
   out_path <- file.path(viz_dir, "figure_index.png")
+  # Release the thumbnails and the sheet when done; magick keeps them until
+  # the next garbage collection, which a second call in one session may not get.
+  on.exit(gc(FALSE), add = TRUE)
   
   # Registry: (path, tier, caption)
   reg <- rbind(
@@ -21,7 +24,6 @@ generate_figure_index <- function(viz_dir) {
     c("pipeline_cleaning/F06.png",   1, "Error category distribution"),
     c("pipeline_cleaning/F07.png",      2, "Adjacent timestamp gap distribution (raw)"),
     c("pipeline_cleaning/F08.png",   2, "Detection outcomes heatmap"),
-    c("pipeline_cleaning/F09.png",     2, "Threshold vs noise ratio"),
     c("pipeline_cleaning/F16.png",     2, "Participants worth a second look"),
     c("pipeline_cleaning/F10.png", 1, "Pre-correction duration (for before/after comparison)"),
     c("pipeline_cleaning/F11.png",                1, "Timing of flagged temporal patterns (not a defect count -- most were kept unchanged)"),
@@ -61,7 +63,7 @@ generate_figure_index <- function(viz_dir) {
   # RESOLUTION FIX (2026-09-29): 1000px thumbnails halved each source figure
   # (2100px wide) and made the contact sheet unreadable ("糊"). Full width
   # keeps nearly all source resolution; the sheet simply grows.
-  thumb_w   <- 1900L
+  thumb_w   <- getOption("sleepcleanr.figure_index_thumb_w", 1900L)
   cols      <- 2L
   pad       <- 18L
   cap_h     <- 90L

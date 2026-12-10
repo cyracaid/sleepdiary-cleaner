@@ -199,8 +199,7 @@ figure_run_dir <- function(cfg = NULL, data_tag, n_records = NULL) {
 #' Resolve the stable, never-wiped verification directory for a run
 #'
 #' Verification artifacts (S3-vs-legacy snapshot \code{.rds} pairs, the
-#' Markdown verification report, advisory analyses such as Bland-Altman
-#' plots) must survive the *next* pipeline run. The figure run directory
+#' Markdown verification report, advisory analyses) must survive the *next* pipeline run. The figure run directory
 #' returned by \code{\link{figure_run_dir}} does not survive it -- every run
 #' of \code{sleep_visualization.R} deletes and rebuilds that directory from
 #' scratch.

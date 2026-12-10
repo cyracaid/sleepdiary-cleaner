@@ -459,6 +459,10 @@ output:
 # validate_thresholds() -- no recomputation, no reimplementation. See
 # inst/scripts/sleep_visualization.R's Figure 13B/13C/13D comment blocks and
 # 2026-09-04_work_log.md for the full audit trail.
+# Revised 2026-12-10: F09 (threshold_noise) is retired. Its noise band came from
+# two pairs that do not measure the same quantity twice (reported SOL vs the
+# bedtime-to-try-sleep interval; reported WASO vs WASO / awakenings), and the
+# diary has no other measure of either. validate_thresholds() is removed too.
 visualization:
   # Figure F07 (formerly 13B): Adjacent timestamp gap distribution (raw, pre-correction).
   # The 3-6h negative-gap band it highlights is a locked definition (see
@@ -472,10 +476,4 @@ visualization:
   # (prints a warning, doesn't error) if that file isn't present -- e.g. the
   # benchmark harness hasn't been (re-)run in this checkout.
   detection_outcomes:
-    enabled: true
-
-  # Figure F09 (formerly 13D): Cleaning thresholds vs Bland-Altman measurement-noise ratio.
-  # Reuses the .ba_result computed earlier in this script; skips gracefully
-  # if corrected_ema_data wasn't available or validate_thresholds() failed.
-  threshold_noise:
     enabled: true

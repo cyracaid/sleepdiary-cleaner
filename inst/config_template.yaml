@@ -125,7 +125,7 @@ data:
 # VISUALIZATION OPTIONS (optional -- defaults enable all)
 # =============================================================================
 # Revised 2026-09-02: F08/F09 (then called 13C/13D) are back, rebuilt on real data (see
-# inst/config_default.yaml's comment above the same block for the story).
+# inst/config_default.yaml's comment above the same block for the story). F09 retired 2026-12-10.
 # visualization:
 #   # Figure F07: Adjacent timestamp gap distribution (raw, pre-correction).
 #   # The 3-6h band it highlights is a locked definition, not configurable.
@@ -133,9 +133,6 @@ data:
 #     enabled: true
 #   # Figure F08: synthetic error-injection detection-outcome heatmap.
 #   detection_outcomes:
-#     enabled: true
-#   # Figure F09: thresholds vs Bland-Altman measurement-noise ratio.
-#   threshold_noise:
 #     enabled: true
 
 # =============================================================================

@@ -103,9 +103,10 @@ number of input records.
 
 ## Verification folder `verification/<tag>_n<rows>/`
 
-Not wiped when figures are rebuilt. A run writes the Bland-Altman plots of self-reported against
-computed SOL and WASO (`bland_altman_sol.png`, `bland_altman_waso.png`) and `threshold_validation.csv`
-here, replacing the previous copies. Other files in the folder are left as they are.
+Not wiped when figures are rebuilt. It holds verification artifacts such as snapshots and audit
+reports, which are left as they are. Runs before 2026-12-10 also wrote Bland-Altman plots
+(`bland_altman_sol.png`, `bland_altman_waso.png`) and `threshold_validation.csv` here; current runs
+do not, because the diary has no second measure of SOL or WASO to compare with.
 
 ## Before you rerun
 

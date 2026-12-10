@@ -158,7 +158,7 @@ names(stub)
 The corrections are applied in the next run, and the step ledger (section 6)
 counts how many records each step corrected.
 
-## 5. Metrics and a check on the thresholds
+## 5. Metrics and flag standards
 
 The chain ends by computing the standard sleep metrics from the corrected
 times.
@@ -176,30 +176,12 @@ names(labels)
 table(labels$flag_severity)
 ```
 
-The thresholds are choices, so sleepcleanr offers a check that they are not
-tighter than the diary's own noise. `bland_altman()` compares the sleep-onset
-latency a participant reported with the one computed from their timestamps:
-
-```{r bland-altman}
-ba <- bland_altman(cleaned,
-                   reported_col = "duration_totalmin_sol_estimate_am_mincalc",
-                   computed_col = "self_diffcalc_sol_minutes",
-                   label = "SOL (min)")
-round(c(bias = ba$bias, lower = ba$lower_loa, upper = ba$upper_loa), 1)
-plot(ba)
-```
-
-`validate_thresholds()` turns that into a verdict for each threshold in the
-configuration. A threshold well above the 95% limits of agreement is safe; one
-close to them would flag measurement noise:
-
-```{r thresholds}
-validate_thresholds(cleaned, cfg)
-```
-
-The comparison is advisory. Both quantities come from the same self-report, so
-the bias is agreement between two ways of processing one source, not accuracy
-against a device.
+The SOL and WASO severity flags are descriptive: `flag_severity` feeds no
+correction path, so they only send records to human review. The diary has no
+second, independent measure of SOL or WASO to check the thresholds against
+(the sleep-time item is when the person tried to sleep, so the bedtime-to-sleep
+interval is not a SOL). `bland_altman()` is for studies that have one, such as
+actigraphy.
 
 ## 6. The full pipeline
 

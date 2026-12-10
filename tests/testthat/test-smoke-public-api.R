@@ -9,17 +9,10 @@
 
 test_that("bland_altman: computes and prints/plots without error", {
   d <- data.frame(reported = c(10, 20, 15, 18, 12), computed = c(9, 18, 16, 19, 13))
-  ba <- bland_altman(d, "reported", "computed", label = "SOL")
+  ba <- bland_altman(d, "reported", "computed", label = "TST")
   expect_s3_class(ba, "bland_altman")
   expect_invisible(print(ba))
   expect_s3_class(plot(ba), "ggplot")
-})
-
-test_that("validate_thresholds: returns threshold_validation, printable", {
-  d <- data.frame(reported = c(10, 20, 15, 18), computed = c(9, 18, 16, 19))
-  tv <- validate_thresholds(d, cfg = NULL)
-  expect_true(inherits(tv, "threshold_validation"))
-  expect_invisible(print(tv))
 })
 
 test_that("flag_statistical_outliers: flags IQR outliers into iqr_outlier", {
