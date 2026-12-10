@@ -1,6 +1,6 @@
 # sleepcleanr — 验证报告
 
-*由 `validation/render_validation_report.R` 于 2026-12-09
+*由 `validation/render_validation_report.R` 于 2026-12-10
 生成。所有合成数据的数字都直接读自结果 CSV——下文没有手工键入的数字。*
 
 [English](https://cyracaid.github.io/sleepdiary-cleaner/VALIDATION_REPORT.md)
@@ -114,7 +114,7 @@ AUTO_FIX）。
 
 | 指标         | LoA 半宽   | 阈值比      | 结论                                  |
 |--------------|------------|-------------|---------------------------------------|
-| SOL          | ±75.4 分钟 | 1.59 / 0.80 | 处于噪声之内 → 描述性标记，交人工审核 |
+| SOL          | ±74.4 分钟 | 1.61 / 0.81 | 处于噪声之内 → 描述性标记，交人工审核 |
 | WASO         | ±27.3 分钟 | 3.29        | 安全                                  |
 | SE / TST-TIB | —          | —           | 不适用（没有自报配对）                |
 

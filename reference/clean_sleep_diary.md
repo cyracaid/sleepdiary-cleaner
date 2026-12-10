@@ -185,7 +185,7 @@ preview <- clean_sleep_diary(raw, dry_run = TRUE, project_dir = proj)
 #> 
 #> [clean_sleep_diary] No input column matched required field(s): alcohol, caffeine, nap, time_awake_ampm, time_bed_ampm, time_getup_ampm, time_sleep_ampm, waso_count
 #> 
-#> [dry_run] Stopped after config resolution. Wrote /tmp/RtmpvSLw38/sleepcleanr_dry_run/output/dry_run_manifest.json (no data written).
+#> [dry_run] Stopped after config resolution. Wrote /tmp/Rtmpd9lwG0/sleepcleanr_dry_run/output/dry_run_manifest.json (no data written).
 head(preview$guesses$decisions)
 #> NULL
 names(preview)
