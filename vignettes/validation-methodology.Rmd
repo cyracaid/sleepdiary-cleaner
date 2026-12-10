@@ -2,8 +2,8 @@
 title: "Validation Methodology"
 description: >
   How the sleepcleanr cleaning pipeline is validated: the 9-step chain from
-  clean-input specificity through injected-error benchmarks, Bland-Altman
-  measurement characterization, real-data audit, and multiverse robustness.
+  clean-input specificity through injected-error benchmarks, real-data audit,
+  and multiverse robustness (the Bland-Altman step is retired).
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Validation Methodology}
@@ -78,9 +78,8 @@ deliberately independent of the others.
            found & guarded (v1.4.3)
                      │
                      ▼
-  Step 5.5: Bland-Altman (3 analyses) ── SOL ±75-min noise band
-           → SOL flags INSIDE NOISE (descriptive, routed to human);
-           WASO 3.3× above noise (SAFE)
+  Step 5.5: Bland-Altman ── retired (2026-12-10): the diary has
+           no second measure of SOL or WASO
                      │
                      ▼
   Step 6: Report-only audit ── 0 AUTO_FIX, 1048 FLAG
@@ -263,46 +262,33 @@ pipeline changed, not because the comparison did. [[not re-run since 2026-12-09 
 real data, with a redundant-channel yardstick that needs no synthetic
 standard. The one bad rule was found *by this step* and guarded. [[not re-run since 2026-12-09 benchmark change]]
 
-## Step 5.5 — How noisy is the self-report itself? (Bland-Altman, three analyses)
+## Step 5.5 — Bland-Altman (retired)
 
-**What we do.** Ask a different question from Step 5: not "do corrections
-improve values?" but "how much do the two self-report measures of the same
-construct disagree in the first place?" This is *measurement characterization*
-— it quantifies the noise floor that any threshold must be judged against.
-Three analyses, all from `bland_altman()` on real data (13,990 rows):
+Earlier versions of this step compared two "reports" of the same night with
+`bland_altman()` and read the half-width of the 95% limits of agreement as the
+diary's reporting noise: reported SOL against the bedtime-to-sleep-time
+interval, and reported WASO against the average length of an awakening. The
+SOL thresholds (60/120 min) fell inside that band and the WASO threshold was
+3.3 times outside it.
 
-| # | Analysis | Inputs (reported vs computed) | Output |
-|---|---|---|---|
-| A1 | **SOL Bland-Altman** | self-reported SOL vs computed SOL | bias, **95% limits of agreement**, half-width, % outside, proportional-bias p |
-| A2 | **WASO Bland-Altman** | self-reported WASO vs computed WASO | same as A1 |
-| A3 | **Threshold vs noise ratio** | each flag threshold ÷ its metric's **limits of agreement half-width** | per-threshold verdict: CONSERVATIVE / SAFE / BORDERLINE / INSIDE NOISE |
+Neither pair measures the same quantity twice, so the step is no longer used
+(2026-12-10):
 
-**Result.** [[not re-run since 2026-12-09 benchmark change]]
+- The sleep-time item asks when the participant **tried** to go to sleep. SOL
+  follows that time (Carney et al., 2012), and the interval from bedtime to it
+  is a different span. Their difference is not reporting noise.
+- The average awakening length is the reported WASO divided by the number of
+  awakenings. It is computed from the reported WASO, so it is not an
+  independent value; the difference is zero after one awakening and grows with
+  the count.
 
-| | Bias | **Limits of agreement half-width** | Threshold | Ratio | Verdict |
-|---|---|---|---|---|---|
-| A1 SOL | +13.2 min | **74.4 min** | excessive 120 min | 1.61 | ⚠️ INSIDE NOISE |
-| A1 SOL | — | 74.4 min | high severity 60 min | 0.81 | ⚠️⚠️ INSIDE NOISE |
-| A2 WASO | small | **27.3 min** | high severity 90 min | 3.29 | ✅ SAFE |
-| A3 | — | — | SE poor (70%) | — | N/A (no self-report pair) |
-| A3 | — | — | TST/TIB ratio | — | N/A (no self-report pair) |
-
-**What this means (read carefully — this is a finding, not a bug).** [[not re-run since 2026-12-09 benchmark change]]
-
-1. Computed and reported SOL differ by up to **±75 min** — a quantified
-   perception-bias estimate, and a publishable finding on its own.
-2. SOL flag thresholds (60/120 min) sit **inside** that noise band, so a
-   "high SOL" flag cannot distinguish a real long SOL from ordinary reporting
-   disagreement. This does **not** corrupt data: `flag_severity` is a
-   descriptive column that feeds no correction path (verified in code). SOL
-   flags are therefore **descriptive indicators routed to human review**, not
-   automated error signals.
-3. WASO thresholds clear the noise floor by **3.3×** — safe.
-4. SE and TST/TIB have no self-report counterpart, so they cannot be
-   Bland-Altman validated; stated explicitly rather than implied.
-5. **Limits of agreement bound *consistency*, never *accuracy*** — do not cite them as criterion
-   validity (that would require actigraphy / **polysomnography (PSG, sleep-lab gold standard)**, which this **ecological momentary assessment (EMA)-only** dataset
-   lacks).
+The diary has no second measure of SOL or WASO, so there is no noise band to
+judge these thresholds against. The SOL and WASO severity flags stay
+descriptive for a different reason: `flag_severity` feeds no correction path
+(verified in code), so the flags only route records to human review.
+`bland_altman()` remains in the package for studies that do have a second
+measure, such as actigraphy. Limits of agreement bound *consistency*, never
+*accuracy*.
 
 ## Step 6 — What does the pipeline find in real data? (audit, 13,990 rows)
 
@@ -430,10 +416,10 @@ single known-weak family disclosed rather than hidden.
    be a real event — illness, shift work — so it flags for a human and never
    auto-fixes). In the main run 257 of 310 injected spikes were flagged; the
    other 53 ended with a wrong value and no flag, and count as misses.
-2. **SOL flag thresholds sit inside the ±75-min Bland-Altman noise band** of
-   self-reported SOL — SOL flags are descriptive indicators routed to human
-   review, not automated error signals (verified in code: `flag_severity` feeds
-   no correction path). WASO thresholds clear the noise floor by 3.3×. [[not re-run since 2026-12-09 benchmark change]]
+2. **SOL and WASO thresholds have no measurement-noise check.** The diary has
+   no second measure of either (Step 5.5). Their flags are descriptive
+   indicators routed to human review, not automated error signals (verified in
+   code: `flag_severity` feeds no correction path).
 3. **Ablation recall uses a flag-based definition** (auto-corrected records never
    enter the flag queue, so disabling a fixing rule inflates the flag count) —
    the ablation table is reported as supplementary with a footnote; the primary
@@ -452,7 +438,7 @@ Step 4  Controls ── no_cleaning 0 / naive_rule 0.657 / pipeline 0.988
 REAL-DATA TIER (13,990 rows, 237 participants) [[not re-run since 2026-12-09 benchmark change]]
 ──────────────────────────────
 Step 5  Redundant-channel ── 80/81 corrections improve (98.8%)
-Step 5.5  Bland-Altman ── SOL ±75-min noise band; WASO 3.3× above noise
+Step 5.5  Bland-Altman ── retired: no second measure of SOL or WASO
 Step 6  Report-only audit (v1.4.5) ── 0 AUTO_FIX, 1,048 FLAG
 Step 7  Human co-review ── 64–89% agreement
 

@@ -45,7 +45,7 @@ None of the 6,650 clean records was altered. The pipeline corrected directly in 
 
 ## Table S3. Supplementary figures: paper number and pipeline file
 
-The pipeline writes all 37 figures into `latest_visualization_<tag>_n<rows>/`. Figures that come from the study data are not committed to the repository.
+The pipeline writes all 36 figures into `latest_visualization_<tag>_n<rows>/`. Figures that come from the study data are not committed to the repository.
 
 | Paper number | F number | Shows | File |
 |---|---|---|---|
@@ -56,23 +56,22 @@ The pipeline writes all 37 figures into `latest_visualization_<tag>_n<rows>/`. F
 | Figure S5 | F06 | Error Category Distribution | `pipeline_cleaning/F06.png` |
 | Figure S6 | F07 | Adjacent Timestamp Gaps | `pipeline_cleaning/F07.png` |
 | Figure S7 | F08 | Detection Outcomes Heatmap | `pipeline_cleaning/F08.png` |
-| Figure S8 | F09 | Threshold vs Measurement Noise | `pipeline_cleaning/F09.png` |
-| Figure S9 | F10 | Sleep Duration Pre-Correction | `pipeline_cleaning/F10.png` |
-| Figure S10 | F11 | Error Timeline | `pipeline_cleaning/F11.png` |
-| Figure S11 | F12 | Common Error Patterns | `pipeline_cleaning/F12.png` |
-| Figure S12 | F13 | Top Participants by Flag Rate | `pipeline_cleaning/F13.png` |
-| Figure S13 | F14 | Auto-Detected Dashboard | `pipeline_cleaning/F14.png` |
-| Figure S14 | F15 | Step Flag Ledger | `pipeline_cleaning/F15.png` |
-| Figure S15 | F16 | Participants Worth a Second Look | `pipeline_cleaning/F16.png` |
-| Figure S16 | F31 | Substance Use Availability | `research_ready/F31.png` |
-| Figure S17 | F32 | Substance Use Value Distribution | `research_ready/F32.png` |
-| Figure S18 | F33 | Caffeine Consumption | `research_ready/F33.png` |
-| Figure S19 | F34 | Alcohol Consumption | `research_ready/F34.png` |
-| Figure S20 | F17 | Out-of-Order Nights, by Mechanism | `pipeline_cleaning/F17.png` |
-| Figure S21 | F18 | Clock-Time Rule Outcomes (SOL / WASO) | `pipeline_cleaning/F18.png` |
-| Figure S22 | F19 | SOL Clock-Like Entries vs Own Times | `pipeline_cleaning/F19.png` |
-| Figure S23 | F20 | Reversal Forms in a Synthetic Test | `pipeline_cleaning/F20.png` |
-| Figure S24 | F21 | Out-of-Order Nights, Before and After | `pipeline_cleaning/F21.png` |
+| Figure S8 | F10 | Sleep Duration Pre-Correction | `pipeline_cleaning/F10.png` |
+| Figure S9 | F11 | Error Timeline | `pipeline_cleaning/F11.png` |
+| Figure S10 | F12 | Common Error Patterns | `pipeline_cleaning/F12.png` |
+| Figure S11 | F13 | Top Participants by Flag Rate | `pipeline_cleaning/F13.png` |
+| Figure S12 | F14 | Auto-Detected Dashboard | `pipeline_cleaning/F14.png` |
+| Figure S13 | F15 | Step Flag Ledger | `pipeline_cleaning/F15.png` |
+| Figure S14 | F16 | Participants Worth a Second Look | `pipeline_cleaning/F16.png` |
+| Figure S15 | F31 | Substance Use Availability | `research_ready/F31.png` |
+| Figure S16 | F32 | Substance Use Value Distribution | `research_ready/F32.png` |
+| Figure S17 | F33 | Caffeine Consumption | `research_ready/F33.png` |
+| Figure S18 | F34 | Alcohol Consumption | `research_ready/F34.png` |
+| Figure S19 | F17 | Out-of-Order Nights, by Mechanism | `pipeline_cleaning/F17.png` |
+| Figure S20 | F18 | Clock-Time Rule Outcomes (SOL / WASO) | `pipeline_cleaning/F18.png` |
+| Figure S21 | F19 | SOL Clock-Like Entries vs Own Times | `pipeline_cleaning/F19.png` |
+| Figure S22 | F20 | Reversal Forms in a Synthetic Test | `pipeline_cleaning/F20.png` |
+| Figure S23 | F21 | Out-of-Order Nights, Before and After | `pipeline_cleaning/F21.png` |
 
 ## Table S4. Figures in the main text
 

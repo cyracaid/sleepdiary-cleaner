@@ -162,8 +162,8 @@ r <- c(r, paste0("| ", syn, " | ", T("4. Controls", "4. 对照"), " | no_cleanin
   " / pipeline ", fmt(ctrl$recall[ctrl$condition == "pipeline"]), " |"))
 r <- c(r, T(paste0("| ", real, " | 5. Redundant-channel | 80/81 corrections improved (98.8%); 1 bad rule found & guarded (v1.4.3) |"),
             paste0("| ", real, " | 5. 冗余通道 | 80/81 条修正使数据更好（98.8%）；发现 1 条有问题的规则并加了守卫（v1.4.3） |")))
-r <- c(r, T(paste0("| ", real, " | 5.5 Bland-Altman | SOL ±75-min noise band → SOL flags INSIDE NOISE (descriptive, human); WASO 3.3× SAFE |"),
-            paste0("| ", real, " | 5.5 Bland-Altman | SOL 噪声带 ±75 分钟 → SOL 标记处于噪声之内（仅描述性，交人工）；WASO 高出噪声 3.3 倍，安全 |")))
+r <- c(r, T(paste0("| ", real, " | 5.5 Bland-Altman | Not used: the diary has no second, independent measure of SOL or WASO (see below) |"),
+            paste0("| ", real, " | 5.5 Bland-Altman | 不使用：日记里 SOL 和 WASO 都没有第二个独立的测量（见下） |")))
 if (audit_avail)
   r <- c(r, T(paste0("| ", real, " | 6. Report-only audit | 0 AUTO_FIX, ", n_flag, " FLAG (", n_m4, " window violations, ", n_m1, " order violations) |"),
               paste0("| ", real, " | 6. 只报告审计 | 0 AUTO_FIX，", n_flag, " FLAG（", n_m4, " 条窗口违规，", n_m1, " 条顺序违规） |")))
@@ -261,14 +261,10 @@ if (audit_avail) {
   r <- c(r, "")
 }
 
-# 5. Bland-Altman
-r <- c(r, T("## Bland-Altman measurement characterization", "## Bland-Altman 测量特性"), "")
-r <- c(r, T("| Metric | LoA half-width | Threshold ratio | Verdict |", "| 指标 | LoA 半宽 | 阈值比 | 结论 |"), "|---|---|---|---|")
-r <- c(r, T("| SOL | ±74.4 min | 1.61 / 0.81 | INSIDE NOISE → descriptive flags, human review |", "| SOL | ±74.4 分钟 | 1.61 / 0.81 | 处于噪声之内 → 描述性标记，交人工审核 |"))
-r <- c(r, T("| WASO | ±27.3 min | 3.29 | SAFE |", "| WASO | ±27.3 分钟 | 3.29 | 安全 |"))
-r <- c(r, T("| SE / TST-TIB | — | — | N/A (no self-report pair) |", "| SE / TST-TIB | — | — | 不适用（没有自报配对） |"))
-r <- c(r, "", T("SOL thresholds sit inside the reporting-noise band; SOL flags are descriptive indicators routed to human review, not automated error signals (verified: `flag_severity` feeds no correction path).",
-                "SOL 阈值落在自报噪声带之内；SOL 标记是交人工审核的描述性指标，不是自动的错误信号（已验证：`flag_severity` 不进入任何修正路径）。"), "")
+# 5. Bland-Altman (retired 2026-12-10)
+r <- c(r, T("## Bland-Altman: not used", "## Bland-Altman：不使用"), "")
+r <- c(r, T("Earlier versions compared reported SOL with the bedtime-to-sleep-time interval, and reported WASO with the average awakening length, and read the half-width of the limits of agreement as reporting noise. Neither pair measures the same quantity twice. The sleep-time item asks when the participant tried to go to sleep, so SOL follows that time and the interval before it is a different span; the average awakening length is the reported WASO divided by the number of awakenings, so it is not an independent value. The diary has no second measure of SOL or WASO, so there is no noise band to compare the thresholds with. SOL and WASO severity flags remain descriptive for a different reason: `flag_severity` feeds no correction path, so they only route records to human review.",
+            "早先的版本把自报 SOL 跟上床到睡觉时间的间隔比，把自报 WASO 跟平均每次夜醒的时长比，并把一致性界限的半宽当作报告噪声。这两对都不是对同一个量的两次测量。睡觉时间这一题问的是参与者开始尝试入睡的时间，SOL 在这个时间之后，之前那段间隔是另一段时间；平均夜醒时长是自报 WASO 除以夜醒次数，不是独立的值。日记里 SOL 和 WASO 都没有第二个测量，所以没有可以拿阈值去比的噪声带。SOL 和 WASO 的严重度标记仍然只是描述性的，理由另有其在：`flag_severity` 不进入任何修正路径，这些标记只把记录送去人工审核。"), "")
 
 # 6. Multiverse
 r <- c(r, T("## Multiverse, downstream sensitivity, seeds", "## Multiverse、下游敏感性、随机种子"), "")
@@ -337,8 +333,8 @@ r <- c(r, T("## Honest caveats", "## 诚实的注意事项"), "")
 spk_rng <- sprintf("%.3f–%.3f", min(seed$cross_participant_spike), max(seed$cross_participant_spike))
 r <- c(r, T(paste0("1. **cross_participant_spike is the weakest family** — L1 ", spk_rng, " across seeds, value-correct 0 by design (audit-only: a spike may be real)."),
             paste0("1. **cross_participant_spike 是最弱的一族**——各种子下 L1 为 ", spk_rng, "，值正确率按设计为 0（仅用于审计：尖峰可能是真的）。")))
-r <- c(r, T("2. **SOL thresholds sit inside the ±75-min Bland-Altman noise band** — SOL flags are descriptive, routed to human review; never cited as accuracy.",
-            "2. **SOL 阈值落在 ±75 分钟的 Bland-Altman 噪声带之内**——SOL 标记是描述性的，交人工审核；绝不引作准确性。"))
+r <- c(r, T("2. **SOL and WASO thresholds have no measurement-noise check** — the diary has no second measure of either; their flags are descriptive and only route records to human review.",
+            "2. **SOL 和 WASO 的阈值没有测量噪声可以对照**——日记里两者都没有第二个测量；它们的标记只是描述性的，只把记录送去人工审核。"))
 r <- c(r, T("3. **Ablation recall uses a flag-based definition** (AUTO_FIXed records never enter the flag queue) — reported as supplementary; primary evidence is the multiverse variance decomposition.",
             "3. **消融召回率使用基于标记的定义**（被 AUTO_FIX 的记录从不进入标记队列）——作为补充报告；主要证据是 multiverse 方差分解。"))
 r <- c(r, "")

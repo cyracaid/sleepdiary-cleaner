@@ -28,7 +28,7 @@ This is a deliberate design choice, not incomplete cleaning.
 | Synthetic | 3. Detection vs value-correctness | L1/L3 gap, e.g. ampm_swap L1 1.0 / L3 0.565 (uncertain restorations → human) |
 | Synthetic | 4. Controls | no_cleaning 0.000 / naive_rule 0.657 / pipeline 0.988 |
 | Real | 5. Redundant-channel | 80/81 corrections improved (98.8%); 1 bad rule found & guarded (v1.4.3) |
-| Real | 5.5 Bland-Altman | SOL ±75-min noise band → SOL flags INSIDE NOISE (descriptive, human); WASO 3.3× SAFE |
+| Real | 5.5 Bland-Altman | Not used: the diary has no second, independent measure of SOL or WASO (see below) |
 | Real | 6. Report-only audit | 0 AUTO_FIX, 1048 FLAG (922 window violations, 140 order violations) |
 | Real | 7. Co-review agreement | 64.0% (n=75) / 89.2% (n=37), not κ |
 | Robustness | 8. Multiverse + downstream + seeds | D2 = 47% of variation; mean TST moves -9 to +3 min across specs, SOL sensitive; recall stable 0.988–0.991 |
@@ -95,15 +95,9 @@ Of the 56 reviewed records, **50 were KEPT as written** (self-reported SOL excee
 
 The dominant outcome is KEEP: a plausible large SOL is left untouched even when it exceeds the timestamp window, because removing it would bias the sleep–affect associations the pipeline exists to serve.
 
-## Bland-Altman measurement characterization
+## Bland-Altman: not used
 
-| Metric | LoA half-width | Threshold ratio | Verdict |
-|---|---|---|---|
-| SOL | ±74.4 min | 1.61 / 0.81 | INSIDE NOISE → descriptive flags, human review |
-| WASO | ±27.3 min | 3.29 | SAFE |
-| SE / TST-TIB | — | — | N/A (no self-report pair) |
-
-SOL thresholds sit inside the reporting-noise band; SOL flags are descriptive indicators routed to human review, not automated error signals (verified: `flag_severity` feeds no correction path).
+Earlier versions compared reported SOL with the bedtime-to-sleep-time interval, and reported WASO with the average awakening length, and read the half-width of the limits of agreement as reporting noise. Neither pair measures the same quantity twice. The sleep-time item asks when the participant tried to go to sleep, so SOL follows that time and the interval before it is a different span; the average awakening length is the reported WASO divided by the number of awakenings, so it is not an independent value. The diary has no second measure of SOL or WASO, so there is no noise band to compare the thresholds with. SOL and WASO severity flags remain descriptive for a different reason: `flag_severity` feeds no correction path, so they only route records to human review.
 
 ## Multiverse, downstream sensitivity, seeds
 
@@ -162,7 +156,7 @@ Reported as co-review agreement, not Cohen's κ — the review was collaborative
 ## Honest caveats
 
 1. **cross_participant_spike is the weakest family** — L1 0.829–0.867 across seeds, value-correct 0 by design (audit-only: a spike may be real).
-2. **SOL thresholds sit inside the ±75-min Bland-Altman noise band** — SOL flags are descriptive, routed to human review; never cited as accuracy.
+2. **SOL and WASO thresholds have no measurement-noise check** — the diary has no second measure of either; their flags are descriptive and only route records to human review.
 3. **Ablation recall uses a flag-based definition** (AUTO_FIXed records never enter the flag queue) — reported as supplementary; primary evidence is the multiverse variance decomposition.
 
 4. **Operating-point analysis is synthetic-only** — real data has no ground truth, so recall is undefined there (the real-data spec curve measures downstream means only, which cannot move: n_flagged = 0 under every spec). The plateau verdict holds on the synthetic benchmark; real-world threshold choice should be re-checked on external data.
