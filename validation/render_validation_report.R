@@ -264,7 +264,7 @@ if (audit_avail) {
 # 5. Bland-Altman
 r <- c(r, T("## Bland-Altman measurement characterization", "## Bland-Altman 测量特性"), "")
 r <- c(r, T("| Metric | LoA half-width | Threshold ratio | Verdict |", "| 指标 | LoA 半宽 | 阈值比 | 结论 |"), "|---|---|---|---|")
-r <- c(r, T("| SOL | ±75.4 min | 1.59 / 0.80 | INSIDE NOISE → descriptive flags, human review |", "| SOL | ±75.4 分钟 | 1.59 / 0.80 | 处于噪声之内 → 描述性标记，交人工审核 |"))
+r <- c(r, T("| SOL | ±74.4 min | 1.61 / 0.81 | INSIDE NOISE → descriptive flags, human review |", "| SOL | ±74.4 分钟 | 1.61 / 0.81 | 处于噪声之内 → 描述性标记，交人工审核 |"))
 r <- c(r, T("| WASO | ±27.3 min | 3.29 | SAFE |", "| WASO | ±27.3 分钟 | 3.29 | 安全 |"))
 r <- c(r, T("| SE / TST-TIB | — | — | N/A (no self-report pair) |", "| SE / TST-TIB | — | — | 不适用（没有自报配对） |"))
 r <- c(r, "", T("SOL thresholds sit inside the reporting-noise band; SOL flags are descriptive indicators routed to human review, not automated error signals (verified: `flag_severity` feeds no correction path).",
