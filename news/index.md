@@ -43,6 +43,24 @@
   `sleeponset_selfreport_ts`. Only the column dictionary changed; column
   names and order are the same.
 
+### Removed
+
+- `validate_thresholds()` and its `print`/`plot` methods, the
+  Bland-Altman plots and `threshold_validation.csv` written to the
+  verification folder, and Figure F09 (thresholds vs Bland-Altman noise;
+  Supplement Figure S8). They compared reported SOL with the
+  bedtime-to-sleep-time interval and reported WASO with the average
+  awakening length (WASO divided by the number of awakenings). Neither
+  pair measures the same quantity twice, and the diary has no second
+  measure of SOL or WASO, so there is no noise band to judge the
+  thresholds against. The `visualization.threshold_noise` key is gone; a
+  config that still sets it is ignored. There are now 36 figures (20
+  pipeline-cleaning, 16 research-ready); F-numbers of the other figures
+  are unchanged, and Supplement figures S9-S24 become S8-S23.
+  [`bland_altman()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/bland_altman.md)
+  stays, for studies with a second measure such as actigraphy; its
+  example now uses one.
+
 ### Validation
 
 - The synthetic benchmark no longer injects `sol_window_contradiction`

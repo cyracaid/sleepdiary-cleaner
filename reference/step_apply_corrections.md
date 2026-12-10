@@ -97,7 +97,7 @@ x <- step_apply_corrections(x, data.frame(), data.frame())
 setwd(owd)
 x
 #> <sleep_diary> after step 6 (Manual corrections)
-#>   280 records x 92 columns  |  33 ms
+#>   280 records x 92 columns  |  24 ms
 #>   new columns: manually_corrected, time_bed_manual, time_sleep_manual, time_awake_manual (+20 more)
 #>   chain: 4 step(s) recorded
 x$step$label

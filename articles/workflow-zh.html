@@ -257,7 +257,7 @@ AM，这是自填日记容易出现的那种笔误。原始对象不会被修改
 节）会统计每一步修正了多少条记录。</p>
 </div>
 <div class="section level2">
-<h2 id="指标以及对阈值的检验">5. 指标，以及对阈值的检验<a class="anchor" aria-label="anchor" href="#%E6%8C%87%E6%A0%87%E4%BB%A5%E5%8F%8A%E5%AF%B9%E9%98%88%E5%80%BC%E7%9A%84%E6%A3%80%E9%AA%8C"></a>
+<h2 id="指标与标记标准">5. 指标与标记标准<a class="anchor" aria-label="anchor" href="#%E6%8C%87%E6%A0%87%E4%B8%8E%E6%A0%87%E8%AE%B0%E6%A0%87%E5%87%86"></a>
 </h2>
 <p>清洗链最后用修正后的时间算出标准睡眠指标。</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
@@ -282,45 +282,11 @@ AM，这是自填日记容易出现的那种笔误。原始对象不会被修改
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;                   Clean Major issues (2+ flags)   Minor issues (1 flag) </span></span>
 <span><span class="co">#&gt;                     240                       8                      32</span></span></code></pre></div>
-<p>阈值是人为选定的，所以 sleepcleanr
-提供一项检验，确认它们没有比日记自身的噪声更严。<code><a href="../reference/bland_altman.html">bland_altman()</a></code>
-把被试自己报告的入睡潜伏期和由时间戳算出的入睡潜伏期做比较：</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ba</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bland_altman.html">bland_altman</a></span><span class="op">(</span><span class="va">cleaned</span>,</span>
-<span>                   reported_col <span class="op">=</span> <span class="st">"duration_totalmin_sol_estimate_am_mincalc"</span>,</span>
-<span>                   computed_col <span class="op">=</span> <span class="st">"self_diffcalc_sol_minutes"</span>,</span>
-<span>                   label <span class="op">=</span> <span class="st">"SOL (min)"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>bias <span class="op">=</span> <span class="va">ba</span><span class="op">$</span><span class="va">bias</span>, lower <span class="op">=</span> <span class="va">ba</span><span class="op">$</span><span class="va">lower_loa</span>, upper <span class="op">=</span> <span class="va">ba</span><span class="op">$</span><span class="va">upper_loa</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt;  bias lower upper </span></span>
-<span><span class="co">#&gt;   0.5 -17.3  18.2</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ba</span><span class="op">)</span></span></code></pre></div>
-<p><img src="workflow-zh_files/figure-html/bland-altman-1.png" class="r-plt" alt="" width="624"></p>
-<p><code><a href="../reference/validate_thresholds.html">validate_thresholds()</a></code>
-把这个比较变成配置里每个阈值的结论。远高于 95%
-一致性界限的阈值是安全的；贴近界限的阈值会把测量噪声也标出来：</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/validate_thresholds.html">validate_thresholds</a></span><span class="op">(</span><span class="va">cleaned</span>, <span class="va">cfg</span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; === Threshold Validation via Bland-Altman ===</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;    Bland-Altman threshold validation summary </span></span>
-<span><span class="co">#&gt;    -------------------------------------------------- </span></span>
-<span><span class="co">#&gt;    SOL BA:  bias +0.5 min,  95% LoA [-17.3, +18.2],  half-width 17.8 min,  n = 260 </span></span>
-<span><span class="co">#&gt;    WASO BA: bias -12.9 min, 95% LoA [-42.2, +16.4], half-width 29.3 min, n = 257 </span></span>
-<span><span class="co">#&gt;    -------------------------------------------------- </span></span>
-<span><span class="co">#&gt;    Rule: threshold / half-width &gt;= 3 means safe (above measurement noise). </span></span>
-<span><span class="co">#&gt;    SE and ratio thresholds have no self-report counterpart and are shown </span></span>
-<span><span class="co">#&gt;    for completeness but cannot be validated by Bland-Altman alone. </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   Threshold                      Value    LoA HW   Ratio   Assessment</span></span>
-<span><span class="co">#&gt; -----------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt;   SOL excessive (error)         120 min  17.8 min    6.8x   CONSERVATIVE -- flags only extreme outliers</span></span>
-<span><span class="co">#&gt;   SOL high (severity)            60 min  17.8 min    3.4x   SAFE -- well above measurement noise</span></span>
-<span><span class="co">#&gt;   WASO high (severity)           90 min  29.3 min    3.1x   SAFE -- well above measurement noise</span></span>
-<span><span class="co">#&gt;   SE poor (severity)             70 %          --      --   N/A -- no BA data</span></span>
-<span><span class="co">#&gt;   TST/TIB ratio min            0.50 ratio        --      --   N/A -- no BA data</span></span>
-<span><span class="co">#&gt;   TST/TIB ratio max            1.00 ratio        --      --   N/A -- no BA data</span></span></code></pre></div>
-<p>这个比较只作参考。两个量来自同一份自我报告，所以偏差反映的是对同一来源的两种处理方式之间的一致程度，不是相对于仪器的准确度。</p>
+<p>SOL 和 WASO 的严重度标记只是描述性的：<code>flag_severity</code>
+不进入任何修正路径，这些标记只把记录送去人工审核。日记里 SOL 和 WASO
+都没有第二个独立的测量可以用来检验阈值（睡觉时间这一题问的是开始尝试入睡的时间，所以上床到睡觉的间隔不是
+SOL）。<code><a href="../reference/bland_altman.html">bland_altman()</a></code>
+留给有第二个测量的研究，例如活动记录仪。</p>
 </div>
 <div class="section level2">
 <h2 id="完整管线">6. 完整管线<a class="anchor" aria-label="anchor" href="#%E5%AE%8C%E6%95%B4%E7%AE%A1%E7%BA%BF"></a>
@@ -328,7 +294,7 @@ AM，这是自填日记容易出现的那种笔误。原始对象不会被修改
 <p>清洗链只覆盖”数据进、数据出”的部分。<code><a href="../reference/run_pipeline.html">run_pipeline()</a></code>
 还加上了读取数据、生成审查工作表、自动检测步骤、跨被试检查、图表和交付数据集。<code><a href="../reference/run_synthetic_demo.html">run_synthetic_demo()</a></code>
 在你指定的目录里用自带数据运行它（约需 20 秒）：</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">proj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">scratch</span>, <span class="st">"project"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">proj</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">ok</span> <span class="op">&lt;-</span> <span class="fu">quiet</span><span class="op">(</span><span class="fu"><a href="../reference/run_synthetic_demo.html">run_synthetic_demo</a></span><span class="op">(</span>project_dir <span class="op">=</span> <span class="va">proj</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
@@ -340,7 +306,7 @@ AM，这是自填日记容易出现的那种笔误。原始对象不会被修改
 <span><span class="co">#&gt;  [9] "corrected_ema_data.rds"             "correction_status_final.csv"</span></span></code></pre></div>
 <p>最近一次运行的结果保存在包里，不在你的全局环境中，<code><a href="../reference/pipeline_results.html">pipeline_results()</a></code>
 把它们取回：</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pipeline_results.html">pipeline_results</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "corrected_ema_data"     "review_output"          "checkforerrors_summary"</span></span>
@@ -349,7 +315,7 @@ AM，这是自填日记容易出现的那种笔误。原始对象不会被修改
 <span><span class="co">#&gt; [1] 280 112</span></span></code></pre></div>
 <p><code><a href="../reference/review_verdict.html">review_verdict()</a></code>
 回答审查者最先问的问题：人工审查完成了吗？它把仍需审查的记录数与配置里的上限比较：</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/review_verdict.html">review_verdict</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Review DONE (done when needs_review &lt;= 0)</span></span>
 <span><span class="co">#&gt;   needs_review      0</span></span>
@@ -357,7 +323,7 @@ AM，这是自填日记容易出现的那种笔误。原始对象不会被修改
 <span><span class="co">#&gt;   incorporated      0</span></span>
 <span><span class="co">#&gt;   Manual corrections were not applied in this run: nothing could be incorporated.</span></span></code></pre></div>
 <p>步骤台账记录了每一步之后各类别有多少晚。要说明管线对数据做了什么、顺序如何时，就看这里：</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ledger</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_step_ledger_wide.html">get_step_ledger_wide</a></span><span class="op">(</span><span class="st">"data_category"</span><span class="op">)</span></span>
 <span><span class="va">ledger</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">ledger</span><span class="op">$</span><span class="va">skipped_na</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"step_id"</span>, <span class="st">"label"</span>, <span class="st">"clean"</span>, <span class="st">"equal_time_ok"</span>,</span>
 <span>                                    <span class="st">"error"</span>, <span class="st">"skipped_na"</span><span class="op">)</span><span class="op">]</span></span>
@@ -372,7 +338,7 @@ AM，这是自填日记容易出现的那种笔误。原始对象不会被修改
 <span><span class="co">#&gt; 254     8.5 Cross-participant check     0           266     0         14</span></span></code></pre></div>
 <p>流程图为方法部分总结同一次运行，它同时保存在项目目录的
 <code>figures/</code> 下：</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">in_dir</span><span class="op">(</span><span class="va">proj</span>, <span class="fu">quiet</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="../reference/figure_pipeline_workflow.html">figure_pipeline_workflow</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="workflow-zh_files/figure-html/figure-1.png" class="r-plt" alt="" width="720"><img src="workflow-zh_files/figure-html/figure-2.png" class="r-plt" alt="" width="720"></p>
 </div>

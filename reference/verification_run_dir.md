@@ -1,8 +1,8 @@
 # Resolve the stable, never-wiped verification directory for a run
 
 Verification artifacts (S3-vs-legacy snapshot `.rds` pairs, the Markdown
-verification report, advisory analyses such as Bland-Altman plots) must
-survive the \*next\* pipeline run. The figure run directory returned by
+verification report, advisory analyses) must survive the \*next\*
+pipeline run. The figure run directory returned by
 [`figure_run_dir`](https://cyracaid.github.io/sleepdiary-cleaner/reference/figure_run_dir.md)
 does not survive it – every run of `sleep_visualization.R` deletes and
 rebuilds that directory from scratch.

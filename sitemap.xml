@@ -86,11 +86,9 @@
 <url><loc>https://cyracaid.github.io/sleepdiary-cleaner/reference/pipeline_steps.html</loc></url>
 <url><loc>https://cyracaid.github.io/sleepdiary-cleaner/reference/plot.bland_altman.html</loc></url>
 <url><loc>https://cyracaid.github.io/sleepdiary-cleaner/reference/plot.sleep_diary.html</loc></url>
-<url><loc>https://cyracaid.github.io/sleepdiary-cleaner/reference/plot.threshold_validation.html</loc></url>
 <url><loc>https://cyracaid.github.io/sleepdiary-cleaner/reference/print.bland_altman.html</loc></url>
 <url><loc>https://cyracaid.github.io/sleepdiary-cleaner/reference/print.sleep_diary.html</loc></url>
 <url><loc>https://cyracaid.github.io/sleepdiary-cleaner/reference/print.summary.sleep_diary.html</loc></url>
-<url><loc>https://cyracaid.github.io/sleepdiary-cleaner/reference/print.threshold_validation.html</loc></url>
 <url><loc>https://cyracaid.github.io/sleepdiary-cleaner/reference/resolve_data_tag.html</loc></url>
 <url><loc>https://cyracaid.github.io/sleepdiary-cleaner/reference/reversal_summary.html</loc></url>
 <url><loc>https://cyracaid.github.io/sleepdiary-cleaner/reference/review_rules.html</loc></url>
@@ -120,7 +118,6 @@
 <url><loc>https://cyracaid.github.io/sleepdiary-cleaner/reference/validate_no_r_code_in_paths.html</loc></url>
 <url><loc>https://cyracaid.github.io/sleepdiary-cleaner/reference/validate_schema.html</loc></url>
 <url><loc>https://cyracaid.github.io/sleepdiary-cleaner/reference/validate_sleep_diary.html</loc></url>
-<url><loc>https://cyracaid.github.io/sleepdiary-cleaner/reference/validate_thresholds.html</loc></url>
 <url><loc>https://cyracaid.github.io/sleepdiary-cleaner/reference/verification_run_dir.html</loc></url>
 <url><loc>https://cyracaid.github.io/sleepdiary-cleaner/reference/write_step_ledger.html</loc></url>
 </urlset>

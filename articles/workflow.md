@@ -188,7 +188,7 @@ names(stub)
 The corrections are applied in the next run, and the step ledger
 (section 6) counts how many records each step corrected.
 
-## 5. Metrics and a check on the thresholds
+## 5. Metrics and flag standards
 
 The chain ends by computing the standard sleep metrics from the
 corrected times.
@@ -220,57 +220,13 @@ table(labels$flag_severity)
 #>                     240                       8                      32
 ```
 
-The thresholds are choices, so sleepcleanr offers a check that they are
-not tighter than the diary’s own noise.
+The SOL and WASO severity flags are descriptive: `flag_severity` feeds
+no correction path, so they only send records to human review. The diary
+has no second, independent measure of SOL or WASO to check the
+thresholds against (the sleep-time item is when the person tried to
+sleep, so the bedtime-to-sleep interval is not a SOL).
 [`bland_altman()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/bland_altman.md)
-compares the sleep-onset latency a participant reported with the one
-computed from their timestamps:
-
-``` r
-ba <- bland_altman(cleaned,
-                   reported_col = "duration_totalmin_sol_estimate_am_mincalc",
-                   computed_col = "self_diffcalc_sol_minutes",
-                   label = "SOL (min)")
-round(c(bias = ba$bias, lower = ba$lower_loa, upper = ba$upper_loa), 1)
-#>  bias lower upper 
-#>   0.5 -17.3  18.2
-plot(ba)
-```
-
-![](workflow_files/figure-html/bland-altman-1.png)
-
-[`validate_thresholds()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/validate_thresholds.md)
-turns that into a verdict for each threshold in the configuration. A
-threshold well above the 95% limits of agreement is safe; one close to
-them would flag measurement noise:
-
-``` r
-validate_thresholds(cleaned, cfg)
-#> 
-#> === Threshold Validation via Bland-Altman ===
-#> 
-#>    Bland-Altman threshold validation summary 
-#>    -------------------------------------------------- 
-#>    SOL BA:  bias +0.5 min,  95% LoA [-17.3, +18.2],  half-width 17.8 min,  n = 260 
-#>    WASO BA: bias -12.9 min, 95% LoA [-42.2, +16.4], half-width 29.3 min, n = 257 
-#>    -------------------------------------------------- 
-#>    Rule: threshold / half-width >= 3 means safe (above measurement noise). 
-#>    SE and ratio thresholds have no self-report counterpart and are shown 
-#>    for completeness but cannot be validated by Bland-Altman alone. 
-#> 
-#>   Threshold                      Value    LoA HW   Ratio   Assessment
-#> -----------------------------------------------------------------------------------------------
-#>   SOL excessive (error)         120 min  17.8 min    6.8x   CONSERVATIVE -- flags only extreme outliers
-#>   SOL high (severity)            60 min  17.8 min    3.4x   SAFE -- well above measurement noise
-#>   WASO high (severity)           90 min  29.3 min    3.1x   SAFE -- well above measurement noise
-#>   SE poor (severity)             70 %          --      --   N/A -- no BA data
-#>   TST/TIB ratio min            0.50 ratio        --      --   N/A -- no BA data
-#>   TST/TIB ratio max            1.00 ratio        --      --   N/A -- no BA data
-```
-
-The comparison is advisory. Both quantities come from the same
-self-report, so the bias is agreement between two ways of processing one
-source, not accuracy against a device.
+is for studies that have one, such as actigraphy.
 
 ## 6. The full pipeline
 

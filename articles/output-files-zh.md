@@ -95,9 +95,12 @@
 
 ## 验证文件夹 `verification/<tag>_n<rows>/`
 
-图被重建时**不会被清空**。一次运行在这里写出自报与计算的 SOL、WASO 的
-Bland-Altman 图（`bland_altman_sol.png`、`bland_altman_waso.png`）和
-`threshold_validation.csv`，替换之前的副本。文件夹里的其他文件保持原样。
+图被重建时**不会被清空**。这里放
+snapshot、审计报告等验证产物，保持原样。2026-12-10
+之前的运行还会在这里写出 Bland-Altman
+图（`bland_altman_sol.png`、`bland_altman_waso.png`）和
+`threshold_validation.csv`；现在的运行不再写，因为日记里 SOL 和 WASO
+都没有第二个测量可以对比。
 
 ## 重跑之前
 

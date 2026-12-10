@@ -115,7 +115,7 @@
 <td>80/81 条修正使数据更好（98.8%）；发现 1 条有问题的规则并加了守卫（v1.4.3）</td>
 </tr><tr><td>真实数据</td>
 <td>5.5 Bland-Altman</td>
-<td>SOL 噪声带 ±75 分钟 → SOL 标记处于噪声之内（仅描述性，交人工）；WASO 高出噪声 3.3 倍，安全</td>
+<td>不使用：日记里 SOL 和 WASO 都没有第二个独立的测量（见下）</td>
 </tr><tr><td>真实数据</td>
 <td>6. 只报告审计</td>
 <td>0 AUTO_FIX，1048 FLAG（922 条窗口违规，140 条顺序违规）</td>
@@ -323,24 +323,8 @@
 </tr></tbody></table><p>占多数的结果是保留：合理的较大 SOL 即使超过时间戳窗口也原样保留，因为去掉它会使管线所服务的睡眠–情绪关联产生偏差。</p>
 </div>
 <div class="section level2">
-<h2 id="bland-altman-测量特性">Bland-Altman 测量特性<a class="anchor" aria-label="anchor" href="#bland-altman-%E6%B5%8B%E9%87%8F%E7%89%B9%E6%80%A7"></a></h2>
-<table class="table"><colgroup><col width="25%"><col width="25%"><col width="25%"><col width="25%"></colgroup><thead><tr><th>指标</th>
-<th>LoA 半宽</th>
-<th>阈值比</th>
-<th>结论</th>
-</tr></thead><tbody><tr><td>SOL</td>
-<td>±74.4 分钟</td>
-<td>1.61 / 0.81</td>
-<td>处于噪声之内 → 描述性标记，交人工审核</td>
-</tr><tr><td>WASO</td>
-<td>±27.3 分钟</td>
-<td>3.29</td>
-<td>安全</td>
-</tr><tr><td>SE / TST-TIB</td>
-<td>—</td>
-<td>—</td>
-<td>不适用（没有自报配对）</td>
-</tr></tbody></table><p>SOL 阈值落在自报噪声带之内；SOL 标记是交人工审核的描述性指标，不是自动的错误信号（已验证：<code>flag_severity</code> 不进入任何修正路径）。</p>
+<h2 id="bland-altman不使用">Bland-Altman：不使用<a class="anchor" aria-label="anchor" href="#bland-altman%E4%B8%8D%E4%BD%BF%E7%94%A8"></a></h2>
+<p>早先的版本把自报 SOL 跟上床到睡觉时间的间隔比，把自报 WASO 跟平均每次夜醒的时长比，并把一致性界限的半宽当作报告噪声。这两对都不是对同一个量的两次测量。睡觉时间这一题问的是参与者开始尝试入睡的时间，SOL 在这个时间之后，之前那段间隔是另一段时间；平均夜醒时长是自报 WASO 除以夜醒次数，不是独立的值。日记里 SOL 和 WASO 都没有第二个测量，所以没有可以拿阈值去比的噪声带。SOL 和 WASO 的严重度标记仍然只是描述性的，理由另有其在：<code>flag_severity</code> 不进入任何修正路径，这些标记只把记录送去人工审核。</p>
 </div>
 <div class="section level2">
 <h2 id="multiverse下游敏感性随机种子">Multiverse、下游敏感性、随机种子<a class="anchor" aria-label="anchor" href="#multiverse%E4%B8%8B%E6%B8%B8%E6%95%8F%E6%84%9F%E6%80%A7%E9%9A%8F%E6%9C%BA%E7%A7%8D%E5%AD%90"></a></h2>
@@ -501,7 +485,7 @@ B1 TST 偏移 / B2 记录数偏移 | 29.0 分钟 / 103 条记录 | | |</div>
 <div class="section level2">
 <h2 id="诚实的注意事项">诚实的注意事项<a class="anchor" aria-label="anchor" href="#%E8%AF%9A%E5%AE%9E%E7%9A%84%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"></a></h2>
 <ol style="list-style-type: decimal"><li><p><strong>cross_participant_spike 是最弱的一族</strong>——各种子下 L1 为 0.829–0.867，值正确率按设计为 0（仅用于审计：尖峰可能是真的）。</p></li>
-<li><p><strong>SOL 阈值落在 ±75 分钟的 Bland-Altman 噪声带之内</strong>——SOL 标记是描述性的，交人工审核；绝不引作准确性。</p></li>
+<li><p><strong>SOL 和 WASO 的阈值没有测量噪声可以对照</strong>——日记里两者都没有第二个测量；它们的标记只是描述性的，只把记录送去人工审核。</p></li>
 <li><p><strong>消融召回率使用基于标记的定义</strong>（被 AUTO_FIX 的记录从不进入标记队列）——作为补充报告；主要证据是 multiverse 方差分解。</p></li>
 <li><p><strong>工作点分析只在合成数据上做过</strong>——真实数据没有真值，所以那里没有定义召回率（真实数据的 spec 曲线只测下游均值，而它不可能动：每种设定下 n_flagged = 0）。平台结论只在合成基准上成立；真实世界的阈值选择应在外部数据上重新核对。 ## 可复现性</p></li>
 </ol><div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># 在仓库根目录，renv::restore() 并安装 splsleep 之后</span></span>

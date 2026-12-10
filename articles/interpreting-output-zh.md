@@ -536,6 +536,6 @@ identical(old$n_clean_last, new$n_clean_last)
 
 ## 下一页
 
-管线画的 37 张图，一张一张记在
+管线画的 36 张图，一张一张记在
 **[逐图参考](https://cyracaid.github.io/sleepdiary-cleaner/articles/figure-reference-zh.md)**
 里：每个部分什么意思、依据什么规则画出来、健康数据长什么样、以及一段可直接用在论文里的图注。

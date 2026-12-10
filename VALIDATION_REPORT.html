@@ -115,7 +115,7 @@
 <td>80/81 corrections improved (98.8%); 1 bad rule found &amp; guarded (v1.4.3)</td>
 </tr><tr><td>Real</td>
 <td>5.5 Bland-Altman</td>
-<td>SOL ±75-min noise band → SOL flags INSIDE NOISE (descriptive, human); WASO 3.3× SAFE</td>
+<td>Not used: the diary has no second, independent measure of SOL or WASO (see below)</td>
 </tr><tr><td>Real</td>
 <td>6. Report-only audit</td>
 <td>0 AUTO_FIX, 1048 FLAG (922 window violations, 140 order violations)</td>
@@ -323,24 +323,8 @@
 </tr></tbody></table><p>The dominant outcome is KEEP: a plausible large SOL is left untouched even when it exceeds the timestamp window, because removing it would bias the sleep–affect associations the pipeline exists to serve.</p>
 </div>
 <div class="section level2">
-<h2 id="bland-altman-measurement-characterization">Bland-Altman measurement characterization<a class="anchor" aria-label="anchor" href="#bland-altman-measurement-characterization"></a></h2>
-<table class="table"><colgroup><col width="25%"><col width="25%"><col width="25%"><col width="25%"></colgroup><thead><tr><th>Metric</th>
-<th>LoA half-width</th>
-<th>Threshold ratio</th>
-<th>Verdict</th>
-</tr></thead><tbody><tr><td>SOL</td>
-<td>±74.4 min</td>
-<td>1.61 / 0.81</td>
-<td>INSIDE NOISE → descriptive flags, human review</td>
-</tr><tr><td>WASO</td>
-<td>±27.3 min</td>
-<td>3.29</td>
-<td>SAFE</td>
-</tr><tr><td>SE / TST-TIB</td>
-<td>—</td>
-<td>—</td>
-<td>N/A (no self-report pair)</td>
-</tr></tbody></table><p>SOL thresholds sit inside the reporting-noise band; SOL flags are descriptive indicators routed to human review, not automated error signals (verified: <code>flag_severity</code> feeds no correction path).</p>
+<h2 id="bland-altman-not-used">Bland-Altman: not used<a class="anchor" aria-label="anchor" href="#bland-altman-not-used"></a></h2>
+<p>Earlier versions compared reported SOL with the bedtime-to-sleep-time interval, and reported WASO with the average awakening length, and read the half-width of the limits of agreement as reporting noise. Neither pair measures the same quantity twice. The sleep-time item asks when the participant tried to go to sleep, so SOL follows that time and the interval before it is a different span; the average awakening length is the reported WASO divided by the number of awakenings, so it is not an independent value. The diary has no second measure of SOL or WASO, so there is no noise band to compare the thresholds with. SOL and WASO severity flags remain descriptive for a different reason: <code>flag_severity</code> feeds no correction path, so they only route records to human review.</p>
 </div>
 <div class="section level2">
 <h2 id="multiverse-downstream-sensitivity-seeds">Multiverse, downstream sensitivity, seeds<a class="anchor" aria-label="anchor" href="#multiverse-downstream-sensitivity-seeds"></a></h2>
@@ -501,7 +485,7 @@ B1 TST shift / B2 n shift | 29.0 min / 103 records | | |</div>
 <div class="section level2">
 <h2 id="honest-caveats">Honest caveats<a class="anchor" aria-label="anchor" href="#honest-caveats"></a></h2>
 <ol style="list-style-type: decimal"><li><p><strong>cross_participant_spike is the weakest family</strong> — L1 0.829–0.867 across seeds, value-correct 0 by design (audit-only: a spike may be real).</p></li>
-<li><p><strong>SOL thresholds sit inside the ±75-min Bland-Altman noise band</strong> — SOL flags are descriptive, routed to human review; never cited as accuracy.</p></li>
+<li><p><strong>SOL and WASO thresholds have no measurement-noise check</strong> — the diary has no second measure of either; their flags are descriptive and only route records to human review.</p></li>
 <li><p><strong>Ablation recall uses a flag-based definition</strong> (AUTO_FIXed records never enter the flag queue) — reported as supplementary; primary evidence is the multiverse variance decomposition.</p></li>
 <li><p><strong>Operating-point analysis is synthetic-only</strong> — real data has no ground truth, so recall is undefined there (the real-data spec curve measures downstream means only, which cannot move: n_flagged = 0 under every spec). The plateau verdict holds on the synthetic benchmark; real-world threshold choice should be re-checked on external data. ## Reproducibility</p></li>
 </ol><div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># from the repo root, after renv::restore() and installing splsleep</span></span>

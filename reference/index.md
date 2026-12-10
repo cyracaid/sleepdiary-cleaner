@@ -13,7 +13,7 @@
 - [`assert_contract_columns()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/assert_contract_columns.md)
   : Assert that a sleep_diary carries the public contract columns
 - [`bland_altman()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/bland_altman.md)
-  : Bland-Altman analysis and threshold validation
+  : Bland-Altman agreement between two measures of the same sleep metric
 - [`cfg_get()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/cfg_get.md)
   : Safe config_get – fetches pipeline_config from global env
   automatically
@@ -85,16 +85,12 @@
   : Plot a Bland-Altman result
 - [`plot(`*`<sleep_diary>`*`)`](https://cyracaid.github.io/sleepdiary-cleaner/reference/plot.sleep_diary.md)
   : Plot the state of a sleep_diary
-- [`plot(`*`<threshold_validation>`*`)`](https://cyracaid.github.io/sleepdiary-cleaner/reference/plot.threshold_validation.md)
-  : Plot a threshold validation report
 - [`print(`*`<bland_altman>`*`)`](https://cyracaid.github.io/sleepdiary-cleaner/reference/print.bland_altman.md)
   : Print a Bland-Altman summary
 - [`print(`*`<sleep_diary>`*`)`](https://cyracaid.github.io/sleepdiary-cleaner/reference/print.sleep_diary.md)
   : One-line status of a sleep_diary
 - [`print(`*`<summary.sleep_diary>`*`)`](https://cyracaid.github.io/sleepdiary-cleaner/reference/print.summary.sleep_diary.md)
   : Print a sleep_diary summary
-- [`print(`*`<threshold_validation>`*`)`](https://cyracaid.github.io/sleepdiary-cleaner/reference/print.threshold_validation.md)
-  : Print a threshold validation report
 - [`resolve_data_tag()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/resolve_data_tag.md)
   : Which kind of data a run is on: "real", "synth" or "unknown"
 - [`reversal_summary()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/reversal_summary.md)
@@ -154,7 +150,5 @@
   : Canonical input schema validator
 - [`validate_sleep_diary()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/validate_sleep_diary.md)
   : Validate a sleep_diary object
-- [`validate_thresholds()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/validate_thresholds.md)
-  : Validate cleaning thresholds against Bland-Altman agreement limits
 - [`write_step_ledger()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/write_step_ledger.md)
   : Persist the ledger to CSV (long form)

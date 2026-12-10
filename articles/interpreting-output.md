@@ -617,7 +617,7 @@ has changed. Investigate.
 
 ## Next
 
-The 37 figures the pipeline draws are documented one by one in the
+The 36 figures the pipeline draws are documented one by one in the
 **[Figure
 Reference](https://cyracaid.github.io/sleepdiary-cleaner/articles/figure-reference.md)**:
 what each part means, the rule it is built from, what healthy data look

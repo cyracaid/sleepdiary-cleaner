@@ -74,8 +74,8 @@ need them; [中文版请看下面 / Chinese articles below ↓](#chinese).
 
   How the sleepcleanr cleaning pipeline is validated: the 9-step chain
   from clean-input specificity through injected-error benchmarks,
-  Bland-Altman measurement characterization, real-data audit, and
-  multiverse robustness.
+  real-data audit, and multiverse robustness (the Bland-Altman step is
+  retired).
 
 - [Error
   Catalog](https://cyracaid.github.io/sleepdiary-cleaner/articles/error-catalog.md):
@@ -142,8 +142,8 @@ need them; [中文版请看下面 / Chinese articles below ↓](#chinese).
 - [验证方法学](https://cyracaid.github.io/sleepdiary-cleaner/articles/validation-methodology-zh.md):
 
   sleepcleanr
-  清洗管线的验证方法：从干净输入特异度、注入错误基准、Bland-Altman
-  测量特性描述、真实数据审计到 multiverse 鲁棒性分析的九步验证链。
+  清洗管线的验证方法：从干净输入特异度、注入错误基准、真实数据审计 到
+  multiverse 鲁棒性分析的验证链（Bland-Altman 一步已停用）。
 
 - [错误类型清单](https://cyracaid.github.io/sleepdiary-cleaner/articles/error-catalog-zh.md):
 

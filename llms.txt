@@ -323,7 +323,7 @@ manual corrections, and diagnose issues.
 | 6-7 | Correct & compute metrics (S3 chain) | Manual + duration corrections; TST/SOL/WASO/SE metrics; has_correction enum |
 | 8 | Auto-detect remaining issues | TIMESTAMP/DURATION/AMOUNT/SELF-REPORTED flag classification |
 | 8.5 | Cross-participant consistency check | Global consistency audit across participants |
-| 9 | Generate diagnostic figures | 37 figures (21 QC + 16 research) + figure_index.png contact sheet + RUN_INFO.txt |
+| 9 | Generate diagnostic figures | 36 figures (20 QC + 16 research) + figure_index.png contact sheet + RUN_INFO.txt |
 | 10 | Build delivered datasets | finalize_columns() selects/renames to Dataset A/B per column dictionary |
 
 ------------------------------------------------------------------------
@@ -592,7 +592,7 @@ skill：`.claude/skills/sleepcleanr-pipeline/SKILL.md`（`.agents/skills/`
 | 6-7 | 修正并计算指标（S3 链） | 人工与时长修正；TST/SOL/WASO/SE 指标；has_correction 枚举 |
 | 8 | 自动检测剩余问题 | TIMESTAMP/DURATION/AMOUNT/SELF-REPORTED 标记分类 |
 | 8.5 | 跨参与者一致性检查 | 对全体参与者做全局一致性审计 |
-| 9 | 生成诊断图 | 37 张图（21 张质控 + 16 张科研）+ figure_index.png 总览图 + RUN_INFO.txt |
+| 9 | 生成诊断图 | 36 张图（20 张质控 + 16 张科研）+ figure_index.png 总览图 + RUN_INFO.txt |
 | 10 | 构建交付数据集 | finalize_columns() 按列字典选列并重命名，得到数据集 A/B |
 
 # Package index
@@ -610,7 +610,7 @@ skill：`.claude/skills/sleepcleanr-pipeline/SKILL.md`（`.agents/skills/`
 - [`assert_contract_columns()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/assert_contract_columns.md)
   : Assert that a sleep_diary carries the public contract columns
 - [`bland_altman()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/bland_altman.md)
-  : Bland-Altman analysis and threshold validation
+  : Bland-Altman agreement between two measures of the same sleep metric
 - [`cfg_get()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/cfg_get.md)
   : Safe config_get – fetches pipeline_config from global env
   automatically
@@ -682,16 +682,12 @@ skill：`.claude/skills/sleepcleanr-pipeline/SKILL.md`（`.agents/skills/`
   : Plot a Bland-Altman result
 - [`plot(`*`<sleep_diary>`*`)`](https://cyracaid.github.io/sleepdiary-cleaner/reference/plot.sleep_diary.md)
   : Plot the state of a sleep_diary
-- [`plot(`*`<threshold_validation>`*`)`](https://cyracaid.github.io/sleepdiary-cleaner/reference/plot.threshold_validation.md)
-  : Plot a threshold validation report
 - [`print(`*`<bland_altman>`*`)`](https://cyracaid.github.io/sleepdiary-cleaner/reference/print.bland_altman.md)
   : Print a Bland-Altman summary
 - [`print(`*`<sleep_diary>`*`)`](https://cyracaid.github.io/sleepdiary-cleaner/reference/print.sleep_diary.md)
   : One-line status of a sleep_diary
 - [`print(`*`<summary.sleep_diary>`*`)`](https://cyracaid.github.io/sleepdiary-cleaner/reference/print.summary.sleep_diary.md)
   : Print a sleep_diary summary
-- [`print(`*`<threshold_validation>`*`)`](https://cyracaid.github.io/sleepdiary-cleaner/reference/print.threshold_validation.md)
-  : Print a threshold validation report
 - [`resolve_data_tag()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/resolve_data_tag.md)
   : Which kind of data a run is on: "real", "synth" or "unknown"
 - [`reversal_summary()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/reversal_summary.md)
@@ -751,8 +747,6 @@ skill：`.claude/skills/sleepcleanr-pipeline/SKILL.md`（`.agents/skills/`
   : Canonical input schema validator
 - [`validate_sleep_diary()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/validate_sleep_diary.md)
   : Validate a sleep_diary object
-- [`validate_thresholds()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/validate_thresholds.md)
-  : Validate cleaning thresholds against Bland-Altman agreement limits
 - [`write_step_ledger()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/write_step_ledger.md)
   : Persist the ledger to CSV (long form)
 
@@ -832,8 +826,8 @@ need them; [中文版请看下面 / Chinese articles below ↓](#chinese).
 
   How the sleepcleanr cleaning pipeline is validated: the 9-step chain
   from clean-input specificity through injected-error benchmarks,
-  Bland-Altman measurement characterization, real-data audit, and
-  multiverse robustness.
+  real-data audit, and multiverse robustness (the Bland-Altman step is
+  retired).
 
 - [Error
   Catalog](https://cyracaid.github.io/sleepdiary-cleaner/articles/error-catalog.md):
@@ -900,8 +894,8 @@ need them; [中文版请看下面 / Chinese articles below ↓](#chinese).
 - [验证方法学](https://cyracaid.github.io/sleepdiary-cleaner/articles/validation-methodology-zh.md):
 
   sleepcleanr
-  清洗管线的验证方法：从干净输入特异度、注入错误基准、Bland-Altman
-  测量特性描述、真实数据审计到 multiverse 鲁棒性分析的九步验证链。
+  清洗管线的验证方法：从干净输入特异度、注入错误基准、真实数据审计 到
+  multiverse 鲁棒性分析的验证链（Bland-Altman 一步已停用）。
 
 - [错误类型清单](https://cyracaid.github.io/sleepdiary-cleaner/articles/error-catalog-zh.md):
 

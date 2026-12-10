@@ -11,9 +11,9 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="验证方法学">
-<meta name="description" content="sleepcleanr 清洗管线的验证方法：从干净输入特异度、注入错误基准、Bland-Altman 测量特性描述、真实数据审计到 multiverse 鲁棒性分析的九步验证链。
+<meta name="description" content="sleepcleanr 清洗管线的验证方法：从干净输入特异度、注入错误基准、真实数据审计 到 multiverse 鲁棒性分析的验证链（Bland-Altman 一步已停用）。
 ">
-<meta property="og:description" content="sleepcleanr 清洗管线的验证方法：从干净输入特异度、注入错误基准、Bland-Altman 测量特性描述、真实数据审计到 multiverse 鲁棒性分析的九步验证链。
+<meta property="og:description" content="sleepcleanr 清洗管线的验证方法：从干净输入特异度、注入错误基准、真实数据审计 到 multiverse 鲁棒性分析的验证链（Bland-Altman 一步已停用）。
 ">
 </head>
 <body>
@@ -184,8 +184,8 @@ truth：没有人能确定参与者在时长字段里填「10:30」时
            发现 1 条坏规则并加守卫（v1.4.3）
                     │
                     ▼
-  第 5.5 步：Bland-Altman（三个分析）─── SOL ±75 分钟噪声带
-           → SOL flag INSIDE NOISE（描述性，转人工）；WASO 高出噪声 3.3×（SAFE）
+  第 5.5 步：Bland-Altman ─── 已停用（2026-12-10）：日记里
+           SOL 和 WASO 都没有第二个测量
                     │
                     ▼
   第 6 步：Report-only 审计 ─── 0 AUTO_FIX、1048 FLAG
@@ -384,124 +384,25 @@ bed/sleep 相关校正 80/81（98.8%）。这一步还揪出一条<em>负面</em
 基准变更后未重跑]]</p>
 </div>
 <div class="section level2">
-<h2 id="第-5-5-步-自报本身有多吵bland-altman三个分析">第 5.5 步 — 自报本身有多吵？（Bland-Altman，三个分析）<a class="anchor" aria-label="anchor" href="#%E7%AC%AC-5-5-%E6%AD%A5-%E8%87%AA%E6%8A%A5%E6%9C%AC%E8%BA%AB%E6%9C%89%E5%A4%9A%E5%90%B5bland-altman%E4%B8%89%E4%B8%AA%E5%88%86%E6%9E%90"></a>
+<h2 id="第-5-5-步-bland-altman已停用">第 5.5 步 — Bland-Altman（已停用）<a class="anchor" aria-label="anchor" href="#%E7%AC%AC-5-5-%E6%AD%A5-bland-altman%E5%B7%B2%E5%81%9C%E7%94%A8"></a>
 </h2>
-<p><strong>做什么。</strong> 问一个与第 5
-步不同的问题：不是”校正是否改进值？“而是”同一构念的两个自报测量<em>本来</em>就相差多少？“这是<em>测量特性描述</em>——量化任何阈值都必须对照的噪声地板。三个分析，全部来自
-<code><a href="../reference/bland_altman.html">bland_altman()</a></code>，跑在真实数据上（13,990 行）：</p>
-<table class="table">
-<colgroup>
-<col width="25%">
-<col width="25%">
-<col width="25%">
-<col width="25%">
-</colgroup>
-<thead><tr class="header">
-<th>#</th>
-<th>分析</th>
-<th>输入（自报 vs 计算）</th>
-<th>输出</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td>A1</td>
-<td><strong>SOL Bland-Altman</strong></td>
-<td>自报 SOL vs 计算 SOL</td>
-<td>bias、95% LoA、半宽、界外百分比、比例偏差 p</td>
-</tr>
-<tr class="even">
-<td>A2</td>
-<td><strong>WASO Bland-Altman</strong></td>
-<td>自报 WASO vs 计算 WASO</td>
-<td>同 A1</td>
-</tr>
-<tr class="odd">
-<td>A3</td>
-<td><strong>阈值对噪声比</strong></td>
-<td>每个 flag 阈值 ÷ 该指标 LoA 半宽</td>
-<td>各阈值判定：CONSERVATIVE / SAFE / BORDERLINE / INSIDE NOISE</td>
-</tr>
-</tbody>
-</table>
-<p><strong>结果。</strong>[[2026-12-09 基准变更后未重跑]]</p>
-<table style="width:100%;" class="table">
-<colgroup>
-<col width="16%">
-<col width="16%">
-<col width="16%">
-<col width="16%">
-<col width="16%">
-<col width="16%">
-</colgroup>
-<thead><tr class="header">
-<th></th>
-<th>偏差</th>
-<th>LoA 半宽</th>
-<th>阈值</th>
-<th>比值</th>
-<th>判定</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td>A1 SOL</td>
-<td>+13.2 分钟</td>
-<td><strong>74.4 分钟</strong></td>
-<td>excessive 120 分钟</td>
-<td>1.61</td>
-<td>⚠️ INSIDE NOISE</td>
-</tr>
-<tr class="even">
-<td>A1 SOL</td>
-<td>—</td>
-<td>74.4 分钟</td>
-<td>high severity 60 分钟</td>
-<td>0.81</td>
-<td>⚠️⚠️ INSIDE NOISE</td>
-</tr>
-<tr class="odd">
-<td>A2 WASO</td>
-<td>小</td>
-<td><strong>27.3 分钟</strong></td>
-<td>high severity 90 分钟</td>
-<td>3.29</td>
-<td>✅ SAFE</td>
-</tr>
-<tr class="even">
-<td>A3</td>
-<td>—</td>
-<td>—</td>
-<td>SE poor（70%）</td>
-<td>—</td>
-<td>N/A（无自报对）</td>
-</tr>
-<tr class="odd">
-<td>A3</td>
-<td>—</td>
-<td>—</td>
-<td>TST/TIB 比</td>
-<td>—</td>
-<td>N/A（无自报对）</td>
-</tr>
-</tbody>
-</table>
-<p><strong>这意味着什么（仔细读——这是发现，不是
-bug）。</strong>[[2026-12-09 基准变更后未重跑]]</p>
-<ol style="list-style-type: decimal">
-<li>计算值与自报 SOL 相差最多 <strong>±75 分钟</strong> —
-量化的感知偏差估计，本身是可发表的发现。</li>
-<li>SOL flag 阈值（60/120
-分钟）落在这条噪声带<strong>内</strong>，所以”高 SOL”flag 无法区分真实长
-SOL
-与普通报告分歧。这<strong>不会</strong>污染数据：<code>flag_severity</code>
-是描述性列，不喂任何修正路径（代码已验证）。SOL flag
-因此是<strong>导向人工审查的描述性指标</strong>，不是自动化错误信号。</li>
-<li>WASO 阈值高出噪声地板 <strong>3.3×</strong> — 安全。</li>
-<li>SE 与 TST/TIB 没有自报对应物，无法做 Bland-Altman
-验证；明确说明而非暗示。</li>
-<li>LoA 界定<em>一致性</em>，永不<em>准确度</em> —
-不要把它们当准则效度引用（那需要体动记录/PSG，本 EMA-only
-数据集没有）。</li>
-</ol>
+<p>这一步早先用 <code><a href="../reference/bland_altman.html">bland_altman()</a></code> 比较同一晚的两个”报告”，并把
+95% 一致性界限的半宽当作日记的报告噪声：自报 SOL
+对上床到睡觉时间的间隔，自报 WASO 对平均每次夜醒的时长。SOL 阈值（60/120
+分钟）落在这条带内，WASO 阈值是带宽的 3.3 倍。</p>
+<p>这两对都不是对同一个量的两次测量，所以这一步不再使用（2026-12-10）：</p>
+<ul>
+<li>睡觉时间这一题问的是参与者<strong>开始尝试</strong>入睡的时间。SOL
+在这个时间之后（Carney et al.,
+2012），上床到这个时间的间隔是另一段时间，两者的差不是报告噪声。</li>
+<li>平均夜醒时长是自报 WASO 除以夜醒次数，是从自报 WASO
+算出来的，不是独立的值；夜醒 1 次时差为 0，次数越多差越大。</li>
+</ul>
+<p>日记里 SOL 和 WASO
+都没有第二个测量，所以没有可以拿这些阈值去比的噪声带。SOL 和 WASO
+的严重度标记仍然只是描述性的，理由另有其在：<code>flag_severity</code>
+不进入任何修正路径（代码已验证），这些标记只把记录送去人工审核。<code><a href="../reference/bland_altman.html">bland_altman()</a></code>
+仍保留在包里，供有第二个测量（例如活动记录仪）的研究使用。一致性界限只界定<em>一致性</em>，从不界定<em>准确性</em>。</p>
 </div>
 <div class="section level2">
 <h2 id="第-6-步-管线在真实数据里找到什么审计13990-行">第 6 步 — 管线在真实数据里找到什么？（审计，13,990 行）<a class="anchor" aria-label="anchor" href="#%E7%AC%AC-6-%E6%AD%A5-%E7%AE%A1%E7%BA%BF%E5%9C%A8%E7%9C%9F%E5%AE%9E%E6%95%B0%E6%8D%AE%E9%87%8C%E6%89%BE%E5%88%B0%E4%BB%80%E4%B9%88%E5%AE%A1%E8%AE%A113990-%E8%A1%8C"></a>
@@ -653,11 +554,10 @@ audit-only：单日尖峰可能是真实事件——生病、倒班——所以 
 给人类，永不自动修）。主运行中 310 条注入尖峰有 257 条被 flag；其余 53
 条最终是错误值且没有 flag，算漏检。</li>
 <li>
-<strong>SOL flag 阈值落在自报 SOL 的 ±75 分钟 Bland-Altman
-噪声带内</strong> — SOL flag
+<strong>SOL 和 WASO 的阈值没有测量噪声可以对照。</strong>
+日记里两者都没有第二个测量（第 5.5 步）。它们的 flag
 是导向人工审查的描述性指标，不是自动化错误信号（代码已验证：<code>flag_severity</code>
-不喂任何修正路径）。WASO 阈值高出噪声地板 3.3×。[[2026-12-09
-基准变更后未重跑]]</li>
+不进入任何修正路径）。</li>
 <li>
 <strong>消融 recall 采用 flag 口径</strong>（AUTO_FIX 记录从不进
 flag 队列，关掉修复规则会虚增 flag 数）—
@@ -677,7 +577,7 @@ flag 队列，关掉修复规则会虚增 flag 数）—
 真实数据层（13,990 行，237 名参与者）[[2026-12-09 基准变更后未重跑]]
 ──────────────────────────────
 步骤 5  冗余通道 ── 80/81 条修正使数据更好（98.8%）
-步骤 5.5  Bland-Altman ── SOL 噪声带 ±75 分钟；WASO 高出噪声 3.3 倍
+步骤 5.5  Bland-Altman ── 已停用：SOL 和 WASO 都没有第二个测量
 步骤 6  只报告审计 (v1.4.5) ── 0 AUTO_FIX，1,048 FLAG
 步骤 7  人工共审 ── 一致率 64–89%
 

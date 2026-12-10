@@ -172,7 +172,7 @@ names(stub)
 这些修正会在下一次运行时应用，步骤台账（第 6
 节）会统计每一步修正了多少条记录。
 
-## 5. 指标，以及对阈值的检验
+## 5. 指标与标记标准
 
 清洗链最后用修正后的时间算出标准睡眠指标。
 
@@ -203,52 +203,11 @@ table(labels$flag_severity)
 #>                     240                       8                      32
 ```
 
-阈值是人为选定的，所以 sleepcleanr
-提供一项检验，确认它们没有比日记自身的噪声更严。[`bland_altman()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/bland_altman.md)
-把被试自己报告的入睡潜伏期和由时间戳算出的入睡潜伏期做比较：
-
-``` r
-ba <- bland_altman(cleaned,
-                   reported_col = "duration_totalmin_sol_estimate_am_mincalc",
-                   computed_col = "self_diffcalc_sol_minutes",
-                   label = "SOL (min)")
-round(c(bias = ba$bias, lower = ba$lower_loa, upper = ba$upper_loa), 1)
-#>  bias lower upper 
-#>   0.5 -17.3  18.2
-plot(ba)
-```
-
-![](workflow-zh_files/figure-html/bland-altman-1.png)
-
-[`validate_thresholds()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/validate_thresholds.md)
-把这个比较变成配置里每个阈值的结论。远高于 95%
-一致性界限的阈值是安全的；贴近界限的阈值会把测量噪声也标出来：
-
-``` r
-validate_thresholds(cleaned, cfg)
-#> 
-#> === Threshold Validation via Bland-Altman ===
-#> 
-#>    Bland-Altman threshold validation summary 
-#>    -------------------------------------------------- 
-#>    SOL BA:  bias +0.5 min,  95% LoA [-17.3, +18.2],  half-width 17.8 min,  n = 260 
-#>    WASO BA: bias -12.9 min, 95% LoA [-42.2, +16.4], half-width 29.3 min, n = 257 
-#>    -------------------------------------------------- 
-#>    Rule: threshold / half-width >= 3 means safe (above measurement noise). 
-#>    SE and ratio thresholds have no self-report counterpart and are shown 
-#>    for completeness but cannot be validated by Bland-Altman alone. 
-#> 
-#>   Threshold                      Value    LoA HW   Ratio   Assessment
-#> -----------------------------------------------------------------------------------------------
-#>   SOL excessive (error)         120 min  17.8 min    6.8x   CONSERVATIVE -- flags only extreme outliers
-#>   SOL high (severity)            60 min  17.8 min    3.4x   SAFE -- well above measurement noise
-#>   WASO high (severity)           90 min  29.3 min    3.1x   SAFE -- well above measurement noise
-#>   SE poor (severity)             70 %          --      --   N/A -- no BA data
-#>   TST/TIB ratio min            0.50 ratio        --      --   N/A -- no BA data
-#>   TST/TIB ratio max            1.00 ratio        --      --   N/A -- no BA data
-```
-
-这个比较只作参考。两个量来自同一份自我报告，所以偏差反映的是对同一来源的两种处理方式之间的一致程度，不是相对于仪器的准确度。
+SOL 和 WASO 的严重度标记只是描述性的：`flag_severity`
+不进入任何修正路径，这些标记只把记录送去人工审核。日记里 SOL 和 WASO
+都没有第二个独立的测量可以用来检验阈值（睡觉时间这一题问的是开始尝试入睡的时间，所以上床到睡觉的间隔不是
+SOL）。[`bland_altman()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/bland_altman.md)
+留给有第二个测量的研究，例如活动记录仪。
 
 ## 6. 完整管线
 

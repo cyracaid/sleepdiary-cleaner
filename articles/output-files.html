@@ -577,11 +577,13 @@ one)</td>
 <h2 id="verification-folder-verificationtag_nrows">Verification folder
 <code>verification/&lt;tag&gt;_n&lt;rows&gt;/</code><a class="anchor" aria-label="anchor" href="#verification-folder-verificationtag_nrows"></a>
 </h2>
-<p>Not wiped when figures are rebuilt. A run writes the Bland-Altman
-plots of self-reported against computed SOL and WASO
+<p>Not wiped when figures are rebuilt. It holds verification artifacts
+such as snapshots and audit reports, which are left as they are. Runs
+before 2026-12-10 also wrote Bland-Altman plots
 (<code>bland_altman_sol.png</code>, <code>bland_altman_waso.png</code>)
-and <code>threshold_validation.csv</code> here, replacing the previous
-copies. Other files in the folder are left as they are.</p>
+and <code>threshold_validation.csv</code> here; current runs do not,
+because the diary has no second measure of SOL or WASO to compare
+with.</p>
 </div>
 <div class="section level2">
 <h2 id="before-you-rerun">Before you rerun<a class="anchor" aria-label="anchor" href="#before-you-rerun"></a>

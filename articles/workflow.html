@@ -277,7 +277,7 @@ this:</p>
 (section 6) counts how many records each step corrected.</p>
 </div>
 <div class="section level2">
-<h2 id="metrics-and-a-check-on-the-thresholds">5. Metrics and a check on the thresholds<a class="anchor" aria-label="anchor" href="#metrics-and-a-check-on-the-thresholds"></a>
+<h2 id="metrics-and-flag-standards">5. Metrics and flag standards<a class="anchor" aria-label="anchor" href="#metrics-and-flag-standards"></a>
 </h2>
 <p>The chain ends by computing the standard sleep metrics from the
 corrected times.</p>
@@ -303,48 +303,13 @@ standard at once:</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;                   Clean Major issues (2+ flags)   Minor issues (1 flag) </span></span>
 <span><span class="co">#&gt;                     240                       8                      32</span></span></code></pre></div>
-<p>The thresholds are choices, so sleepcleanr offers a check that they
-are not tighter than the diary’s own noise. <code><a href="../reference/bland_altman.html">bland_altman()</a></code>
-compares the sleep-onset latency a participant reported with the one
-computed from their timestamps:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ba</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bland_altman.html">bland_altman</a></span><span class="op">(</span><span class="va">cleaned</span>,</span>
-<span>                   reported_col <span class="op">=</span> <span class="st">"duration_totalmin_sol_estimate_am_mincalc"</span>,</span>
-<span>                   computed_col <span class="op">=</span> <span class="st">"self_diffcalc_sol_minutes"</span>,</span>
-<span>                   label <span class="op">=</span> <span class="st">"SOL (min)"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>bias <span class="op">=</span> <span class="va">ba</span><span class="op">$</span><span class="va">bias</span>, lower <span class="op">=</span> <span class="va">ba</span><span class="op">$</span><span class="va">lower_loa</span>, upper <span class="op">=</span> <span class="va">ba</span><span class="op">$</span><span class="va">upper_loa</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt;  bias lower upper </span></span>
-<span><span class="co">#&gt;   0.5 -17.3  18.2</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ba</span><span class="op">)</span></span></code></pre></div>
-<p><img src="workflow_files/figure-html/bland-altman-1.png" class="r-plt" alt="" width="624"></p>
-<p><code><a href="../reference/validate_thresholds.html">validate_thresholds()</a></code> turns that into a verdict for each
-threshold in the configuration. A threshold well above the 95% limits of
-agreement is safe; one close to them would flag measurement noise:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/validate_thresholds.html">validate_thresholds</a></span><span class="op">(</span><span class="va">cleaned</span>, <span class="va">cfg</span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; === Threshold Validation via Bland-Altman ===</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;    Bland-Altman threshold validation summary </span></span>
-<span><span class="co">#&gt;    -------------------------------------------------- </span></span>
-<span><span class="co">#&gt;    SOL BA:  bias +0.5 min,  95% LoA [-17.3, +18.2],  half-width 17.8 min,  n = 260 </span></span>
-<span><span class="co">#&gt;    WASO BA: bias -12.9 min, 95% LoA [-42.2, +16.4], half-width 29.3 min, n = 257 </span></span>
-<span><span class="co">#&gt;    -------------------------------------------------- </span></span>
-<span><span class="co">#&gt;    Rule: threshold / half-width &gt;= 3 means safe (above measurement noise). </span></span>
-<span><span class="co">#&gt;    SE and ratio thresholds have no self-report counterpart and are shown </span></span>
-<span><span class="co">#&gt;    for completeness but cannot be validated by Bland-Altman alone. </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   Threshold                      Value    LoA HW   Ratio   Assessment</span></span>
-<span><span class="co">#&gt; -----------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt;   SOL excessive (error)         120 min  17.8 min    6.8x   CONSERVATIVE -- flags only extreme outliers</span></span>
-<span><span class="co">#&gt;   SOL high (severity)            60 min  17.8 min    3.4x   SAFE -- well above measurement noise</span></span>
-<span><span class="co">#&gt;   WASO high (severity)           90 min  29.3 min    3.1x   SAFE -- well above measurement noise</span></span>
-<span><span class="co">#&gt;   SE poor (severity)             70 %          --      --   N/A -- no BA data</span></span>
-<span><span class="co">#&gt;   TST/TIB ratio min            0.50 ratio        --      --   N/A -- no BA data</span></span>
-<span><span class="co">#&gt;   TST/TIB ratio max            1.00 ratio        --      --   N/A -- no BA data</span></span></code></pre></div>
-<p>The comparison is advisory. Both quantities come from the same
-self-report, so the bias is agreement between two ways of processing one
-source, not accuracy against a device.</p>
+<p>The SOL and WASO severity flags are descriptive:
+<code>flag_severity</code> feeds no correction path, so they only send
+records to human review. The diary has no second, independent measure of
+SOL or WASO to check the thresholds against (the sleep-time item is when
+the person tried to sleep, so the bedtime-to-sleep interval is not a
+SOL). <code><a href="../reference/bland_altman.html">bland_altman()</a></code> is for studies that have one, such as
+actigraphy.</p>
 </div>
 <div class="section level2">
 <h2 id="the-full-pipeline">6. The full pipeline<a class="anchor" aria-label="anchor" href="#the-full-pipeline"></a>
@@ -354,7 +319,7 @@ source, not accuracy against a device.</p>
 automatic detection step, the cross-participant check, the figures and
 the delivered datasets. <code><a href="../reference/run_synthetic_demo.html">run_synthetic_demo()</a></code> runs it on the
 bundled data in a directory you choose (it takes about 20 seconds):</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">proj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">scratch</span>, <span class="st">"project"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">proj</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">ok</span> <span class="op">&lt;-</span> <span class="fu">quiet</span><span class="op">(</span><span class="fu"><a href="../reference/run_synthetic_demo.html">run_synthetic_demo</a></span><span class="op">(</span>project_dir <span class="op">=</span> <span class="va">proj</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
@@ -367,7 +332,7 @@ bundled data in a directory you choose (it takes about 20 seconds):</p>
 <p>The results of the last run are kept in the package, not in your
 global environment, and <code><a href="../reference/pipeline_results.html">pipeline_results()</a></code> returns
 them:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pipeline_results.html">pipeline_results</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "corrected_ema_data"     "review_output"          "checkforerrors_summary"</span></span>
@@ -377,7 +342,7 @@ them:</p>
 <p><code><a href="../reference/review_verdict.html">review_verdict()</a></code> answers the question a reviewer asks
 first: is the human review finished? It counts the records still needing
 review against the limit in the configuration:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/review_verdict.html">review_verdict</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Review DONE (done when needs_review &lt;= 0)</span></span>
 <span><span class="co">#&gt;   needs_review      0</span></span>
@@ -387,7 +352,7 @@ review against the limit in the configuration:</p>
 <p>The step ledger records, after every step, how many nights fall in
 each category. It is the place to look when you need to say what the
 pipeline did to the data and in what order:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ledger</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_step_ledger_wide.html">get_step_ledger_wide</a></span><span class="op">(</span><span class="st">"data_category"</span><span class="op">)</span></span>
 <span><span class="va">ledger</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">ledger</span><span class="op">$</span><span class="va">skipped_na</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"step_id"</span>, <span class="st">"label"</span>, <span class="st">"clean"</span>, <span class="st">"equal_time_ok"</span>,</span>
 <span>                                    <span class="st">"error"</span>, <span class="st">"skipped_na"</span><span class="op">)</span><span class="op">]</span></span>
@@ -402,7 +367,7 @@ pipeline did to the data and in what order:</p>
 <span><span class="co">#&gt; 254     8.5 Cross-participant check     0           266     0         14</span></span></code></pre></div>
 <p>The workflow figure summarises the same run for a methods section. It
 is also saved under <code>figures/</code> in the project directory:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">in_dir</span><span class="op">(</span><span class="va">proj</span>, <span class="fu">quiet</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="../reference/figure_pipeline_workflow.html">figure_pipeline_workflow</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="workflow_files/figure-html/figure-1.png" class="r-plt" alt="" width="720"><img src="workflow_files/figure-html/figure-2.png" class="r-plt" alt="" width="720"></p>
 </div>

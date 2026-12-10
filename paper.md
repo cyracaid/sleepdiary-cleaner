@@ -38,9 +38,8 @@ Human-review files are applied only when the caller opts in
 modified by leftover review files without the analyst’s knowledge.
 Third, **threshold transparency**: shipped thresholds are
 YAML-configurable references validated on our data — not gospel. The
-package ships an operating-point sweep and a Bland–Altman
-measurement-noise analysis showing how detection thresholds relate to
-measurement noise.
+package ships an operating-point sweep showing how detection rates
+change with the thresholds.
 
 # Statement of need
 
