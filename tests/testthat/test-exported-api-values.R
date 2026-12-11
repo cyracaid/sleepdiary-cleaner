@@ -276,6 +276,9 @@ test_that("run_synthetic_demo() and the stages after it work on the bundled data
   fx <- .api_fixture()
   skip_if(is.null(fx), "fixture not found")
   proj <- withr::local_tempdir()
+  # The full-size contact sheet (37 figures at 1900 px) can exceed ImageMagick's
+  # default memory/disk limits on CI runners; the test only needs the file.
+  withr::local_options(sleepcleanr.figure_index_thumb_w = 600L)
 
   expect_true(.api_quiet(run_synthetic_demo(project_dir = proj, verbose = FALSE)))
 
