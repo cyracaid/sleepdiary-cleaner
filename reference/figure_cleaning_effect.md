@@ -51,7 +51,7 @@ to produce the required input.
 # \donttest{
 proj <- file.path(tempdir(), "sleepcleanr_demo")
 dir.create(proj)
-#> Warning: '/tmp/RtmpowH4FI/sleepcleanr_demo' already exists
+#> Warning: '/tmp/Rtmp9ovPIO/sleepcleanr_demo' already exists
 run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
 #>   [log_step 1   ] Load data                              n=280 | computable: field_misentry
 #> === Field-Misentry Check: SOL/WASO vs time columns ===
@@ -702,7 +702,7 @@ run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
 #>   Report: output/audit_integrity_report.csv
 #> 
 #> ────────────────────────────────────────────────────────────
-#>   FINAL CORRECTION STATUS  (run 20261210_0425)
+#>   FINAL CORRECTION STATUS  (run 20261211_0551)
 #> ────────────────────────────────────────────────────────────
 #>                    A (After Step 4 (auto-normalize)) E (After Step 8 (auto-detection))         Δ
 #>   ──────────────────────────────────────────────────────
