@@ -190,8 +190,16 @@ cat("-- Part 1: formula contract --\n")
 mins <- function(a, b) as.numeric(difftime(a, b, units = "mins"))
 
 sol         <- mins(fx$time_sleep_corrected, fx$time_bed_corrected)
-sleeponset  <- fx$time_sleep_corrected
 trysleep    <- mins(fx$time_awake_corrected, fx$time_sleep_corrected)
+# Carney et al. (2012): the diary asks when the person TRIED to sleep, so the
+# calculated onset is that time plus the self-reported SOL (minutes -> seconds).
+# A SOL that is missing, negative, or longer than the sleep-to-awake window is
+# not trusted; the calculated onset (and so the sleep period and TST) is then NA.
+sol_raw     <- fx$duration_totalmin_sol_estimate_am_mincalc
+sol_used    <- ifelse(!is.na(sol_raw) & sol_raw >= 0 &
+                        !(!is.na(trysleep) & trysleep >= 0 & sol_raw > trysleep),
+                      sol_raw, NA_real_)
+sleeponset  <- fx$time_sleep_corrected + sol_used * 60
 timeinbed   <- mins(fx$time_getup_corrected, fx$time_bed_corrected)
 sleepperiod <- mins(fx$time_awake_corrected, sleeponset)
 
@@ -207,7 +215,7 @@ avg_bout    <- ifelse(!is.na(waso_used) & !is.na(fx$num_waso_estimate_am) &
 
 check("SOL = sleep - bed",
       same(out$self_diffcalc_sol_minutes, sol))
-check("sleeponset = time_sleep_corrected (NO self-reported SOL added)",
+check("sleeponset = time_sleep_corrected + self-reported SOL",
       same(out$self_diffcalc_sleeponset, sleeponset))
 check("try-sleep = awake - sleep",
       same(out$self_diffcalc_totaltrysleep_minutes, trysleep))
@@ -266,14 +274,14 @@ reg <- data.frame(
              "timeinbed_minutes", "sleepperiod_minutes",
              "totalsleeptime_minutes", "sleepefficiency_percent",
              "avg_waso_bout_minutes"),
-  status = c("MATCHES", "DEVIATION", "MATCHES", "MATCHES",
+  status = c("MATCHES", "MATCHES", "MATCHES", "MATCHES",
              "MATCHES", "DEVIATION", "DEVIATION", "DEVIATION"),
   evidence = c(
     "baseline L119 difftime(sleep_corrected, bed_corrected) -- identical",
-    "baseline L126 adds minutes(sol_mincalc); sleepcleanr does not. B1, approved 2026-08-09, work log section 1",
+    "baseline L126 adds minutes(sol_mincalc); sleepcleanr adds it again since 823cddf (Carney et al., 2012). B1 (2026-08-09) had dropped it",
     "baseline L131 difftime(awake, sleep) -- identical",
     "baseline L138 difftime(getup, bed) -- identical",
-    "baseline L144 difftime(awake, sleeponset) -- identical formula (values differ only via sleeponset)",
+    "baseline L144 difftime(awake, sleeponset) -- identical formula",
     "baseline L150 subtracts raw waso_mincalc; sleepcleanr subtracts waso_mincalc_used. B2 trust gate, approved 2026-08-09",
     "baseline L158 bare TST/trysleep; sleepcleanr guards trysleep <= 0 to NA. Without it a zero window yields Inf, and is.na(Inf) is FALSE",
     "baseline L167 bare waso/num_waso; sleepcleanr requires trusted WASO and num_waso > 0"
@@ -281,9 +289,9 @@ reg <- data.frame(
   stringsAsFactors = FALSE
 )
 
-# All four deviations are deliberate and documented. Three are guards added
-# after the baseline (B2 trust gate, the SE zero-divide guard, the bout guard);
-# only B1 changes what a metric means. Nothing here is an unreviewed accident.
+# All three deviations are deliberate and documented: guards added after the
+# baseline (B2 trust gate, the SE zero-divide guard, the bout guard). None
+# changes what a metric means. Nothing here is an unreviewed accident.
 
 cat("\n-- Part 2: fidelity against the reference implementation --\n\n")
 w <- max(nchar(reg$metric))
@@ -316,9 +324,9 @@ check("baseline file is present (register is re-derivable)", ref_available)
 cat(sprintf("\n  %d identical, %d deviating, %d unreviewed.\n",
             sum(reg$status == "MATCHES"), n_dev, n_unrev))
 if (n_dev > 0) {
-  cat("  Every deviation is deliberate and documented: three are guards added\n")
-  cat("  after the baseline (B2 trust gate, SE zero-divide, bout guard); only\n")
-  cat("  B1 changes what a metric means.\n")
+  cat("  Every deviation is deliberate and documented: all are guards added\n")
+  cat("  after the baseline (B2 trust gate, SE zero-divide, bout guard); none\n")
+  cat("  changes what a metric means.\n")
 }
 if (n_unrev > 0) {
   cat(sprintf("\n  %d metric(s) NEVER compared. These are assumptions, not\n", n_unrev))
