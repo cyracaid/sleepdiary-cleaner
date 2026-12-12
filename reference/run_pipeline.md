@@ -756,7 +756,7 @@ run_pipeline(config = cfg, project_dir = proj, verbose = FALSE)   # about 20 s
 #>   Report: output/audit_integrity_report.csv
 #> 
 #> ────────────────────────────────────────────────────────────
-#>   FINAL CORRECTION STATUS  (run 20261212_0014)
+#>   FINAL CORRECTION STATUS  (run 20261212_0205)
 #> ────────────────────────────────────────────────────────────
 #>                    A (After Step 4 (auto-normalize)) E (After Step 8 (auto-detection))         Δ
 #>   ──────────────────────────────────────────────────────

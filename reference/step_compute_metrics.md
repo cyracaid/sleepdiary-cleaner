@@ -118,7 +118,7 @@ x <- step_compute_metrics(x)
 setwd(owd)
 x
 #> <sleep_diary> after step 7 (Compute metrics)
-#>   280 records x 114 columns  |  19 ms
+#>   280 records x 114 columns  |  25 ms
 #>   new columns: self_diffcalc_sol_minutes, self_diffcalc_totaltrysleep_minutes, sol_duration_for_review_status, duration_totalmin_sol_estimate_am_mincalc_for_review (+16 more)
 #>   chain: 6 step(s) recorded
 x$step$label

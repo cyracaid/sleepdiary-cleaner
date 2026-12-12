@@ -701,7 +701,7 @@ run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
 #>   Report: output/audit_integrity_report.csv
 #> 
 #> ────────────────────────────────────────────────────────────
-#>   FINAL CORRECTION STATUS  (run 20261212_0012)
+#>   FINAL CORRECTION STATUS  (run 20261212_0202)
 #> ────────────────────────────────────────────────────────────
 #>                    A (After Step 4 (auto-normalize)) E (After Step 8 (auto-detection))         Δ
 #>   ──────────────────────────────────────────────────────
@@ -716,6 +716,7 @@ run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
 #>   TIMESTAMP_ISSUE: 0  DURATION_ISSUE: 10  AMOUNT_FLAG: 0  SELF_REPORTED_FLAG: 4
 #> ────────────────────────────────────────────────────────────
 #> 
+#>   (6 figure(s) not generated this run -- listed on the contact sheet)
 res <- pipeline_results()
 out <- file.path(proj, "figures")
 dir.create(out)

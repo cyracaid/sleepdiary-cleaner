@@ -30,7 +30,7 @@ Invisibly TRUE.
 # \donttest{
 proj <- file.path(tempdir(), "sleepcleanr_demo")
 dir.create(proj)
-#> Warning: '/tmp/RtmpZZtZvQ/sleepcleanr_demo' already exists
+#> Warning: '/tmp/Rtmps5eNCY/sleepcleanr_demo' already exists
 run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
 #>   [log_step 1   ] Load data                              n=280 | computable: field_misentry
 #> === Field-Misentry Check: SOL/WASO vs time columns ===
@@ -681,7 +681,7 @@ run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
 #>   Report: output/audit_integrity_report.csv
 #> 
 #> ────────────────────────────────────────────────────────────
-#>   FINAL CORRECTION STATUS  (run 20261212_0015)
+#>   FINAL CORRECTION STATUS  (run 20261212_0206)
 #> ────────────────────────────────────────────────────────────
 #>                    A (After Step 4 (auto-normalize)) E (After Step 8 (auto-detection))         Δ
 #>   ──────────────────────────────────────────────────────

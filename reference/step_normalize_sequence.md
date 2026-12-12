@@ -45,7 +45,7 @@ x <- step_normalize_sequence(x)
 setwd(owd)
 x
 #> <sleep_diary> after step 4 (Normalize sequence)
-#>   280 records x 68 columns  |  100 ms
+#>   280 records x 68 columns  |  170 ms
 #>   new columns: time_bed_corrected, time_sleep_corrected, time_awake_corrected, time_getup_corrected (+3 more)
 #>   chain: 3 step(s) recorded
 x$step$label
