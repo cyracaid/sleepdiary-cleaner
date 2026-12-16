@@ -38,7 +38,8 @@ Requires the \pkg{patchwork} package for the combined layout.
 \code{\link{run_pipeline}} to produce the required input.
 }
 \examples{
-\donttest{
+\dontrun{
+# Needs a full pipeline run first (about 20 s), so checks do not run it.
 proj <- file.path(tempdir(), "sleepcleanr_demo")
 dir.create(proj)
 run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s

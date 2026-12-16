@@ -62,7 +62,8 @@ dictionary itself. Adding a column means editing one CSV row, not three
 places.
 }
 \examples{
-\donttest{
+\dontrun{
+# Needs a full pipeline run first (about 20 s), so checks do not run it.
 proj <- file.path(tempdir(), "sleepcleanr_demo")
 dir.create(proj)
 run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s

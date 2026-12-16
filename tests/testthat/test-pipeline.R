@@ -1,6 +1,7 @@
 # test-pipeline.R — end-to-end test with synthetic data
 
 test_that("run_pipeline completes successfully on synthetic data", {
+  skip_on_cran()  # runs the full pipeline (about 30 s); CI and local runs still execute it
   # Locate synthetic data config bundled with the package
   cfg_path <- system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr")
   if (cfg_path == "") {

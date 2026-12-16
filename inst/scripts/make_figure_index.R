@@ -7,6 +7,10 @@ generate_figure_index <- function(viz_dir) {
   if (!dir.exists(viz_dir)) {
     stop("Visualization directory not found: ", viz_dir)
   }
+  if (!requireNamespace("magick", quietly = TRUE)) {
+    stop("Package 'magick' is required to build the figure index. ",
+         "Install with: install.packages('magick')", call. = FALSE)
+  }
   
   out_path <- file.path(viz_dir, "figure_index.png")
   # Release the thumbnails and the sheet when done; magick keeps them until

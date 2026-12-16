@@ -64,7 +64,7 @@ description: Run, review and maintain the sleepcleanr sleep EMA diary cleaning p
 - `waso_selfreport_raw`
 - `waso_selfreport_ambiguous`
 
-**Runtime dependencies:** 14 packages in Imports (`renv::install()` covers all)
+**Runtime dependencies:** 15 packages in Imports (`renv::install()` covers all)
 
 <!-- AUTO:SKILL_FACTS_END -->
 

@@ -30,7 +30,8 @@ Drop-in: replace the current F15 block in sleep_visualization.R with a
 call to `figure12_step_flag_table(cfg = cfg, output_dir = output_dir, save_png = save_png)`.
 }
 \examples{
-\donttest{
+\dontrun{
+# Needs a full pipeline run first (about 20 s), so checks do not run it.
 proj <- file.path(tempdir(), "sleepcleanr_demo")
 dir.create(proj)
 run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s

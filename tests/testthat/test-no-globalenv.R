@@ -17,6 +17,7 @@ test_that("no R/ file assigns into the global environment", {
 })
 
 test_that("run_pipeline leaves the global environment untouched and exposes its results", {
+  skip_on_cran()  # runs the full pipeline (about 30 s); CI and local runs still execute it
   cfg_path <- system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr")
   if (cfg_path == "") cfg_path <- file.path(getwd(), "inst", "extdata", "synthetic_config.yaml")
   skip_if_not(file.exists(cfg_path), "synthetic_config.yaml not found")

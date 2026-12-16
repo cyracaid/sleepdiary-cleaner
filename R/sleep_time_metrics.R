@@ -21,6 +21,7 @@ utils::globalVariables(c(
   "time_bed_corrected", "time_sleep_corrected", "time_awake_corrected",
   "time_getup_corrected", "num_waso_estimate_am",
   "duration_totalmin_sol_estimate_am_mincalc",
+  "duration_totalmin_sol_estimate_am_mincalc_for_review",
   "duration_totalmin_waso_estimate_am_mincalc",
   "duration_totalmin_waso_estimate_am_mincalc_used",
   "sol_duration_for_review_status", "waso_duration_for_metrics_status",

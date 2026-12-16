@@ -17,7 +17,8 @@ Invisibly TRUE.
 Regenerate the figure_index.png contact sheet
 }
 \examples{
-\donttest{
+\dontrun{
+# Needs a full pipeline run first (about 20 s), so checks do not run it.
 proj <- file.path(tempdir(), "sleepcleanr_demo")
 dir.create(proj)
 # smaller thumbnails: the full-size sheet needs more memory than a check machine has

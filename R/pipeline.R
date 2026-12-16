@@ -650,7 +650,8 @@ run_setup <- function(config = NULL, project_dir = ".") {
 #' @param project_dir Character. Path to the project root. Default ".".
 #' @return Invisibly TRUE.
 #' @examples
-#' \donttest{
+#' \dontrun{
+#' # Needs a full pipeline run first (about 20 s), so checks do not run it.
 #' proj <- file.path(tempdir(), "sleepcleanr_demo")
 #' dir.create(proj)
 #' run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
@@ -674,7 +675,8 @@ run_visualization <- function(config = NULL, project_dir = ".") {
 #' @param project_dir Character. Path to the project root. Default ".".
 #' @return Invisibly TRUE.
 #' @examples
-#' \donttest{
+#' \dontrun{
+#' # Needs a full pipeline run first (about 20 s), so checks do not run it.
 #' proj <- file.path(tempdir(), "sleepcleanr_demo")
 #' dir.create(proj)
 #' run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
@@ -694,7 +696,8 @@ run_report <- function(config = NULL, project_dir = ".") {
 #'   \code{"latest_visualization"}.
 #' @return Invisibly TRUE.
 #' @examples
-#' \donttest{
+#' \dontrun{
+#' # Needs a full pipeline run first (about 20 s), so checks do not run it.
 #' proj <- file.path(tempdir(), "sleepcleanr_demo")
 #' dir.create(proj)
 #' # smaller thumbnails: the full-size sheet needs more memory than a check machine has
