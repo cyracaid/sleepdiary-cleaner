@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sleepcleanr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -319,14 +319,14 @@ corrected times.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">metrics</span> <span class="op">&lt;-</span> <span class="va">cleaned</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sleep_duration_h"</span>, <span class="st">"sol_h"</span>, <span class="st">"waso_h"</span>, <span class="st">"sleep_efficiency_pct"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">metrics</span><span class="op">)</span></span>
-<span><span class="co">#&gt;  sleep_duration_h     sol_h               waso_h       sleep_efficiency_pct</span></span>
-<span><span class="co">#&gt;  Min.   : 0.400   Min.   :-11.90000   Min.   :0.0000   Min.   : 20.00      </span></span>
-<span><span class="co">#&gt;  1st Qu.: 5.783   1st Qu.:  0.28333   1st Qu.:0.1833   1st Qu.: 83.48      </span></span>
-<span><span class="co">#&gt;  Median : 6.450   Median :  0.43333   Median :0.4750   Median : 87.86      </span></span>
-<span><span class="co">#&gt;  Mean   : 6.763   Mean   :  0.08922   Mean   :0.4839   Mean   : 87.03      </span></span>
-<span><span class="co">#&gt;  3rd Qu.: 7.400   3rd Qu.:  0.60000   3rd Qu.:0.7333   3rd Qu.: 92.16      </span></span>
-<span><span class="co">#&gt;  Max.   :20.017   Max.   :  1.00000   Max.   :1.6000   Max.   :100.00      </span></span>
-<span><span class="co">#&gt;  NAs    :15       NAs    :11                           NAs    :15</span></span></code></pre></div>
+<span><span class="co">#&gt;  sleep_duration_h     sol_h            waso_h       sleep_efficiency_pct</span></span>
+<span><span class="co">#&gt;  Min.   : 0.400   Min.   :0.0000   Min.   :0.0000   Min.   : 20.00      </span></span>
+<span><span class="co">#&gt;  1st Qu.: 5.783   1st Qu.:0.2833   1st Qu.:0.1833   1st Qu.: 83.48      </span></span>
+<span><span class="co">#&gt;  Median : 6.450   Median :0.4667   Median :0.4750   Median : 87.86      </span></span>
+<span><span class="co">#&gt;  Mean   : 6.763   Mean   :0.4550   Mean   :0.4839   Mean   : 87.03      </span></span>
+<span><span class="co">#&gt;  3rd Qu.: 7.400   3rd Qu.:0.6167   3rd Qu.:0.7333   3rd Qu.: 92.16      </span></span>
+<span><span class="co">#&gt;  Max.   :20.017   Max.   :1.3167   Max.   :1.6000   Max.   :100.00      </span></span>
+<span><span class="co">#&gt;  NAs    :15       NAs    :4                         NAs    :15</span></span></code></pre></div>
 <p><code><a href="../reference/evaluate_all_standards.html">evaluate_all_standards()</a></code> labels every night against each
 standard at once:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
@@ -337,7 +337,7 @@ standard at once:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">labels</span><span class="op">$</span><span class="va">flag_severity</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;                 Clean Minor issues (1 flag) </span></span>
-<span><span class="co">#&gt;                   275                     5</span></span></code></pre></div>
+<span><span class="co">#&gt;                   270                    10</span></span></code></pre></div>
 <p>The SOL and WASO severity flags are descriptive:
 <code>flag_severity</code> feeds no correction path, so they only send
 records to human review. The diary has no second, independent measure of

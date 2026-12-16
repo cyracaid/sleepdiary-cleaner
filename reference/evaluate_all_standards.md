@@ -30,20 +30,13 @@ invisible(utils::capture.output(
 setwd(owd)
 labels <- evaluate_all_standards(cleaned, cfg)
 head(labels)
-#>   data_category         flag_severity duration_extreme checkforerrors
-#> 1 equal_time_ok                 Clean               OK           <NA>
-#> 2 equal_time_ok                 Clean             <NA>           <NA>
-#> 3 equal_time_ok                 Clean               OK           <NA>
-#> 4 equal_time_ok                 Clean               OK           <NA>
-#> 5 equal_time_ok Minor issues (1 flag)             <NA>           <NA>
-#> 6 equal_time_ok                 Clean               OK           <NA>
-#>   field_misentry
-#> 1           none
-#> 2           none
-#> 3           none
-#> 4           none
-#> 5           none
-#> 6           none
+#>   data_category flag_severity duration_extreme checkforerrors field_misentry
+#> 1 equal_time_ok         Clean               OK           <NA>           none
+#> 2 equal_time_ok         Clean             <NA>           <NA>           none
+#> 3 equal_time_ok         Clean               OK           <NA>           none
+#> 4 equal_time_ok         Clean               OK           <NA>           none
+#> 5 equal_time_ok         Clean             <NA>           <NA>           none
+#> 6 equal_time_ok         Clean               OK           <NA>           none
 table(labels$data_category)
 #> 
 #> equal_time_ok    skipped_na 

@@ -18,7 +18,7 @@ config_get(config, key, default = NULL)
 - key:
 
   Character. Dot-separated key, e.g.
-  `"classification.temporal.max_sol_minutes"`.
+  `"classification.metric_validation.sol.excessive_minutes"`.
 
 - default:
 

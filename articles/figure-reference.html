@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sleepcleanr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -253,10 +253,12 @@ Variables</a>
 Distribution</a>
 </li>
 <li>
-<a href="#f29-sol-perception-bias">F29 · SOL Perception Bias</a>
+<a href="#f29-correction-direction-check">F29 · Correction Direction
+Check</a>
 </li>
 <li>
-<a href="#f30-waso-perception-bias">F30 · WASO Perception Bias</a>
+<a href="#f30-waso-by-number-of-awakenings">F30 · WASO by Number of
+Awakenings</a>
 </li>
 <li>
 <a href="#f31-substance-use-availability">F31 · Substance Use
@@ -277,8 +279,8 @@ Value Distribution</a>
 Regularity — Weekday vs Weekend</a>
 </li>
 <li>
-<a href="#f36-sleep-composition--tib-breakdown">F36 · Sleep Composition
-— TIB Breakdown</a>
+<a href="#f36-time-in-bed-in-five-parts">F36 · Time in Bed in Five
+Parts</a>
 </li>
 <li>
 <a href="#f37-sleep-metrics-correlation-matrix">F37 · Sleep Metrics
@@ -560,7 +562,7 @@ jumps to the full explanation; “File” is the PNG inside
 <td align="center">Figure 1</td>
 <td>Methods</td>
 <td><code>pipeline_cleaning/F01.png</code></td>
-<td><code>sleep_visualization.R:925</code></td>
+<td><code>sleep_visualization.R:922</code></td>
 <td><a href="#f01-pipeline-record-flow">§4 · Pipeline Record
 Flow</a></td>
 <td>2026-11-24</td>
@@ -570,7 +572,7 @@ Flow</a></td>
 <td align="center">Figure S1</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F02.png</code></td>
-<td><code>sleep_visualization.R:1410</code></td>
+<td><code>sleep_visualization.R:1407</code></td>
 <td><a href="#f02-sleep-duration-post-correction">§4 · Sleep Duration
 Post-Correction</a></td>
 <td>2026-11-24</td>
@@ -580,7 +582,7 @@ Post-Correction</a></td>
 <td align="center">Figure S2</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F03.png</code></td>
-<td><code>sleep_visualization.R:1479</code></td>
+<td><code>sleep_visualization.R:1476</code></td>
 <td><a href="#f03-flag-composition-stacked">§4 · Flag Composition
 Stacked</a></td>
 <td>2026-11-24</td>
@@ -590,7 +592,7 @@ Stacked</a></td>
 <td align="center">Figure S3</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F04.png</code></td>
-<td><code>sleep_visualization.R:1589</code></td>
+<td><code>sleep_visualization.R:1586</code></td>
 <td><a href="#f04-extreme-sleep-durations">§4 · Extreme Sleep
 Durations</a></td>
 <td>2026-11-24</td>
@@ -600,7 +602,7 @@ Durations</a></td>
 <td align="center">Figure S4</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F05.png</code></td>
-<td><code>sleep_visualization.R:1676</code></td>
+<td><code>sleep_visualization.R:1672</code></td>
 <td><a href="#f05-flag-co-occurrence-heatmap">§4 · Flag Co-occurrence
 Heatmap</a></td>
 <td>2026-11-24</td>
@@ -610,7 +612,7 @@ Heatmap</a></td>
 <td align="center">Figure S5</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F06.png</code></td>
-<td><code>sleep_visualization.R:1866</code></td>
+<td><code>sleep_visualization.R:1862</code></td>
 <td><a href="#f06-error-category-distribution">§4 · Error Category
 Distribution</a></td>
 <td>2026-11-24</td>
@@ -620,7 +622,7 @@ Distribution</a></td>
 <td align="center">Figure S6</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F07.png</code></td>
-<td><code>sleep_visualization.R:1949</code></td>
+<td><code>sleep_visualization.R:1945</code></td>
 <td><a href="#f07-adjacent-timestamp-gaps">§4 · Adjacent Timestamp
 Gaps</a></td>
 <td>2026-11-24</td>
@@ -630,7 +632,7 @@ Gaps</a></td>
 <td align="center">Figure S7</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F08.png</code></td>
-<td><code>sleep_visualization.R:2022</code></td>
+<td><code>sleep_visualization.R:2018</code></td>
 <td><a href="#f08-detection-outcomes-heatmap">§4 · Detection Outcomes
 Heatmap</a></td>
 <td>2026-11-24</td>
@@ -640,7 +642,7 @@ Heatmap</a></td>
 <td align="center">Figure S8</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F10.png</code></td>
-<td><code>sleep_visualization.R:2097</code></td>
+<td><code>sleep_visualization.R:2093</code></td>
 <td><a href="#f10-sleep-duration-pre-correction">§4 · Sleep Duration
 Pre-Correction</a></td>
 <td>2026-11-24</td>
@@ -650,7 +652,7 @@ Pre-Correction</a></td>
 <td align="center">Figure S9</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F11.png</code></td>
-<td><code>sleep_visualization.R:2183</code></td>
+<td><code>sleep_visualization.R:2179</code></td>
 <td><a href="#f11-error-timeline">§4 · Error Timeline</a></td>
 <td>2026-11-24</td>
 </tr>
@@ -659,7 +661,7 @@ Pre-Correction</a></td>
 <td align="center">Figure S10</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F12.png</code></td>
-<td><code>sleep_visualization.R:2274</code></td>
+<td><code>sleep_visualization.R:2270</code></td>
 <td><a href="#f12-common-error-patterns">§4 · Common Error
 Patterns</a></td>
 <td>2026-11-24</td>
@@ -669,7 +671,7 @@ Patterns</a></td>
 <td align="center">Figure S11</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F13.png</code></td>
-<td><code>sleep_visualization.R:2353</code></td>
+<td><code>sleep_visualization.R:2349</code></td>
 <td><a href="#f13-top-participants-by-flag-rate">§4 · Top Participants
 by Flag Rate</a></td>
 <td>2026-11-24</td>
@@ -679,7 +681,7 @@ by Flag Rate</a></td>
 <td align="center">Figure S12</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F14.png</code></td>
-<td><code>sleep_visualization.R:2455</code></td>
+<td><code>sleep_visualization.R:2451</code></td>
 <td><a href="#f14-auto-detected-dashboard">§4 · Auto-Detected
 Dashboard</a></td>
 <td>2026-11-24</td>
@@ -698,7 +700,7 @@ Dashboard</a></td>
 <td align="center">Figure S14</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F16.png</code></td>
-<td><code>sleep_visualization.R:2625</code></td>
+<td><code>sleep_visualization.R:2621</code></td>
 <td><a href="#f16-participants-worth-a-second-look">§4 · Participants
 Worth a Second Look</a></td>
 <td>2026-11-24</td>
@@ -708,7 +710,7 @@ Worth a Second Look</a></td>
 <td align="center">Figure S19</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F17.png</code></td>
-<td><code>sleep_visualization.R:3238</code></td>
+<td><code>sleep_visualization.R:3242</code></td>
 <td><a href="#f17-out-of-order-nights-by-mechanism">§4 · Out-of-Order
 Nights, by Mechanism</a></td>
 <td>2026-11-24</td>
@@ -718,7 +720,7 @@ Nights, by Mechanism</a></td>
 <td align="center">Figure S20</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F18.png</code></td>
-<td><code>sleep_visualization.R:3300</code></td>
+<td><code>sleep_visualization.R:3304</code></td>
 <td><a href="#f18-clock-time-rule-outcomes">§4 · Clock-Time Rule
 Outcomes (SOL / WASO)</a></td>
 <td>2026-11-24</td>
@@ -728,7 +730,7 @@ Outcomes (SOL / WASO)</a></td>
 <td align="center">Figure S21</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F19.png</code></td>
-<td><code>sleep_visualization.R:3333</code></td>
+<td><code>sleep_visualization.R:3337</code></td>
 <td><a href="#f19-sol-clock-like-entries-vs-own-times">§4 · SOL
 Clock-Like Entries vs Own Times</a></td>
 <td>2026-11-24</td>
@@ -738,7 +740,7 @@ Clock-Like Entries vs Own Times</a></td>
 <td align="center">Figure S22</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F20.png</code></td>
-<td><code>sleep_visualization.R:3385</code></td>
+<td><code>sleep_visualization.R:3389</code></td>
 <td><a href="#f20-reversal-forms-synthetic-test">§4 · Reversal Forms in
 a Synthetic Test</a></td>
 <td>2026-11-24</td>
@@ -748,7 +750,7 @@ a Synthetic Test</a></td>
 <td align="center">Figure S23</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F21.png</code></td>
-<td><code>sleep_visualization.R:3510</code></td>
+<td><code>sleep_visualization.R:3514</code></td>
 <td><a href="#f21-out-of-order-before-after">§4 · Out-of-Order Nights,
 Before and After</a></td>
 <td>2026-11-24</td>
@@ -758,7 +760,7 @@ Before and After</a></td>
 <td align="center">Figure 2</td>
 <td>Methods</td>
 <td><code>research_ready/F22.png</code></td>
-<td><code>sleep_visualization.R:1079</code></td>
+<td><code>sleep_visualization.R:1076</code></td>
 <td><a href="#f22-correction-impact">§5 · Correction Impact</a></td>
 <td>2026-11-24</td>
 </tr>
@@ -767,7 +769,7 @@ Before and After</a></td>
 <td align="center">Figure 3</td>
 <td>Results</td>
 <td><code>research_ready/F23.png</code></td>
-<td><code>sleep_visualization.R:1124</code></td>
+<td><code>sleep_visualization.R:1121</code></td>
 <td><a href="#f23-distribution-of-sleep-variables">§5 · Distribution of
 Sleep Variables</a></td>
 <td>2026-11-24</td>
@@ -777,7 +779,7 @@ Sleep Variables</a></td>
 <td align="center">Figure 4</td>
 <td>Results</td>
 <td><code>research_ready/F24.png</code></td>
-<td><code>sleep_visualization.R:1175</code></td>
+<td><code>sleep_visualization.R:1172</code></td>
 <td><a href="#f24-tst-distribution">§5 · TST Distribution</a></td>
 <td>2026-11-24</td>
 </tr>
@@ -786,7 +788,7 @@ Sleep Variables</a></td>
 <td align="center">Figure 5</td>
 <td>Results</td>
 <td><code>research_ready/F25.png</code></td>
-<td><code>sleep_visualization.R:1230</code></td>
+<td><code>sleep_visualization.R:1227</code></td>
 <td><a href="#f25-sleep-duration-vs-time-in-bed">§5 · Sleep Duration vs
 Time in Bed</a></td>
 <td>2026-11-24</td>
@@ -796,7 +798,7 @@ Time in Bed</a></td>
 <td align="center">Figure 6</td>
 <td>Results</td>
 <td><code>research_ready/F26.png</code></td>
-<td><code>sleep_visualization.R:1282</code></td>
+<td><code>sleep_visualization.R:1279</code></td>
 <td><a href="#f26-sol-vs-sleep-duration">§5 · SOL vs Sleep
 Duration</a></td>
 <td>2026-11-24</td>
@@ -806,7 +808,7 @@ Duration</a></td>
 <td align="center">Figure 7</td>
 <td>Results</td>
 <td><code>research_ready/F27.png</code></td>
-<td><code>sleep_visualization.R:1332</code></td>
+<td><code>sleep_visualization.R:1329</code></td>
 <td><a href="#f27-variability-of-sleep-variables">§5 · Variability of
 Sleep Variables</a></td>
 <td>2026-11-24</td>
@@ -816,7 +818,7 @@ Sleep Variables</a></td>
 <td align="center">Figure 8</td>
 <td>Results</td>
 <td><code>research_ready/F28.png</code></td>
-<td><code>sleep_visualization.R:1533</code></td>
+<td><code>sleep_visualization.R:1530</code></td>
 <td><a href="#f28-bedtime-vs-get-up-distribution">§5 · Bedtime vs Get-up
 Distribution</a></td>
 <td>2026-11-24</td>
@@ -826,8 +828,9 @@ Distribution</a></td>
 <td align="center">Figure 9</td>
 <td>Results</td>
 <td><code>research_ready/F29.png</code></td>
-<td><code>sleep_visualization.R:2683</code></td>
-<td><a href="#f29-sol-perception-bias">§5 · SOL Perception Bias</a></td>
+<td><code>sleep_visualization.R:2689</code></td>
+<td><a href="#f29-correction-direction-check">§5 · Correction Direction
+Check</a></td>
 <td>2026-11-24</td>
 </tr>
 <tr class="odd">
@@ -835,9 +838,9 @@ Distribution</a></td>
 <td align="center">Figure 10</td>
 <td>Results</td>
 <td><code>research_ready/F30.png</code></td>
-<td><code>sleep_visualization.R:2741</code></td>
-<td><a href="#f30-waso-perception-bias">§5 · WASO Perception
-Bias</a></td>
+<td><code>sleep_visualization.R:2742</code></td>
+<td><a href="#f30-waso-by-number-of-awakenings">§5 · WASO by Number of
+Awakenings</a></td>
 <td>2026-11-24</td>
 </tr>
 <tr class="even">
@@ -845,7 +848,7 @@ Bias</a></td>
 <td align="center">Figure S15</td>
 <td>Supplement</td>
 <td><code>research_ready/F31.png</code></td>
-<td><code>sleep_visualization.R:2813</code></td>
+<td><code>sleep_visualization.R:2806</code></td>
 <td><a href="#f31-substance-use-availability">§5 · Substance Use
 Availability</a></td>
 <td>2026-11-24</td>
@@ -855,7 +858,7 @@ Availability</a></td>
 <td align="center">Figure S16</td>
 <td>Supplement</td>
 <td><code>research_ready/F32.png</code></td>
-<td><code>sleep_visualization.R:2916</code></td>
+<td><code>sleep_visualization.R:2909</code></td>
 <td><a href="#f32-substance-use-value-distribution">§5 · Substance Use
 Value Distribution</a></td>
 <td>2026-11-24</td>
@@ -865,7 +868,7 @@ Value Distribution</a></td>
 <td align="center">Figure S17</td>
 <td>Supplement</td>
 <td><code>research_ready/F33.png</code></td>
-<td><code>sleep_visualization.R:2990</code></td>
+<td><code>sleep_visualization.R:2983</code></td>
 <td><a href="#f33-caffeine-consumption">§5 · Caffeine
 Consumption</a></td>
 <td>2026-11-24</td>
@@ -875,7 +878,7 @@ Consumption</a></td>
 <td align="center">Figure S18</td>
 <td>Supplement</td>
 <td><code>research_ready/F34.png</code></td>
-<td><code>sleep_visualization.R:3025</code></td>
+<td><code>sleep_visualization.R:3018</code></td>
 <td><a href="#f34-alcohol-consumption">§5 · Alcohol Consumption</a></td>
 <td>2026-11-24</td>
 </tr>
@@ -884,7 +887,7 @@ Consumption</a></td>
 <td align="center">Figure 11</td>
 <td>Results</td>
 <td><code>research_ready/F35.png</code></td>
-<td><code>sleep_visualization.R:3089</code></td>
+<td><code>sleep_visualization.R:3082</code></td>
 <td><a href="#f35-sleep-regularity--weekday-vs-weekend">§5 · Sleep
 Regularity — Weekday vs Weekend</a></td>
 <td>2026-11-24</td>
@@ -894,9 +897,9 @@ Regularity — Weekday vs Weekend</a></td>
 <td align="center">Figure 12</td>
 <td>Results</td>
 <td><code>research_ready/F36.png</code></td>
-<td><code>sleep_visualization.R:3142</code></td>
-<td><a href="#f36-sleep-composition--tib-breakdown">§5 · Sleep
-Composition — TIB Breakdown</a></td>
+<td><code>sleep_visualization.R:3143</code></td>
+<td><a href="#f36-time-in-bed-in-five-parts">§5 · Time in Bed in Five
+Parts</a></td>
 <td>2026-11-24</td>
 </tr>
 <tr class="even">
@@ -904,7 +907,7 @@ Composition — TIB Breakdown</a></td>
 <td align="center">Figure 13</td>
 <td>Results</td>
 <td><code>research_ready/F37.png</code></td>
-<td><code>sleep_visualization.R:3171</code></td>
+<td><code>sleep_visualization.R:3175</code></td>
 <td><a href="#f37-sleep-metrics-correlation-matrix">§5 · Sleep Metrics
 Correlation Matrix</a></td>
 <td>2026-11-24</td>
@@ -974,10 +977,11 @@ first two questions (“what did you do?” and “how invasive was it?”) with
 no clutter.</li>
 <li>
 <strong>Results, main text (pick 3–5 of the 11).</strong> F24
-(Figure 4, TST distribution) as the data-quality anchor; F29/F30
-(Figures 9-10, perception bias) if subjective-versus-computed agreement
-is part of your story; F35 (Figure 11, weekday vs weekend) or F36
-(Figure 12, TIB composition) if timing regularity or composition
+(Figure 4, TST distribution) as the data-quality anchor; F29 (Figure 9,
+correction direction) if you report how the corrections were checked,
+and F30 (Figure 10, WASO by number of awakenings) for the two
+night-waking items; F35 (Figure 11, weekday vs weekend) or F36 (Figure
+12, time in bed in five parts) if timing regularity or composition
 matters; F37 (Figure 13, correlation matrix) if you reference metric
 interrelationships. Resist putting more than five in the main text — the
 rest reads better as supplement.</li>
@@ -1009,7 +1013,7 @@ what anomalies mean, and a paper-ready caption.</p>
 <h4 id="f01-pipeline-record-flow">F01 · Pipeline Record Flow<a class="anchor" aria-label="anchor" href="#f01-pipeline-record-flow"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F01.png</code> —
-generated at <code>sleep_visualization.R:925</code></p>
+generated at <code>sleep_visualization.R:922</code></p>
 <p><strong>Paper use</strong> Methods, Figure 1</p>
 <p><strong>What each part means</strong> Vertical flow of 5 stages, each
 self-describing: Raw Load (all diary entries) → Parsed (entries with
@@ -1138,7 +1142,7 @@ time; SOL = sleep onset latency.</p>
 <h4 id="f02-sleep-duration-post-correction">F02 · Sleep Duration Post-Correction<a class="anchor" aria-label="anchor" href="#f02-sleep-duration-post-correction"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F02.png</code> —
-generated at <code>sleep_visualization.R:1410</code></p>
+generated at <code>sleep_visualization.R:1407</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S1</p>
 <p><strong>What each part means</strong> Density curves of final sleep
 duration by record class (Clean / Unusual / Reasonable Unusual
@@ -1204,7 +1208,7 @@ centered on 6–8 h indicate healthy sleep durations; spikes at zero or
 <h4 id="f03-flag-composition-stacked">F03 · Flag Composition Stacked<a class="anchor" aria-label="anchor" href="#f03-flag-composition-stacked"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F03.png</code> —
-generated at <code>sleep_visualization.R:1479</code></p>
+generated at <code>sleep_visualization.R:1476</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S2</p>
 <p><strong>What each part means</strong> Stacked histogram: x = sleep
 duration (h), y = number of records in that range, fill =
@@ -1295,7 +1299,7 @@ extreme durations.</p>
 <h4 id="f04-extreme-sleep-durations">F04 · Extreme Sleep Durations<a class="anchor" aria-label="anchor" href="#f04-extreme-sleep-durations"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F04.png</code> —
-generated at <code>sleep_visualization.R:1589</code></p>
+generated at <code>sleep_visualization.R:1586</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S3</p>
 <p><strong>What each part means</strong> Scatter: x = TST (h), y = sleep
 efficiency (%), restricted to extreme durations (&lt; 4 h or &gt; 10
@@ -1376,11 +1380,11 @@ poor-efficiency threshold.</p>
 <h4 id="f05-flag-co-occurrence-heatmap">F05 · Flag Co-occurrence Heatmap<a class="anchor" aria-label="anchor" href="#f05-flag-co-occurrence-heatmap"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F05.png</code> —
-generated at <code>sleep_visualization.R:1676</code></p>
+generated at <code>sleep_visualization.R:1672</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S4</p>
 <p><strong>What each part means</strong> Heatmap of how often two
 quality flags are raised on the same record, based on the final
-corrected data. Each axis lists the same four flags; each cell is the
+corrected data. Each axis lists the same three flags; each cell is the
 number of records on which both flags are TRUE, printed in the cell,
 with the colour running from pale to red as the count grows (square-root
 scale, legend “Co-occurrence Count”).</p>
@@ -1406,67 +1410,48 @@ scale, legend “Co-occurrence Count”).</p>
 <tr class="even">
 <td><code>high_sol</code></td>
 <td><code>flag_high_sol</code></td>
-<td>Sleep onset latency is above
+<td>Self-reported sleep onset latency is above
 <code>classification.flag_severity.high_sol_threshold_hours</code>
 (default 1 h)</td>
 </tr>
 <tr class="odd">
 <td><code>high_waso</code></td>
 <td><code>flag_high_waso</code></td>
-<td>Wake after sleep onset is above
+<td>Self-reported wake after sleep onset is above
 <code>classification.flag_severity.high_waso_threshold_hours</code>
 (default 1.5 h)</td>
 </tr>
-<tr class="even">
-<td><code>sleep_calculation_issue</code></td>
-<td><code>flag_sleep_calculation_issue</code></td>
-<td>Calculated and self-reported sleep onset latency differ by more than
-30 minutes</td>
-</tr>
 </tbody>
 </table>
-<p><strong>Where the numbers come from</strong> Not every flag rests on
-the same kind of value, which matters when you read the figure:</p>
-<ul>
-<li>
-<code>high_sol</code> uses the <strong>calculated</strong> SOL, not
-the self-reported one: the corrected bedtime and corrected sleep-onset
-time, <code>time_sleep_corrected − time_bed_corrected</code>, in minutes
-divided by 60.</li>
-<li>
-<code>high_waso</code> uses the <strong>self-reported</strong> WASO
-estimate (the minutes the participant gave, divided by 60).</li>
-<li>
-<code>sleep_calculation_issue</code> compares the calculated SOL
-with the self-reported SOL; it is the only flag that looks at the gap
-between the two.</li>
-</ul>
+<p><strong>Where the numbers come from</strong> <code>high_sol</code>
+and <code>high_waso</code> use the participant’s own answers (the
+minutes given, divided by 60). <code>poor_efficiency</code> uses sleep
+efficiency, which is calculated from the corrected times and those
+answers. No flag compares SOL with the interval from bedtime to the time
+the participant tried to sleep: the two are different spans (Carney et
+al., 2012).</p>
 <p><strong>How to read a cell</strong> Find the two flags on the axes
 and read the number in the cell. For example, the cell pairing
-<code>high_sol</code> with <code>sleep_calculation_issue</code> counts
-the records that have a long calculated SOL <em>and</em> disagree with
-the participant’s own SOL answer. Those are the first records to look
-at, because the long SOL may come from a timestamp problem rather than
-from slow sleep onset. Each pair appears twice (see the precise rules),
-so read either copy.</p>
-<p>Two questions come up often; the FAQ below answers them in full: <a href="#fig11-q-sol">is high SOL self-reported or calculated?</a> and <a href="#fig11-q-calc">what does <code>sleep_calculation_issue</code>
-mean?</a></p>
+<code>high_sol</code> with <code>poor_efficiency</code> counts the
+records with a long reported onset <em>and</em> low sleep efficiency.
+Each pair appears twice (see the precise rules), so read either
+copy.</p>
 <p><strong>Healthy look</strong> Most cells are pale or absent, and no
-pair dominates. A few moderate cells are normal: a long calculated onset
-latency lowers sleep efficiency, and a large gap between calculated and
-reported SOL goes naturally with a high-SOL flag.</p>
-<p><strong>Anomaly →</strong> One cell far darker than the rest, or most
+pair dominates. A few moderate cells are normal: a long reported onset
+or long night waking lowers sleep efficiency, so <code>high_sol</code>
+and <code>high_waso</code> each go with <code>poor_efficiency</code> to
+some extent.</p>
+<p><strong>Anomaly →</strong> One cell far darker than the rest, or all
 pairs dark together, means one cause is setting off several flags at
-once (often a timestamp problem shared by many records, or thresholds
-that overlap by design). Check the records behind the dark cells,
-starting with <code>high_sol</code> ×
-<code>sleep_calculation_issue</code>.</p>
+once (for example a group of participants who report very long SOL and
+WASO on the same nights, or thresholds set so that they overlap). Check
+the records behind the dark cell.</p>
 <details><summary><strong>Precise rules</strong>
 </summary><ul>
 <li>
 <strong>What is counted.</strong> Only records with a non-missing
-value in all four flag columns are used (<code>complete.cases</code>). A
-cell is the number of those records where both flags are TRUE.</li>
+value in all three flag columns are used (<code>complete.cases</code>).
+A cell is the number of those records where both flags are TRUE.</li>
 <li>
 <strong>Symmetric matrix.</strong> The count of A with B equals the
 count of B with A, so every pair is drawn twice (once on each side of
@@ -1490,7 +1475,7 @@ and the three-level <code>flag_severity</code> label (Clean/Minor/Major
 figure: neither is a plain TRUE/FALSE flag that can be counted in
 pairs.</li>
 <li>
-<strong>When it is skipped.</strong> If fewer than two of the four
+<strong>When it is skipped.</strong> If fewer than two of the three
 flag columns have complete data, or if no pair co-occurs on any record,
 the figure is not drawn and the reason is printed on the red block of
 <code>figure_index.png</code>.</li>
@@ -1498,43 +1483,25 @@ the figure is not drawn and the reason is printed on the red block of
 <p><a id="fig11-q-sol"></a></p>
 <details><summary>
 Is a “high SOL” here self-reported or calculated?
-</summary><p><strong>Calculated.</strong> <code>flag_high_sol</code> uses
-<code>sol_h = self_diffcalc_sol_minutes / 60</code>, where
-<code>self_diffcalc_sol_minutes</code> is the corrected sleep-onset time
-minus the corrected bedtime, in minutes. The SOL the participant typed
-(<code>duration_totalmin_sol_estimate_am_mincalc</code>) is
-<strong>not</strong> used for this flag. It enters the figure only
-through <code>sleep_calculation_issue</code>, which compares the two. By
-contrast, <code>flag_high_waso</code> uses the self-reported WASO
-estimate.</p>
+</summary><p><strong>Self-reported.</strong> <code>flag_high_sol</code> uses
+<code>sol_h = duration_totalmin_sol_estimate_am_mincalc / 60</code>, the
+SOL the participant gave, in hours. It does not use
+<code>self_diffcalc_sol_minutes</code>, which despite its name is the
+interval from bedtime to the time the participant tried to sleep.
+<code>flag_high_waso</code> likewise uses the self-reported WASO.</p>
 <p>Do not confuse it with <code>SELF_REPORTED_FLAG</code> from Step 8
 (the file <code>flagged_records_self_reported.csv</code>). That is a
-different flag: it marks records whose self-reported values look
-implausible, for example a self-reported SOL over 120 min (or a very low
-TST/TIB ratio). It is not part of this figure.</p>
-</details><p><a id="fig11-q-calc"></a></p>
-<details><summary>
-What does sleep_calculation_issue mean?
-</summary><p><code>flag_sleep_calculation_issue</code> is TRUE when the calculated
-SOL and the self-reported SOL differ by more than 30 minutes. It looks
-at SOL only, not WASO or total sleep time. Despite the name it does
-<strong>not</strong> mean a calculation bug; it means the two accounts
-of how long it took to fall asleep do not match. Typical causes are a
-timestamp error, a mistyped SOL (for instance a clock time entered in
-the minutes field), or ordinary perception bias.</p>
-<p>Two things to know: if either value is missing the flag is FALSE (not
-NA), so “not flagged” does not mean the two agree. And the 30-minute
-cutoff is fixed in the code (<code>sleep_visualization.R</code>,
-<code>add_quality_flags()</code>); it is not a config key and does not
-appear on the Thresholds page.</p>
+different flag: it marks records whose bedtime-to-try-sleep interval is
+above 120 min or whose TST/TIB ratio is very low. It is not part of this
+figure.</p>
 </details><details><summary>
 Does a dark high_sol cell mean the participants really took a long time
 to fall asleep?
-</summary><p>Not necessarily. In the validation data the calculated and the
-self-reported SOL can differ by up to about 75 minutes (see <a href="validation-methodology.html">Validation Methodology</a>), so a
-high-SOL flag cannot tell a truly long onset from ordinary disagreement
-between the two sources. These flags are descriptive indicators for
-human review, not automated error signals.</p>
+</summary><p>It means they <em>reported</em> a long time. That can be a real long
+onset or an entry slip (for example a clock time typed into the minutes
+field, which the pipeline catches separately). These flags are
+descriptive indicators for human review, not automated error
+signals.</p>
 </details><details><summary>
 Why are some pairs missing?
 </summary><p>Their count is 0 in this run. Pairs with no co-occurrence are not
@@ -1549,12 +1516,11 @@ top of <code>figure_index.png</code>.</p>
 <p><strong>Figure S4.</strong> Co-occurrence of data quality flags in
 the final corrected data. Each cell gives the number of records on which
 both flags are present (poor efficiency: SE &lt; 70%; high SOL:
-calculated SOL &gt; 1 h; high WASO: self-reported WASO &gt; 1.5 h; sleep
-calculation issue: calculated and self-reported SOL differ by more than
-30 min). Only records with complete values on all four flags are
-counted; pairs that never co-occur are not drawn. Colour is on a
-square-root scale. Flags are descriptive indicators for review, not
-error classifications.</p>
+self-reported SOL &gt; 1 h; high WASO: self-reported WASO &gt; 1.5 h).
+Only records with complete values on all three flags are counted; pairs
+that never co-occur are not drawn. Colour is on a square-root scale.
+Flags are descriptive indicators for review, not error
+classifications.</p>
 </blockquote>
 <p><a id="f06-error-category-distribution"></a></p>
 </div>
@@ -1562,7 +1528,7 @@ error classifications.</p>
 <h4 id="f06-error-category-distribution">F06 · Error Category Distribution<a class="anchor" aria-label="anchor" href="#f06-error-category-distribution"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F06.png</code> —
-generated at <code>sleep_visualization.R:1866</code></p>
+generated at <code>sleep_visualization.R:1862</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S5</p>
 <p><strong>What each part means</strong> Bar chart of the records in the
 automatic check’s review queue, one bar per error category, with counts
@@ -1642,7 +1608,7 @@ the burden the review had to absorb.</p>
 <h4 id="f07-adjacent-timestamp-gaps">F07 · Adjacent Timestamp Gaps<a class="anchor" aria-label="anchor" href="#f07-adjacent-timestamp-gaps"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F07.png</code> —
-generated at <code>sleep_visualization.R:1949</code></p>
+generated at <code>sleep_visualization.R:1945</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S6</p>
 <p><strong>What each part means</strong> Histogram of gap hours between
 adjacent diary events (bed→sleep, sleep→awake, awake→getup),
@@ -1752,7 +1718,7 @@ errors and 12 h AM/PM dial habits.</p>
 <h4 id="f08-detection-outcomes-heatmap">F08 · Detection Outcomes Heatmap<a class="anchor" aria-label="anchor" href="#f08-detection-outcomes-heatmap"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F08.png</code> —
-generated at <code>sleep_visualization.R:2022</code></p>
+generated at <code>sleep_visualization.R:2018</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S7</p>
 <p><strong>What each part means</strong> A heatmap from the synthetic
 error-injection benchmark. Each row is an error type that was injected
@@ -1843,7 +1809,7 @@ type’s rows with that outcome.</p>
 <h4 id="f10-sleep-duration-pre-correction">F10 · Sleep Duration Pre-Correction<a class="anchor" aria-label="anchor" href="#f10-sleep-duration-pre-correction"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F10.png</code> —
-generated at <code>sleep_visualization.R:2097</code></p>
+generated at <code>sleep_visualization.R:2093</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S8</p>
 <p><strong>What each part means</strong> Two overlaid density curves of
 sleep duration: green = a random sample (up to 5,000) of all records
@@ -1901,14 +1867,14 @@ correction.</p>
 <h4 id="f11-error-timeline">F11 · Error Timeline<a class="anchor" aria-label="anchor" href="#f11-error-timeline"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F11.png</code> —
-generated at <code>sleep_visualization.R:2183</code></p>
+generated at <code>sleep_visualization.R:2179</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S9</p>
 <p><strong>What each part means</strong> Stacked columns, one per month,
 counting records that carry a temporal classification from Step 5/6: an
-<code>error_type</code> (<code>order_error</code>,
-<code>bed_sleep_diff_error</code>, <code>awake_getup_diff_error</code>,
-<code>sleep_awake_24h_error</code>, <code>multiple_errors</code>) or,
-failing that, an <code>unusual_type</code>
+<code>error_type</code> (<code>sleep_awake_equal_error</code>,
+<code>order_error</code>, <code>bed_sleep_diff_error</code>,
+<code>awake_getup_diff_error</code>, <code>sleep_awake_24h_error</code>)
+or, failing that, an <code>unusual_type</code>
 (<code>bed_sleep_suspicious</code>, <code>sleep_awake_suspicious</code>,
 <code>awake_getup_suspicious</code>, <code>multiple_suspicious</code>).
 Only the types present in the run are drawn. Counted per month because
@@ -1968,7 +1934,7 @@ pattern type.</p>
 <h4 id="f12-common-error-patterns">F12 · Common Error Patterns<a class="anchor" aria-label="anchor" href="#f12-common-error-patterns"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F12.png</code> —
-generated at <code>sleep_visualization.R:2274</code></p>
+generated at <code>sleep_visualization.R:2270</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S10</p>
 <p><strong>What each part means</strong> Horizontal bars ranking the
 specific patterns found in the auto-detection review queue: temporal
@@ -2030,7 +1996,7 @@ records that match no named pattern.</p>
 <h4 id="f13-top-participants-by-flag-rate">F13 · Top Participants by Flag Rate<a class="anchor" aria-label="anchor" href="#f13-top-participants-by-flag-rate"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F13.png</code> —
-generated at <code>sleep_visualization.R:2353</code></p>
+generated at <code>sleep_visualization.R:2349</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S11</p>
 <p><strong>What each part means</strong> Bar chart: top 15 participants
 by algorithm-flagged record RATE (flags ÷ days), with PID labels.</p>
@@ -2084,7 +2050,7 @@ counts, so participants with few diary days are not overrepresented.</p>
 <h4 id="f14-auto-detected-dashboard">F14 · Auto-Detected Dashboard<a class="anchor" aria-label="anchor" href="#f14-auto-detected-dashboard"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F14.png</code> —
-generated at <code>sleep_visualization.R:2455</code></p>
+generated at <code>sleep_visualization.R:2451</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S12</p>
 <p><strong>What each part means</strong> Left text panel “Key Metrics”:
 three numbers, each with its name under it — auto-detected (needs human
@@ -2234,7 +2200,7 @@ pipeline step; counts must remain constant thereafter.</p>
 <h4 id="f16-participants-worth-a-second-look">F16 · Participants Worth a Second Look<a class="anchor" aria-label="anchor" href="#f16-participants-worth-a-second-look"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F16.png</code> —
-generated at <code>sleep_visualization.R:2625</code></p>
+generated at <code>sleep_visualization.R:2621</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S14</p>
 <p><strong>What each part means</strong> A table (not a bar chart) of
 the 20 participants with the highest flagged-record rate — participant
@@ -2267,11 +2233,10 @@ efficiency, high SOL or high WASO. The defaults are efficiency below
 configuration, so your run may use other values; the figure’s subtitle
 shows the ones in force.</li>
 <li>
-<strong>If it is mostly SOL,</strong> remember that high SOL is
-calculated from the corrected bed and sleep times, not from the SOL the
-participant typed. Compare the two (the <a href="#f05-flag-co-occurrence-heatmap">F05 card</a> explains
-<code>flag_sleep_calculation_issue</code>). A large gap between them is
-usually a descriptive difference, not an error; keep it.</li>
+<strong>If it is mostly SOL,</strong> high SOL is the SOL the
+participant reported. Look at that participant’s SOL answers: a run of
+long values is usually a real pattern (keep it); a value that looks like
+a clock time or a typo belongs in the manual-review cycle.</li>
 <li>
 <strong>Check whether those records were already handled by a
 person:</strong> the <code>human_review</code> and
@@ -2337,7 +2302,7 @@ wrong.</p>
 <h4 id="f17-out-of-order-nights-by-mechanism">F17 · Out-of-Order Nights, by Mechanism<a class="anchor" aria-label="anchor" href="#f17-out-of-order-nights-by-mechanism"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F17.png</code> —
-generated at <code>sleep_visualization.R:3238</code></p>
+generated at <code>sleep_visualization.R:3242</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S19</p>
 <p><strong>Title and subtitle</strong> Title: <em>Nights with
 out-of-order times, by mechanism</em>. Subtitle lines: what the figure
@@ -2438,7 +2403,7 @@ nights are in the subtitle.</p>
 <h4 id="f18-clock-time-rule-outcomes-sol-waso">F18 · Clock-Time Rule Outcomes (SOL / WASO)<a class="anchor" aria-label="anchor" href="#f18-clock-time-rule-outcomes-sol-waso"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F18.png</code> —
-generated at <code>sleep_visualization.R:3300</code></p>
+generated at <code>sleep_visualization.R:3304</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S20</p>
 <p><strong>Title and subtitle</strong> Title: <em>SOL / WASO entries
 read as a clock time or a mistyped duration</em>. Subtitle lines: what
@@ -2544,7 +2509,7 @@ each. N is in the subtitle.</p>
 <h4 id="f19-sol-clock-like-entries-vs-own-times">F19 · SOL Clock-Like Entries vs Own Times<a class="anchor" aria-label="anchor" href="#f19-sol-clock-like-entries-vs-own-times"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F19.png</code> —
-generated at <code>sleep_visualization.R:3333</code></p>
+generated at <code>sleep_visualization.R:3337</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S21</p>
 <p><strong>Title and subtitle</strong> Title: <em>SOL entries typed like
 a clock time, against the person’s own times</em>. Subtitle lines: what
@@ -2611,7 +2576,7 @@ window.</p>
 <h4 id="f20-reversal-forms-in-a-synthetic-test">F20 · Reversal Forms in a Synthetic Test<a class="anchor" aria-label="anchor" href="#f20-reversal-forms-in-a-synthetic-test"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F20.png</code> —
-generated at <code>sleep_visualization.R:3385</code></p>
+generated at <code>sleep_visualization.R:3389</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S22</p>
 <p><strong>Title and subtitle</strong> Title: <em>Out-of-order nights in
 a synthetic test, by form</em>. Subtitle lines: what the figure answers
@@ -2696,7 +2661,7 @@ column: rows changed to a wrong value. Clean rows altered: 0 of
 <h4 id="f21-out-of-order-nights-before-and-after">F21 · Out-of-Order Nights, Before and After<a class="anchor" aria-label="anchor" href="#f21-out-of-order-nights-before-and-after"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F21.png</code> —
-generated at <code>sleep_visualization.R:3510</code></p>
+generated at <code>sleep_visualization.R:3514</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S23</p>
 <p><strong>Title and subtitle</strong> Title: <em>Out-of-order nights in
 this study, before and after the corrections</em>. Two panels. Panel A
@@ -2800,7 +2765,7 @@ what anomalies mean, and a paper-ready caption.</p>
 <h4 id="f22-correction-impact">F22 · Correction Impact<a class="anchor" aria-label="anchor" href="#f22-correction-impact"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F22.png</code> — generated
-at <code>sleep_visualization.R:1079</code></p>
+at <code>sleep_visualization.R:1076</code></p>
 <p><strong>Paper use</strong> Methods, Figure 2</p>
 <p><strong>Purpose</strong> An audit of how much, and in which
 direction, corrections changed the data. It answers “how invasive was
@@ -2931,7 +2896,7 @@ were modified.</p>
 <h4 id="f23-distribution-of-sleep-variables">F23 · Distribution of Sleep Variables<a class="anchor" aria-label="anchor" href="#f23-distribution-of-sleep-variables"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F23.png</code> — generated
-at <code>sleep_visualization.R:1124</code></p>
+at <code>sleep_visualization.R:1121</code></p>
 <p><strong>Paper use</strong> Results, Figure 3</p>
 <p><strong>What each part means</strong> Histograms + density curves for
 five sleep metrics (TST, time in bed, WASO, SOL, SE) on the
@@ -2993,7 +2958,7 @@ data.</p>
 <h4 id="f24-tst-distribution">F24 · TST Distribution<a class="anchor" aria-label="anchor" href="#f24-tst-distribution"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F24.png</code> — generated
-at <code>sleep_visualization.R:1175</code></p>
+at <code>sleep_visualization.R:1172</code></p>
 <p><strong>Paper use</strong> Results, Figure 4</p>
 <p><strong>What each part means</strong> Histogram + density of total
 sleep time (TST — see Terminology, above).</p>
@@ -3084,7 +3049,7 @@ period minus WASO (TST = TIB − SOL − WASO).</p>
 <h4 id="f25-sleep-duration-vs-time-in-bed">F25 · Sleep Duration vs Time in Bed<a class="anchor" aria-label="anchor" href="#f25-sleep-duration-vs-time-in-bed"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F25.png</code> — generated
-at <code>sleep_visualization.R:1230</code></p>
+at <code>sleep_visualization.R:1227</code></p>
 <p><strong>Paper use</strong> Results, Figure 5</p>
 <p><strong>What each part means</strong> Scatter of TIME IN BED (from
 getting into bed to getting out) vs SLEEP DURATION (time actually asleep
@@ -3148,19 +3113,20 @@ impossible.</p>
 <h4 id="f26-sol-vs-sleep-duration">F26 · SOL vs Sleep Duration<a class="anchor" aria-label="anchor" href="#f26-sol-vs-sleep-duration"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F26.png</code> — generated
-at <code>sleep_visualization.R:1282</code></p>
+at <code>sleep_visualization.R:1279</code></p>
 <p><strong>Paper use</strong> Results, Figure 6</p>
-<p><strong>What each part means</strong> Scatter of SOL (how long it
-took to fall asleep after getting into bed) vs TST. Each dot = one diary
-night. Black line = linear trend; gray band = trend’s uncertainty range.
-Red dotted vertical at SOL = 1 h (reference, labeled). SOL &gt; 3 h
-filtered out for clarity.</p>
+<p><strong>What each part means</strong> Scatter of self-reported SOL
+(how long it took to fall asleep after trying to sleep) vs TST. Each dot
+= one diary night. Black line = linear trend; gray band = trend’s
+uncertainty range. Red dotted vertical at SOL = 1 h (reference,
+labeled). SOL &gt; 3 h filtered out for clarity.</p>
 <p><strong>Healthy look</strong> A negative relationship — a longer time
 to fall asleep goes with less sleep; most points have SOL under 1 hour;
 the quality colors are mixed evenly rather than clustered.</p>
-<p><strong>Anomaly →</strong> A cluster of Error/Unusual colors at high
-SOL suggests a sleep-onset mis-entry pattern; a vertical stripe at SOL =
-0 is zero-latency reporting (equal-time entries).</p>
+<p><strong>Anomaly →</strong> A cluster of Minor/Major colors at high
+SOL is expected (high SOL is itself a flag); a dense vertical stripe at
+one value, such as exactly 3 h, suggests an entry habit worth
+checking.</p>
 <details><summary><strong>Precise rules</strong>
 </summary><ul>
 <li>
@@ -3181,13 +3147,13 @@ display choice, not a pipeline rule.</li>
 Why is SOL capped at 3 h here when other figures use different numbers?
 </summary><p>Several different numbers are in play and they do different jobs: 3 h
 is this figure’s display cut-off; 1 h is the <code>flag_severity</code>
-threshold (the red dotted line); and the Step 8 metric check flags SOL
-above 120 min. They are separate on purpose.</p>
+threshold (the red dotted line); and the Step 8 metric check flags a
+bedtime-to-try-sleep interval above 120 min, which is not SOL. They are
+separate on purpose.</p>
 </details><details><summary>
 What is the vertical stripe at SOL = 0?
-</summary><p>Participants who report no delay before falling asleep (or who typed
-the same time for bed and sleep). Those entries are the equal-time
-reports described in the Terminology section.</p>
+</summary><p>Nights on which the participant reported 0 minutes to fall
+asleep.</p>
 </details><details><summary>
 The trend is almost flat. Is that wrong?
 </summary><p>Not necessarily. In many samples the link between how long it takes
@@ -3206,7 +3172,7 @@ pattern.</p>
 <h4 id="f27-variability-of-sleep-variables">F27 · Variability of Sleep Variables<a class="anchor" aria-label="anchor" href="#f27-variability-of-sleep-variables"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F27.png</code> — generated
-at <code>sleep_visualization.R:1332</code></p>
+at <code>sleep_visualization.R:1329</code></p>
 <p><strong>Paper use</strong> Results, Figure 7</p>
 <p><strong>What each part means</strong> Violin plots + inner boxplots,
 one per sleep variable, <strong>free Y axis per panel</strong>. Shows
@@ -3259,7 +3225,7 @@ compared by distribution shape, not absolute values.</p>
 <h4 id="f28-bedtime-vs-get-up-distribution">F28 · Bedtime vs Get-up Distribution<a class="anchor" aria-label="anchor" href="#f28-bedtime-vs-get-up-distribution"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F28.png</code> — generated
-at <code>sleep_visualization.R:1533</code></p>
+at <code>sleep_visualization.R:1530</code></p>
 <p><strong>Paper use</strong> Results, Figure 8</p>
 <p><strong>What each part means</strong> Two density curves over
 hour-of-day (0–24): bedtime distribution vs get-up distribution (final
@@ -3303,146 +3269,140 @@ weekend.</p>
 (corrected times) across the day. Peak separation (evening bedtimes,
 morning get-ups) is the healthy circadian signature.</p>
 </blockquote>
-<p><a id="f29-sol-perception-bias"></a></p>
+<p><a id="f29-correction-direction-check"></a></p>
 </div>
 <div class="section level4">
-<h4 id="f29-sol-perception-bias">F29 · SOL Perception Bias<a class="anchor" aria-label="anchor" href="#f29-sol-perception-bias"></a>
+<h4 id="f29-correction-direction-check">F29 · Correction Direction Check<a class="anchor" aria-label="anchor" href="#f29-correction-direction-check"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F29.png</code> — generated
-at <code>sleep_visualization.R:2683</code></p>
+at <code>sleep_visualization.R:2689</code></p>
 <p><strong>Paper use</strong> Results, Figure 9</p>
-<p><strong>Note:</strong> this figure measures something
-<em>different</em> from the SOL duration range in the quick reference
-card (10–45 minutes). It measures the <em>gap</em> between two
-independent SOL estimates, not the length of SOL itself.</p>
-<p><strong>What each part means</strong> Histogram of the absolute bias,
-printed in the figure’s bottom-right caption as
-<code>bias = |computed SOL − self-reported SOL|</code> (minutes). Two
-reference lines, each now labeled with its basis: <strong>orange dashed
-at 15 min</strong> = small mismatch, a DISPLAY reference; <strong>red
-dashed at 60 min</strong> = large mismatch — a DISPLAY reference, not a
-pipeline rule; cases beyond it are worth a manual look.</p>
-<p><strong>Healthy look</strong> Most of the mass is near 0 with a small
-tail, and the mean bias is under about 30 min: self-reported and
-computed onset latency mostly agree.</p>
-<p><strong>Anomaly →</strong> A large systematic shift (mean far above
-0) means participants misjudge how long they take to fall asleep; two
-humps mean a subset of participants is using the field differently.</p>
+<p><strong>What each part means</strong> One line per record whose
+bedtime or try-sleep time was changed by an algorithmic correction. The
+left end is the distance between the bedtime-to-try-sleep interval and
+the self-reported SOL <em>before</em> the correction, the right end the
+same distance <em>after</em> it, in hours on a square-root scale. Blue
+lines moved closer to the self-report, red lines moved away, grey lines
+did not change. The subtitle gives how many moved closer.</p>
+<p><strong>Healthy look</strong> Nearly every line slopes down: after
+the correction the interval sits closer to what the participant
+reported. A 12-hour AM/PM slip shows as a line falling from about 12 h
+to near 0.</p>
+<p><strong>Anomaly →</strong> Red lines are corrections that moved the
+night away from the self-report. Open those records: the correction may
+have picked the wrong time to change.</p>
 <details><summary><strong>Precise rules</strong>
 </summary><ul>
 <li>
-<strong>The two SOL values.</strong> Objective SOL is computed from
-the corrected times,
-<code>time_sleep_corrected − time_bed_corrected</code>, in minutes.
-Subjective SOL is what the participant reported in
-<code>duration_totalmin_sol_estimate_am</code>, read only when written
-as hours:minutes (<code>H:MM</code> or <code>HH:MM</code>); other
-entries are left out. <code>bias = |objective − subjective|</code>.</li>
+<strong>Who is included.</strong> Records whose
+<code>correction_type</code> contains <code>bed_sleep_swap_3h</code>,
+<code>sleep_reduce_12h_loop</code> or <code>sleep_awake_swap_3h</code>
+(the algorithmic corrections that move bedtime or try-sleep time), that
+were not manually corrected, whose interval changed, and that have a
+usable self-reported SOL
+(<code>duration_totalmin_sol_estimate_am_mincalc_for_review</code>).</li>
 <li>
-<strong>Who is included.</strong> Only records where both values
-exist.</li>
+<strong>The interval.</strong> Before:
+<code>time_sleep_am_hhmm_ampm − time_bed_am_hhmm_ampm</code> (the parsed
+entries). After:
+<code>time_sleep_corrected − time_bed_corrected</code>.</li>
 <li>
-<strong>The view.</strong> The x axis shows 0–200 minutes, so larger
-differences are not drawn (R prints a warning about the removed
-rows).</li>
+<strong>The distance.</strong> <code>|interval − SOL|</code>, before
+and after. A record is <em>closer</em> when the distance after is
+smaller.</li>
 <li>
-<strong>The two dashed lines</strong> are reading aids: 15 min is
-close to the pipeline’s 15-min window tolerance; 60 min is a display
-reference, not a rule.</li>
+<strong>Why SOL can serve as a reference here.</strong> The
+corrections never read SOL, so it is independent of them. It is a
+reference for the direction of a correction only: SOL and the interval
+are different spans (the sleep-time item asks when the participant
+<em>tried</em> to sleep; SOL follows that time, Carney et al., 2012), so
+no record is flagged on this distance.</li>
 </ul></details><p><strong>FAQ</strong></p>
 <details><summary>
-Is a large bias an error?
-</summary><p>Not necessarily. People estimate how long they took to fall asleep
-imprecisely, often in round numbers (5, 10, 15, 30 minutes), which is
-why the histogram has spikes. The gap is kept as data; the 60-minute
-line only marks cases worth a look for a possible input error.</p>
+Is this the same as checking SOL against the interval?
+</summary><p>No. The pipeline does not compare the two to flag records, because
+they measure different spans. This figure only asks whether a correction
+it already made moved the night towards or away from an independent
+report. A small remaining distance is expected, since the two spans
+differ.</p>
 </details><details><summary>
-Why do the bars look so spiky?
-</summary><p>Self-reports cluster on round numbers. The spikes at multiples of 5
-are a fingerprint of rounding, not noise.</p>
+Why are manual corrections left out?
+</summary><p>A reviewer may have looked at the self-reported SOL when deciding the
+correction, so SOL would no longer be independent of it.</p>
 </details><details><summary>
-Some differences are not shown. Is data being hidden?
-</summary><p>The x axis stops at 200 minutes for readability, so larger
-differences are off the chart. They are still in the data; R prints a
-warning saying how many rows were left out of the plot.</p>
-</details><details><summary>
-Which way does the bias go?
-</summary><p>The figure shows the absolute difference, so it cannot say whether
-people over- or under-report. To see the direction you would compute the
-signed difference from the two columns.</p>
+The figure is missing. Why?
+</summary><p>It is skipped when no record has an algorithmic bedtime or try-sleep
+correction together with a usable SOL; the console says so.</p>
 </details><p><strong>Paper caption</strong></p>
 <blockquote>
-<p><strong>Figure 9.</strong> Histogram of the absolute difference
-between objective SOL (derived from corrected bed and sleep timestamps)
-and subjective SOL (participant’s reported onset latency), in
-minutes.</p>
+<p><strong>Figure 9.</strong> Direction of the algorithmic time
+corrections. Each line is a record whose bedtime or try-sleep time was
+changed by an algorithmic correction; the ends show the absolute
+difference between the bedtime-to-try-sleep interval and the
+self-reported SOL before and after the correction (hours, square-root
+scale). The corrections do not use SOL, so it serves as an independent
+reference for direction only.</p>
 </blockquote>
-<p><a id="f30-waso-perception-bias"></a></p>
+<p><a id="f30-waso-by-number-of-awakenings"></a></p>
 </div>
 <div class="section level4">
-<h4 id="f30-waso-perception-bias">F30 · WASO Perception Bias<a class="anchor" aria-label="anchor" href="#f30-waso-perception-bias"></a>
+<h4 id="f30-waso-by-number-of-awakenings">F30 · WASO by Number of Awakenings<a class="anchor" aria-label="anchor" href="#f30-waso-by-number-of-awakenings"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F30.png</code> — generated
-at <code>sleep_visualization.R:2741</code></p>
+at <code>sleep_visualization.R:2742</code></p>
 <p><strong>Paper use</strong> Results, Figure 10</p>
-<p><strong>What each part means</strong> Histogram of the absolute
-difference between two different quantities: the self-reported nighttime
-wakefulness (WASO) and the time the diary shows between the final
-awakening and getting up (<code>getup − awake</code>). The figure’s
-caption prints <code>bias = |computed − self-reported|</code> (minutes),
-with the same 15 min / 60 min reference lines as F29.</p>
-<p><strong>Healthy look</strong> Most of the mass is near 0 with a small
-tail. Because the two quantities are different windows, this mostly
-tells you how large the gap is between night wakefulness and lingering
-in bed, not how well people report.</p>
-<p><strong>Anomaly →</strong> A long tail means many participants have a
-big gap between night wakefulness and time in bed after waking. It is
-informative, not an error; check the WASO duration corrections only if
-you suspect an entry problem.</p>
+<p><strong>What each part means</strong> Self-reported WASO (minutes,
+square-root scale) for each self-reported number of night awakenings,
+one group per count (6 or more pooled). Grey dots are nights; the blue
+box is the median and interquartile range of the group, and
+<code>n=</code> above it is the number of nights. The subtitle gives the
+median minutes per awakening and two counts worth a look.</p>
+<p><strong>Healthy look</strong> WASO rises with the number of
+awakenings. Nights with 0 awakenings sit at 0, because the diary skips
+the WASO item after “0 awakenings” and the pipeline sets WASO to 0 for
+those nights.</p>
+<p><strong>Anomaly →</strong> Many nights with 1 or more awakenings and
+WASO = 0, or with 0 awakenings and WASO above 0, mean the two items
+disagree; check the diary wording or those participants’ entries. A
+single awakening with several hours of WASO is worth a look as a
+possible entry error.</p>
 <details><summary><strong>Precise rules</strong>
 </summary><ul>
 <li>
-<strong>The two values are different things.</strong> Objective here
-is <code>time_getup_corrected − time_awake_corrected</code> in minutes —
-the time spent in bed after the final awakening. Subjective is the
-participant’s reported nighttime wakefulness
-(<code>duration_totalmin_waso_estimate_am</code>, read when written as
-hours:minutes).</li>
+<strong>The two values.</strong> <code>num_waso_estimate_am</code>
+(number of night awakenings, not counting the final awakening) and
+<code>duration_totalmin_waso_estimate_am_mincalc_used</code> (WASO in
+minutes as used for total sleep time: 0 when the item was skipped after
+0 awakenings, missing when WASO was missing or untrusted).</li>
 <li>
-<strong>So the gap is not a pure reporting error.</strong> The two
-numbers cover different time windows; the figure’s subtitle says so. The
-mismatch is informative, not something to fix.</li>
+<strong>Who is included.</strong> Nights with both values and a
+count of 0 or more.</li>
 <li>
-<strong>Same construction as F29.</strong>
-<code>bias = |objective − subjective|</code>, records with both values,
-x axis 0–200 min, dashed references at 15 and 60 min.</li>
+<strong>Minutes per awakening</strong> is WASO divided by the number
+of awakenings, on nights with at least one awakening; the subtitle
+prints its median.</li>
+<li>
+<strong>The two counts in the subtitle.</strong> Nights with 0
+awakenings and WASO above 0; nights with 1 or more awakenings and WASO =
+0.</li>
 </ul></details><p><strong>FAQ</strong></p>
 <details><summary>
-Why compare two different things?
-</summary><p>The pipeline has no direct second measure of night wakefulness, so
-the closest timestamp-based quantity available is the time between final
-awakening and getting up. The figure is explicit that the windows
-differ; it is an agreement check, not a validation.</p>
+Why not compare WASO with a timestamp-based value?
+</summary><p>The diary has no second measure of night waking. The only nearby
+timestamp span, from the final awakening to getting up, is time spent in
+bed after the night, not WASO. The two items shown here are both about
+night waking, so they can be read against each other.</p>
 </details><details><summary>
-Does a large gap here mean the diary is wrong?
-</summary><p>No. A participant can be awake for long stretches at night and still
-get up quickly, or wake once and linger in bed. Both give a large gap
-without any error in either number.</p>
-</details><details><summary>
-Why is N different from F29?
-</summary><p>Both figures read the self-report the same way: only entries written
-as hours:minutes (<code>H:MM</code> or <code>HH:MM</code>) are used, and
-other entries drop out. The two N differ because a record can have its
-SOL answer in that form and its WASO answer not (or the other way
-round), and because each figure needs a different pair of corrected
-times. Each subtitle gives its N.</p>
+Why a square-root scale?
+</summary><p>Most nights have short WASO and a few have long; the square-root
+scale keeps both readable and still shows 0.</p>
 </details><p><strong>Paper caption</strong></p>
 <blockquote>
-<p><strong>Figure 10.</strong> Histogram of the absolute difference
-between the time from final awakening to getting up (get-up − awake,
-from the corrected timestamps) and the participant’s self-reported
-nighttime wakefulness (WASO), in minutes. The two cover different time
-windows.</p>
+<p><strong>Figure 10.</strong> Self-reported wake after sleep onset
+(WASO, minutes, square-root scale) by self-reported number of night
+awakenings. Boxes show median and interquartile range; dots are nights.
+Nights with no awakening have WASO 0 because the diary skips the WASO
+item after “0 awakenings”.</p>
 </blockquote>
 <p><a id="f31-substance-use-availability"></a></p>
 </div>
@@ -3450,7 +3410,7 @@ windows.</p>
 <h4 id="f31-substance-use-availability">F31 · Substance Use Availability<a class="anchor" aria-label="anchor" href="#f31-substance-use-availability"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F31.png</code> — generated
-at <code>sleep_visualization.R:2813</code></p>
+at <code>sleep_visualization.R:2806</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S15</p>
 <p><strong>What each part means</strong> Bar chart: % of records with
 data per substance (caffeine, alcohol, nicotine, cannabis).</p>
@@ -3502,7 +3462,7 @@ how completely each substance domain was reported.</p>
 <h4 id="f32-substance-use-value-distribution">F32 · Substance Use Value Distribution<a class="anchor" aria-label="anchor" href="#f32-substance-use-value-distribution"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F32.png</code> — generated
-at <code>sleep_visualization.R:2916</code></p>
+at <code>sleep_visualization.R:2909</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S16</p>
 <p><strong>What each part means</strong> Boxplots (box = middle 50% of
 reports; line inside = median) with <strong>gray dots</strong> — each
@@ -3557,7 +3517,7 @@ standard drinks, nicotine and cannabis = doses.</p>
 <h4 id="f33-caffeine-consumption">F33 · Caffeine Consumption<a class="anchor" aria-label="anchor" href="#f33-caffeine-consumption"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F33.png</code> — generated
-at <code>sleep_visualization.R:2990</code></p>
+at <code>sleep_visualization.R:2983</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S17</p>
 <p><strong>What each part means</strong> Bar chart, <strong>one bar per
 distinct reported value</strong> (0, 1/4, 1/2, 1, 1 1/4, 1 1/2, …
@@ -3619,7 +3579,7 @@ expected; spikes at implausible values indicate unit confusion.</p>
 <h4 id="f34-alcohol-consumption">F34 · Alcohol Consumption<a class="anchor" aria-label="anchor" href="#f34-alcohol-consumption"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F34.png</code> — generated
-at <code>sleep_visualization.R:3025</code></p>
+at <code>sleep_visualization.R:3018</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S18</p>
 <p><strong>What each part means</strong> Bar chart, one bar per distinct
 reported value (drinks/day), same discrete construction as F33;
@@ -3672,7 +3632,7 @@ consumption (standard drinks/day).</p>
 <h4 id="f35-sleep-regularity-weekday-vs-weekend">F35 · Sleep Regularity — Weekday vs Weekend<a class="anchor" aria-label="anchor" href="#f35-sleep-regularity-weekday-vs-weekend"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F35.png</code> — generated
-at <code>sleep_visualization.R:3089</code></p>
+at <code>sleep_visualization.R:3082</code></p>
 <p><strong>Paper use</strong> Results, Figure 11</p>
 <p><strong>What each part means</strong> Two side-by-side panels —
 <strong>left = Bedtime, right = Get-up Time</strong> (bold labels on
@@ -3739,62 +3699,65 @@ get-up clock hours, split by day type (weekday, Monday–Friday; weekend,
 Saturday–Sunday, derived from the corrected bedtime date). A modest (≤ 1
 h) weekend delay is expected; a large shift indicates social jetlag.</p>
 </blockquote>
-<p><a id="f36-sleep-composition--tib-breakdown"></a></p>
+<p><a id="f36-time-in-bed-in-five-parts"></a></p>
 </div>
 <div class="section level4">
-<h4 id="f36-sleep-composition-tib-breakdown">F36 · Sleep Composition — TIB Breakdown<a class="anchor" aria-label="anchor" href="#f36-sleep-composition-tib-breakdown"></a>
+<h4 id="f36-time-in-bed-in-five-parts">F36 · Time in Bed in Five Parts<a class="anchor" aria-label="anchor" href="#f36-time-in-bed-in-five-parts"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F36.png</code> — generated
-at <code>sleep_visualization.R:3142</code></p>
+at <code>sleep_visualization.R:3143</code></p>
 <p><strong>Paper use</strong> Results, Figure 12</p>
-<p><strong>What each part means</strong> Stacked bar of Time in Bed
-composition; the figure subtitle defines every abbreviation: TIB = TST
-(Total Sleep Time — actually asleep) + SOL (Sleep Onset Latency —
-falling asleep) + WASO (Wake After Sleep Onset — awake in the night), as
-proportions.</p>
-<p><strong>Healthy look</strong> TST is the biggest block (about 80–90%
-of time in bed); SOL and WASO are small segments.</p>
-<p><strong>Anomaly →</strong> SOL or WASO taking more than 30% of time
-in bed means heavy fragmentation or very long onset latency; a negative
-leftover would mean a duration arithmetic bug.</p>
+<p><strong>What each part means</strong> One bar for the average night,
+split into the five parts of time in bed (Carney et al., 2012): in bed
+before trying to sleep, SOL, total sleep time (TST), WASO, and awake in
+bed after the final awakening. The legend gives each part in minutes and
+as a share of time in bed; the subtitle gives the number of nights and
+the mean time in bed.</p>
+<p><strong>Healthy look</strong> TST is the largest part (about 80–90%);
+the other four are small.</p>
+<p><strong>Anomaly →</strong> A large first part (in bed before trying
+to sleep) means participants spend long in bed before trying to sleep,
+which is not SOL. A large last part means long lingering in bed after
+waking. Neither is an error by itself.</p>
 <details><summary><strong>Precise rules</strong>
 </summary><ul>
 <li>
-<strong>What the bar is.</strong> The average share of time in bed
-spent in each of three parts: total sleep time (TST), sleep onset
-latency (SOL) and wake after sleep onset (WASO). For each record the
-three parts are divided by their sum, and those shares are then averaged
-over records.</li>
+<strong>The five parts.</strong>
+<code>time_sleep_corrected − time_bed_corrected</code>; the
+self-reported SOL
+(<code>duration_totalmin_sol_estimate_am_mincalc_for_review</code>);
+<code>self_diffcalc_totalsleeptime_minutes</code>; the WASO used for TST
+(<code>duration_totalmin_waso_estimate_am_mincalc_used</code>);
+<code>time_getup_corrected − time_awake_corrected</code>.</li>
 <li>
-<strong>The identity.</strong> <code>TIB = TST + SOL + WASO</code>,
-so the three segments fill the whole bar with no leftover; any tiny gap
-is rounding.</li>
+<strong>The identity.</strong> TST is the sleep period (try-sleep
+time + SOL to the final awakening) minus WASO, so the five parts add up
+to time in bed (<code>time_getup_corrected − time_bed_corrected</code>)
+on every night. The subtitle reports on how many nights they do (within
+1 minute).</li>
 <li>
-<strong>Who is included.</strong> Records with all three values and
-a TST above 0; the subtitle gives the number.</li>
+<strong>Who is included.</strong> Nights with all five parts, none
+negative, TST above 0 and time in bed above 0.</li>
+<li>
+<strong>The average.</strong> Each part is averaged over nights in
+minutes; the shares are those averages divided by their sum.</li>
 </ul></details><p><strong>FAQ</strong></p>
 <details><summary>
-Is this the average of the pooled minutes or the average of per-record
-shares?
-</summary><p>The average of per-record shares: each record counts equally,
-whatever its length. A pooled version (total minutes of each part over
-all records) would give longer nights more weight and could differ
-slightly.</p>
-</details><details><summary>
-Why are SOL and WASO so small?
-</summary><p>In most nights falling asleep and night waking take little of the
-time in bed, so TST dominates. A large SOL or WASO segment means
-fragmentation or a slow onset for those records.</p>
+Why is the first part not called SOL?
+</summary><p>The diary’s sleep item asks when the participant <em>tried</em> to go
+to sleep. The time between getting into bed and trying to sleep is spent
+awake doing something else; SOL starts after it.</p>
 </details><details><summary>
 Why a single bar instead of a pie?
-</summary><p>A bar makes it easy to compare the segments side by side, and small
-slices stay readable, which a pie would crowd.</p>
+</summary><p>A bar keeps the small parts readable and in the order they happen
+during the night.</p>
 </details><p><strong>Paper caption</strong></p>
 <blockquote>
-<p><strong>Figure 12.</strong> Stacked bars decomposing time in bed
-(TIB) into its components: total sleep time (TST), sleep onset latency
-(SOL), and wake after sleep onset (WASO), with TIB = TST + SOL + WASO by
-construction. Healthy composition places TST at 80–90% of TIB.</p>
+<p><strong>Figure 12.</strong> Mean time in bed per night split into
+five parts (Carney et al., 2012): time in bed before trying to sleep,
+self-reported sleep onset latency (SOL), total sleep time (TST),
+self-reported wake after sleep onset (WASO), and time in bed after the
+final awakening. The parts add up to time in bed.</p>
 </blockquote>
 <p><a id="f37-sleep-metrics-correlation-matrix"></a></p>
 </div>
@@ -3802,7 +3765,7 @@ construction. Healthy composition places TST at 80–90% of TIB.</p>
 <h4 id="f37-sleep-metrics-correlation-matrix">F37 · Sleep Metrics Correlation Matrix<a class="anchor" aria-label="anchor" href="#f37-sleep-metrics-correlation-matrix"></a>
 </h4>
 <p><strong>File</strong> <code>research_ready/F37.png</code> — generated
-at <code>sleep_visualization.R:3171</code></p>
+at <code>sleep_visualization.R:3175</code></p>
 <p><strong>Paper use</strong> Results, Figure 13</p>
 <p><strong>What each part means</strong> Corrplot upper-triangle of
 pairwise Pearson correlations among TST, SOL, WASO, SE, TIB (final

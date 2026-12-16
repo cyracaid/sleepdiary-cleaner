@@ -15,7 +15,7 @@ source() calls for backward compatibility."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">sleepcleanr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -391,19 +391,19 @@ before version 1.5.0), pass it here.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Total: 280</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Clean:  0 (+0)  Error:  0 (+0)  Unusual:  0 (+0)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Equal:  266  Skipped NA:  14</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Valid records:  257  Mean TST:  6.41 h (SD 1.70)  Mean SOL:  31.4 min</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Valid records:  257  Mean TST:  6.41 h (SD 1.70)  Mean SOL:  30.6 min</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ── C After Step 6.5 (duration corrections) ────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Total: 280</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Clean:  0 (+0)  Error:  0 (+0)  Unusual:  0 (+0)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Equal:  266  Skipped NA:  14</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Valid records:  257  Mean TST:  6.41 h (SD 1.70)  Mean SOL:  31.4 min</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Valid records:  257  Mean TST:  6.41 h (SD 1.70)  Mean SOL:  30.6 min</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ── D After Step 7 (metrics computed) ──────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Total: 280</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Clean:  0 (+0)  Error:  0 (+0)  Unusual:  0 (+0)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Equal:  266  Skipped NA:  14</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Valid records:  257  Mean TST:  6.41 h (SD 1.70)  Mean SOL:  31.4 min</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Valid records:  257  Mean TST:  6.41 h (SD 1.70)  Mean SOL:  30.6 min</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> === [checkforerrors_processing] Starting ===</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -460,7 +460,7 @@ before version 1.5.0), pass it here.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   SELF-REPORTED FLAG breakdown:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     SOL excessive (&gt;&amp;nbsp;120min):         0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     Bed-to-try-sleep &gt; 120 min:        0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     TST/TIB very_low (&lt;0.5):         4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     Total SELF-REPORTED FLAG:        4</span>
@@ -474,7 +474,7 @@ before version 1.5.0), pass it here.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Clean:  0 (+0)  Error:  0 (+0)  Unusual:  0 (+0)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Equal:  266  Skipped NA:  14</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   TIMESTAMP_ISSUE: 0  DURATION_ISSUE: 10  AMOUNT_FLAG: 0  SELF_REPORTED_FLAG: 4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Valid records:  257  Mean TST:  6.41 h (SD 1.70)  Mean SOL:  31.4 min</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Valid records:  257  Mean TST:  6.41 h (SD 1.70)  Mean SOL:  30.6 min</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   [log_step 8   ] Auto-detect                            n=280 | computable: data_category, flag_severity, duration_extreme, checkforerrors, field_misentry</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> === Step 8.5: Cross-participant global consistency check ===</span>
@@ -495,6 +495,11 @@ before version 1.5.0), pass it here.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> === [cross_participant_global_check] Finished ===</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   [log_step 8.5 ] Cross-participant check                n=280 | computable: data_category, flag_severity, duration_extreme, checkforerrors, field_misentry</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Attaching package: ‘gridExtra’</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> The following object is masked from ‘package:dplyr’:</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>     combine</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Figures auto-saving to: latest_visualization_synth_n280/</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Review PDF collation: latest_visualization_synth_n280/all_figures_review.pdf (14x9in per page, matches saved figures)</span>
@@ -666,19 +671,11 @@ before version 1.5.0), pass it here.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Generating F16 (Per-Participant Flag Rate - Ranked Table)...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F16 completed (table form)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Generating Figure F29 (SOL bias: subjective vs objective)...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Objective SOL (time_sleep_corrected - time_bed_corrected), non-NA: 266 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Subjective SOL, parsed: 273 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Rows with both available: 260 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Absolute bias: min = 0 max = 23 mean = 7.17 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F29 completed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating Figure F29 (correction direction check)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ⚠ No algorithmically corrected bedtime/try-sleep records with a usable SOL; skipping Figure F29</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Generating Figure F30 (WASO bias: subjective vs objective)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating Figure F30 (WASO by number of awakenings)...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F30 completed</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Objective WASO non-NA: 266 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Subjective WASO parsed: 277 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Valid pairs: 263 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Generating Figure F31...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F31 completed</span>
@@ -711,7 +708,7 @@ before version 1.5.0), pass it here.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   R25: is POSIXct: TRUE </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F35 completed</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Generating F36 (Sleep Composition)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generating F36 (Time in bed, five parts)...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure F36 completed</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Generating F37 (Sleep Metrics Correlation Matrix)...</span>
@@ -770,14 +767,14 @@ before version 1.5.0), pass it here.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   F26  Sleep onset latency vs sleep duration</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   F27  Variability of sleep variables</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   F28  Bedtime vs get-up time distribution</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   F29  SOL perception bias (self-reported vs calculated)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   F30  WASO perception bias (self-reported vs calculated)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F29  Correction direction check (interval vs self-reported SOL)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F30  Self-reported WASO by number of night awakenings</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   F31  Substance use data availability</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   F32  Substance use value distribution</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   F33  Caffeine consumption distribution</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   F34  Alcohol consumption distribution</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   F35  Sleep regularity -- weekday vs weekend</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   F36  Sleep composition -- TIB = TST + SOL + WASO</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F36  Time in bed in five parts (Carney et al., 2012)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   F37  Sleep metrics correlation matrix</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> FOLDER STRUCTURE:</span>
@@ -802,13 +799,13 @@ before version 1.5.0), pass it here.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Percentage of all data: 5.00%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> --- Data Quality Summary (From Flag System - Final Data) ---</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Clean records: 240 (85.7%)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Minor issues: 32 (11.4%)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Major issues: 8 (2.9%)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Clean records: 243 (86.8%)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Minor issues: 28 (10.0%)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Major issues: 9 (3.2%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ✓ latest_visualization_synth_n280/ written</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ├── pipeline_cleaning/  (13 cleaning figures)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   ├── research_ready/     (16 research figures)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ├── research_ready/     (15 research figures)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   └── RUN_INFO.txt        (data source + version provenance)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ✓ ./verification/synth_n280/ written (verification artifacts; survives future reruns)</span>
@@ -834,13 +831,15 @@ before version 1.5.0), pass it here.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       The clock-time rule saw no reinterpreted SOL / WASO entry.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ✗ pipeline_cleaning/F21.png</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       No night has its four times out of order (nothing to compare).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ✗ research_ready/F29.png</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       Reason not recorded -- check this figure's console output above.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Review PDF collation closed: latest_visualization_synth_n280/all_figures_review.pdf</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [Audit ✓ PASS] rows=OK cols=OK untouched=OK dups=OK</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Report: output/audit_integrity_report.csv</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ────────────────────────────────────────────────────────────</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   FINAL CORRECTION STATUS  (run 20261216_1131)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   FINAL CORRECTION STATUS  (run 20261216_1658)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ────────────────────────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                    A (After Step 4 (auto-normalize)) E (After Step 8 (auto-detection))         Δ</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ──────────────────────────────────────────────────────</span>
@@ -851,12 +850,21 @@ before version 1.5.0), pass it here.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Equal Time                  0          266       +266</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Corrected                   -            0          -</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ──────────────────────────────────────────────────────</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Mean TST:  6.41 h  Mean SOL:  31.4 min</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Mean TST:  6.41 h  Mean SOL:  30.6 min</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   TIMESTAMP_ISSUE: 0  DURATION_ISSUE: 10  AMOUNT_FLAG: 0  SELF_REPORTED_FLAG: 4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ────────────────────────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   (6 figure(s) not generated this run -- listed on the contact sheet)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ✓ Figure index written to: latest_visualization_synth_n280/figure_index.png  (36 figures)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] Failed to process research_ready/F36.png : R: cache resources exhausted `/tmp/RtmprlO1m2/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F36.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] Failed to process research_ready/F37.png : R: cache resources exhausted `/tmp/RtmprlO1m2/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F37.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] Failed to process research_ready/F30.png : R: cache resources exhausted `/tmp/RtmprlO1m2/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F30.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] Failed to process research_ready/F31.png : R: cache resources exhausted `/tmp/RtmprlO1m2/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F31.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] Failed to process research_ready/F32.png : R: cache resources exhausted `/tmp/RtmprlO1m2/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F32.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] Failed to process research_ready/F33.png : R: cache resources exhausted `/tmp/RtmprlO1m2/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F33.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] Failed to process research_ready/F34.png : R: cache resources exhausted `/tmp/RtmprlO1m2/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F34.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmprlO1m2/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F22.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmprlO1m2/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F24.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmprlO1m2/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F26.png' @ error/cache.c/OpenPixelCache/3996 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmprlO1m2/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F28.png' @ error/cache.c/OpenPixelCache/3996 </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="pipeline_results.html">pipeline_results</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">corrected_ema_data</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    pid day_num row_id  StartDate time_bed_am_hhmm time_bed_am_ampm</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 1001       1      1 2026-01-15            12:20               AM</span>
@@ -1244,19 +1252,19 @@ before version 1.5.0), pass it here.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5                                   NA                                    NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6                                  432                             0.9600000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   avg_waso_estimate_am_minutes sleep_efficiency_pct     sol_h    waso_h</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                        12.50             87.89683 0.3500000 0.8333333</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                        10.75                   NA 0.4166667 0.7166667</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                        21.00             91.52542 0.3500000 0.3500000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                        12.50             87.89683 0.1833333 0.8333333</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                        10.75                   NA        NA 0.7166667</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                        21.00             91.52542 0.1500000 0.3500000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4                        33.50             85.89474 0.0000000 1.1166667</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5                        31.00                   NA 1.0833333 0.5166667</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6                         0.00             96.00000 0.5833333 0.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   sleep_duration_h time_in_bed_h has_correction         flag_severity</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1         7.383333      8.750000           none                 Clean</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2               NA     11.000000           none                 Clean</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3         5.400000      6.250000           none                 Clean</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4         6.800000      7.916667           none                 Clean</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5               NA      7.500000           none Minor issues (1 flag)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6         7.200000      8.083333           none                 Clean</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                        31.00                   NA        NA 0.5166667</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                         0.00             96.00000 0.3000000 0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   sleep_duration_h time_in_bed_h has_correction flag_severity</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1         7.383333      8.750000           none         Clean</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2               NA     11.000000           none         Clean</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3         5.400000      6.250000           none         Clean</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4         6.800000      7.916667           none         Clean</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5               NA      7.500000           none         Clean</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6         7.200000      8.083333           none         Clean</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   flag_duration_extreme</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1                    OK</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2                  &lt;NA&gt;</span>

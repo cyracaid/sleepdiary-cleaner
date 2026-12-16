@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sleepcleanr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -1155,9 +1155,9 @@ output-files 的问答表）。</p>
 </tr>
 <tr class="odd">
 <td><code>sol_mean_min</code></td>
-<td>平均入睡潜伏期（分钟）</td>
-<td>10–45 min 正常。若 &gt; 60，人群失眠率高或 AM/PM
-混淆未完全修正。</td>
+<td>平均自评入睡潜伏期（分钟，只算通过检查的 SOL）</td>
+<td>10–45 min 正常。若 &gt; 60，人群失眠率高，或 SOL 栏里填了钟点；看
+<code>sol_duration_for_review_status</code>。</td>
 </tr>
 <tr class="even">
 <td>
@@ -1205,7 +1205,8 @@ bed）；<code>delta_error = n_error_last - n_error_first</code>
 <tr class="even">
 <td><code>self_reported_flag</code></td>
 <td>自报 SOL/WASO 与计算值分歧的记录</td>
-<td>指示感知偏差。看图 F29（SOL 感知偏差），见<a href="figure-reference-zh.html">逐图参考</a>。</td>
+<td>每条记录及原因见
+<code>output/flagged_records_self_reported.csv</code>。</td>
 </tr>
 </tbody>
 </table>
@@ -1248,10 +1249,10 @@ bed）；<code>delta_error = n_error_last - n_error_first</code>
 <p><strong>稳定性规则</strong>：同一数据跑两次 →
 每个数字必须相同。否则非确定性。</p>
 <p><strong>关于 SOL 的说明</strong>：上面的 <code>sol_mean_min</code>
-是<strong>原始 SOL 时长</strong>。这和图 F29 检查的”SOL
-感知偏差”（自报值与计算值之间的差距，见<a href="figure-reference-zh.html">逐图参考</a>
-§5）是不同的量——两处用的参考数字不一样（这里是 10–45 分钟，那边是 15/60
-分钟），因为它们衡量的根本不是同一件事。不要拿这两组数字互相对照。</p>
+是<strong>自评 SOL</strong>
+的均值。它不是从上床到尝试入睡的间隔（<code>self_diffcalc_sol_minutes</code>，列名沿用旧名）：睡眠时间这一题问的是参与者<em>尝试</em>入睡的时间，SOL
+从那之后才开始（Carney et al., 2012）。<a href="figure-reference-zh.html">逐图参考</a>里的图 F36
+把两者作为卧床时间里不同的部分分开画出。</p>
 <p><a id="s-5"></a></p>
 </div>
 <div class="section level2">

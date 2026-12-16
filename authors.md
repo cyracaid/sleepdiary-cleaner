@@ -2,10 +2,10 @@
 
 ## Authors
 
-- **Cai Dong**. Author, maintainer.
+- **Cai Dong**. Author, maintainer, copyright holder.
   [](https://orcid.org/0009-0001-0706-0335)
 
-- **Maia ten Brink**. Author.
+- **Maia ten Brink**. Author, copyright holder.
   [](https://orcid.org/0000-0001-6987-1339)  
   Mentor
 

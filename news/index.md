@@ -1,6 +1,6 @@
 # Changelog
 
-## sleepcleanr (development version)
+## sleepcleanr 1.11.0
 
 ### Changed
 
@@ -14,6 +14,7 @@
   untrusted, or when the get-up time is missing.
   `self_diffcalc_sol_minutes` keeps its name but is the bed-to-try-sleep
   interval, not SOL.
+
 - WASO is 0, not missing, on a night where the WASO-duration item was
   left blank and the reported number of night awakenings is 0: the diary
   skips the duration item after “0 awakenings”, so the blank means no
@@ -25,6 +26,7 @@
   awakenings count, or a typed entry that could not be read stays
   missing as before. Without a `num_waso_estimate_am` column nothing
   changes.
+
 - A SOL typed exactly as that night’s bedtime or sleep time, or a WASO
   typed exactly as that night’s final awakening or get-up time (for
   example the sleep time “01:23” typed into the SOL field), is now
@@ -32,8 +34,76 @@
   `WASO_estimate:equals_clock_time`. Only identical text counts; records
   already corrected by hand are not flagged.
 
+- Figures F29, F30 and F36 are redrawn. They read the
+  bedtime-to-try-sleep interval as SOL, which it is not (see the TST
+  change above). F29 (“SOL perception bias”) is now a correction
+  direction check: for each record whose bedtime or try-sleep time an
+  algorithmic swap or 12-hour rule changed, it shows whether the
+  interval moved closer to the self-reported SOL; SOL is a reference for
+  direction only and no record is flagged on the gap. F30 (“WASO
+  perception bias”) compared reported WASO with the time from the final
+  awakening to getting up, which is not WASO; it now shows reported WASO
+  by the reported number of night awakenings. F36 (“TIB = TST + SOL +
+  WASO”) is now time in bed in five parts (in bed before trying to
+  sleep, SOL, TST, WASO, awake after the final awakening), which add up
+  to time in bed. File names and F-numbers are unchanged; the
+  figure-reference cards and captions are rewritten.
+
+- “SOL” now always means the self-reported SOL. The contract column
+  `sol_h` and the visualization’s `sol_h` are the self-reported SOL in
+  hours (they were `self_diffcalc_sol_minutes / 60`, the
+  bedtime-to-try-sleep interval), so the `flag_severity` rule “SOL above
+  1 h”, `flag_high_sol`, F23, F26 and F27 use it. F37 and the Mean SOL
+  in `RUN_INFO.txt` and `correction_status.csv` (`sol_mean_min`) use the
+  self-reported SOL that passed its checks.
+  `flag_sleep_calculation_issue` (interval and SOL differ by more than
+  30 min) is removed, and F05 shows three flags: the two are different
+  spans and are not compared.
+  [`figure_cleaning_effect()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/figure_cleaning_effect.md)
+  panels A and C show the bedtime-to-try-sleep interval before and after
+  correction, labelled as such; they used to show self-reported SOL as
+  “before” and the interval as “after”.
+  [`flag_statistical_outliers()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/flag_statistical_outliers.md)
+  labels its default metrics `bed_try_interval` and `waso_per_awakening`
+  instead of `sol` and `waso`. The Step 8 interval check
+  (`sol_category`, tags `SOL:negative` / `SOL:excessive`) is unchanged;
+  its review-suggestion reasons now say bedtime-to-try-sleep interval.
+  Outputs change: `flag_severity` counts, F05, F23, F26, F27, F37 and
+  `sol_mean_min`.
+
 ### Fixed
 
+- The Step 6 recheck after manual corrections
+  (`recalculate_and_mark_errors()`) now classifies with the same rule as
+  the Step 5 worksheets and
+  [`eval_data_category()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/eval_data_category.md):
+  a sleep time equal to the awake time is `error`
+  (`sleep_awake_equal_error`), not `unusual`; equal bed/sleep or
+  awake/get-up times in an otherwise ordered night are `equal_time_ok`
+  before the 7 h and 24 h gap checks; equal times are matched within
+  0.01 h; `error_type` follows the Step 5 priority order and
+  `multiple_errors` is gone. Before, a record could be on the error
+  worksheet yet ship as `unusual`, or the other way round. The final
+  `data_category` can change for these records.
+- A manual instruction aimed at a time that is missing in the data is no
+  longer skipped in silence. A full date and time (`YYYY-MM-DD HH:MM`)
+  now fills it; any other value (`HH:MM`, `Same day ...`,
+  `Plus/Minus 12 hours`) has no date to anchor on, is listed in
+  `manual_corrections_not_applied.csv` with the reason, and its record
+  is `needs_review`. Before, the row could count as incorporated while
+  the time was still missing.
+- `manual_error_correction_updated.csv` marks `manually_corrected` by
+  the (pid, day_num) pair. It used to mark every corrected pid on every
+  corrected day, so rows that were never applied showed `TRUE`.
+- [`handle_missing()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/handle_missing.md)
+  puts `derived_na` on rows whose timestamps are all present but whose
+  metric is missing, as documented. It used to put it on rows with
+  partly missing timestamps (overwriting `partial_timestamps_na`) and
+  never on the documented case.
+- [`figure_pipeline_workflow()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/figure_pipeline_workflow.md):
+  the “Final Clean” box no longer subtracts error and unusual records
+  twice. With uncorrected error or unusual records it showed too few
+  clean records, or a negative number.
 - In Dataset B (`cleaned_data_prepostcorrection`),
   `sleeponset_postcorrection` is again the corrected try-to-sleep time,
   the same quantity as `sleeponset_precorrection`. With the TST change

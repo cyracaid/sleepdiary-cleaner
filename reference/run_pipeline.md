@@ -307,19 +307,19 @@ run_pipeline(config = cfg, project_dir = proj, verbose = FALSE)   # about 20 s
 #>   Total: 280
 #>   Clean:  0 (+0)  Error:  0 (+0)  Unusual:  0 (+0)
 #>   Equal:  266  Skipped NA:  14
-#>   Valid records:  257  Mean TST:  6.41 h (SD 1.70)  Mean SOL:  31.4 min
+#>   Valid records:  257  Mean TST:  6.41 h (SD 1.70)  Mean SOL:  30.6 min
 #> 
 #> ── C After Step 6.5 (duration corrections) ────────────
 #>   Total: 280
 #>   Clean:  0 (+0)  Error:  0 (+0)  Unusual:  0 (+0)
 #>   Equal:  266  Skipped NA:  14
-#>   Valid records:  257  Mean TST:  6.41 h (SD 1.70)  Mean SOL:  31.4 min
+#>   Valid records:  257  Mean TST:  6.41 h (SD 1.70)  Mean SOL:  30.6 min
 #> 
 #> ── D After Step 7 (metrics computed) ──────────────────
 #>   Total: 280
 #>   Clean:  0 (+0)  Error:  0 (+0)  Unusual:  0 (+0)
 #>   Equal:  266  Skipped NA:  14
-#>   Valid records:  257  Mean TST:  6.41 h (SD 1.70)  Mean SOL:  31.4 min
+#>   Valid records:  257  Mean TST:  6.41 h (SD 1.70)  Mean SOL:  30.6 min
 #> 
 #> === [checkforerrors_processing] Starting ===
 #> 
@@ -376,7 +376,7 @@ run_pipeline(config = cfg, project_dir = proj, verbose = FALSE)   # about 20 s
 #> 
 #> 
 #>   SELF-REPORTED FLAG breakdown:
-#>     SOL excessive (>&nbsp;120min):         0
+#>     Bed-to-try-sleep > 120 min:        0
 #>     TST/TIB very_low (<0.5):         4
 #>     ────────────────────────────────
 #>     Total SELF-REPORTED FLAG:        4
@@ -390,7 +390,7 @@ run_pipeline(config = cfg, project_dir = proj, verbose = FALSE)   # about 20 s
 #>   Clean:  0 (+0)  Error:  0 (+0)  Unusual:  0 (+0)
 #>   Equal:  266  Skipped NA:  14
 #>   TIMESTAMP_ISSUE: 0  DURATION_ISSUE: 10  AMOUNT_FLAG: 0  SELF_REPORTED_FLAG: 4
-#>   Valid records:  257  Mean TST:  6.41 h (SD 1.70)  Mean SOL:  31.4 min
+#>   Valid records:  257  Mean TST:  6.41 h (SD 1.70)  Mean SOL:  30.6 min
 #>   [log_step 8   ] Auto-detect                            n=280 | computable: data_category, flag_severity, duration_extreme, checkforerrors, field_misentry
 #> 
 #> === Step 8.5: Cross-participant global consistency check ===
@@ -411,6 +411,11 @@ run_pipeline(config = cfg, project_dir = proj, verbose = FALSE)   # about 20 s
 #> 
 #> === [cross_participant_global_check] Finished ===
 #>   [log_step 8.5 ] Cross-participant check                n=280 | computable: data_category, flag_severity, duration_extreme, checkforerrors, field_misentry
+#> 
+#> Attaching package: ‘gridExtra’
+#> The following object is masked from ‘package:dplyr’:
+#> 
+#>     combine
 #> 
 #> Figures auto-saving to: latest_visualization_synth_n280/
 #> ✓ Review PDF collation: latest_visualization_synth_n280/all_figures_review.pdf (14x9in per page, matches saved figures)
@@ -582,19 +587,11 @@ run_pipeline(config = cfg, project_dir = proj, verbose = FALSE)   # about 20 s
 #> Generating F16 (Per-Participant Flag Rate - Ranked Table)...
 #> ✓ Figure F16 completed (table form)
 #> 
-#> Generating Figure F29 (SOL bias: subjective vs objective)...
-#>   Objective SOL (time_sleep_corrected - time_bed_corrected), non-NA: 266 
-#>   Subjective SOL, parsed: 273 
-#>   Rows with both available: 260 
-#>   Absolute bias: min = 0 max = 23 mean = 7.17 
-#> ✓ Figure F29 completed
+#> Generating Figure F29 (correction direction check)...
+#> ⚠ No algorithmically corrected bedtime/try-sleep records with a usable SOL; skipping Figure F29
 #> 
-#> Generating Figure F30 (WASO bias: subjective vs objective)...
+#> Generating Figure F30 (WASO by number of awakenings)...
 #> ✓ Figure F30 completed
-#> 
-#>   Objective WASO non-NA: 266 
-#>   Subjective WASO parsed: 277 
-#>   Valid pairs: 263 
 #> 
 #> Generating Figure F31...
 #> ✓ Figure F31 completed
@@ -627,7 +624,7 @@ run_pipeline(config = cfg, project_dir = proj, verbose = FALSE)   # about 20 s
 #>   R25: is POSIXct: TRUE 
 #> ✓ Figure F35 completed
 #> 
-#> Generating F36 (Sleep Composition)...
+#> Generating F36 (Time in bed, five parts)...
 #> ✓ Figure F36 completed
 #> 
 #> Generating F37 (Sleep Metrics Correlation Matrix)...
@@ -686,14 +683,14 @@ run_pipeline(config = cfg, project_dir = proj, verbose = FALSE)   # about 20 s
 #>   F26  Sleep onset latency vs sleep duration
 #>   F27  Variability of sleep variables
 #>   F28  Bedtime vs get-up time distribution
-#>   F29  SOL perception bias (self-reported vs calculated)
-#>   F30  WASO perception bias (self-reported vs calculated)
+#>   F29  Correction direction check (interval vs self-reported SOL)
+#>   F30  Self-reported WASO by number of night awakenings
 #>   F31  Substance use data availability
 #>   F32  Substance use value distribution
 #>   F33  Caffeine consumption distribution
 #>   F34  Alcohol consumption distribution
 #>   F35  Sleep regularity -- weekday vs weekend
-#>   F36  Sleep composition -- TIB = TST + SOL + WASO
+#>   F36  Time in bed in five parts (Carney et al., 2012)
 #>   F37  Sleep metrics correlation matrix
 #> 
 #> FOLDER STRUCTURE:
@@ -718,13 +715,13 @@ run_pipeline(config = cfg, project_dir = proj, verbose = FALSE)   # about 20 s
 #>   Percentage of all data: 5.00%
 #> 
 #> --- Data Quality Summary (From Flag System - Final Data) ---
-#>   Clean records: 240 (85.7%)
-#>   Minor issues: 32 (11.4%)
-#>   Major issues: 8 (2.9%)
+#>   Clean records: 243 (86.8%)
+#>   Minor issues: 28 (10.0%)
+#>   Major issues: 9 (3.2%)
 #> 
 #> ✓ latest_visualization_synth_n280/ written
 #>   ├── pipeline_cleaning/  (13 cleaning figures)
-#>   ├── research_ready/     (16 research figures)
+#>   ├── research_ready/     (15 research figures)
 #>   └── RUN_INFO.txt        (data source + version provenance)
 #> 
 #> ✓ ./verification/synth_n280/ written (verification artifacts; survives future reruns)
@@ -750,13 +747,15 @@ run_pipeline(config = cfg, project_dir = proj, verbose = FALSE)   # about 20 s
 #>       The clock-time rule saw no reinterpreted SOL / WASO entry.
 #>   ✗ pipeline_cleaning/F21.png
 #>       No night has its four times out of order (nothing to compare).
+#>   ✗ research_ready/F29.png
+#>       Reason not recorded -- check this figure's console output above.
 #> ✓ Review PDF collation closed: latest_visualization_synth_n280/all_figures_review.pdf
 #> 
 #> [Audit ✓ PASS] rows=OK cols=OK untouched=OK dups=OK
 #>   Report: output/audit_integrity_report.csv
 #> 
 #> ────────────────────────────────────────────────────────────
-#>   FINAL CORRECTION STATUS  (run 20261216_1131)
+#>   FINAL CORRECTION STATUS  (run 20261216_1658)
 #> ────────────────────────────────────────────────────────────
 #>                    A (After Step 4 (auto-normalize)) E (After Step 8 (auto-detection))         Δ
 #>   ──────────────────────────────────────────────────────
@@ -767,12 +766,21 @@ run_pipeline(config = cfg, project_dir = proj, verbose = FALSE)   # about 20 s
 #>   Equal Time                  0          266       +266
 #>   Corrected                   -            0          -
 #>   ──────────────────────────────────────────────────────
-#>   Mean TST:  6.41 h  Mean SOL:  31.4 min
+#>   Mean TST:  6.41 h  Mean SOL:  30.6 min
 #>   TIMESTAMP_ISSUE: 0  DURATION_ISSUE: 10  AMOUNT_FLAG: 0  SELF_REPORTED_FLAG: 4
 #> ────────────────────────────────────────────────────────────
 #> 
-#>   (6 figure(s) not generated this run -- listed on the contact sheet)
-#> ✓ Figure index written to: latest_visualization_synth_n280/figure_index.png  (36 figures)
+#> [WARNING] Failed to process research_ready/F36.png : R: cache resources exhausted `/tmp/RtmprlO1m2/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F36.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] Failed to process research_ready/F37.png : R: cache resources exhausted `/tmp/RtmprlO1m2/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F37.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] Failed to process research_ready/F30.png : R: cache resources exhausted `/tmp/RtmprlO1m2/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F30.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] Failed to process research_ready/F31.png : R: cache resources exhausted `/tmp/RtmprlO1m2/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F31.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] Failed to process research_ready/F32.png : R: cache resources exhausted `/tmp/RtmprlO1m2/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F32.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] Failed to process research_ready/F33.png : R: cache resources exhausted `/tmp/RtmprlO1m2/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F33.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] Failed to process research_ready/F34.png : R: cache resources exhausted `/tmp/RtmprlO1m2/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F34.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmprlO1m2/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F22.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmprlO1m2/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F24.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmprlO1m2/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F26.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmprlO1m2/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F28.png' @ error/cache.c/OpenPixelCache/3996 
 head(pipeline_results()$corrected_ema_data)
 #>    pid day_num row_id  StartDate time_bed_am_hhmm time_bed_am_ampm
 #> 1 1001       1      1 2026-01-15            12:20               AM
@@ -1160,19 +1168,19 @@ head(pipeline_results()$corrected_ema_data)
 #> 5                                   NA                                    NA
 #> 6                                  432                             0.9600000
 #>   avg_waso_estimate_am_minutes sleep_efficiency_pct     sol_h    waso_h
-#> 1                        12.50             87.89683 0.3500000 0.8333333
-#> 2                        10.75                   NA 0.4166667 0.7166667
-#> 3                        21.00             91.52542 0.3500000 0.3500000
+#> 1                        12.50             87.89683 0.1833333 0.8333333
+#> 2                        10.75                   NA        NA 0.7166667
+#> 3                        21.00             91.52542 0.1500000 0.3500000
 #> 4                        33.50             85.89474 0.0000000 1.1166667
-#> 5                        31.00                   NA 1.0833333 0.5166667
-#> 6                         0.00             96.00000 0.5833333 0.0000000
-#>   sleep_duration_h time_in_bed_h has_correction         flag_severity
-#> 1         7.383333      8.750000           none                 Clean
-#> 2               NA     11.000000           none                 Clean
-#> 3         5.400000      6.250000           none                 Clean
-#> 4         6.800000      7.916667           none                 Clean
-#> 5               NA      7.500000           none Minor issues (1 flag)
-#> 6         7.200000      8.083333           none                 Clean
+#> 5                        31.00                   NA        NA 0.5166667
+#> 6                         0.00             96.00000 0.3000000 0.0000000
+#>   sleep_duration_h time_in_bed_h has_correction flag_severity
+#> 1         7.383333      8.750000           none         Clean
+#> 2               NA     11.000000           none         Clean
+#> 3         5.400000      6.250000           none         Clean
+#> 4         6.800000      7.916667           none         Clean
+#> 5               NA      7.500000           none         Clean
+#> 6         7.200000      8.083333           none         Clean
 #>   flag_duration_extreme
 #> 1                    OK
 #> 2                  <NA>

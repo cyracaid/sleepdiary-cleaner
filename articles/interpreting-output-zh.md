@@ -411,14 +411,14 @@ read.csv("output/correction_status_final.csv")
 | `run_id`、`timestamp` | 运行时间（`YYYYMMDD_HHMM` 与完整时间） | 每次运行追加一行，用它们区分各次运行。 |
 | `checkpoint_first`、`checkpoint_last` | 下面 `*_first`、`*_last` 取自哪两个检查点（见表后说明） | 通常是 `A` 和 `E`。 |
 | `tst_mean_h` | 平均总睡眠时间（小时） | 大多数成人研究 6.0–8.5 h 正常。若 \< 5 或 \> 10，时间戳解析或研究人群异常。 |
-| `sol_mean_min` | 平均入睡潜伏期（分钟） | 10–45 min 正常。若 \> 60，人群失眠率高或 AM/PM 混淆未完全修正。 |
+| `sol_mean_min` | 平均自评入睡潜伏期（分钟，只算通过检查的 SOL） | 10–45 min 正常。若 \> 60，人群失眠率高，或 SOL 栏里填了钟点；看 `sol_duration_for_review_status`。 |
 | `n_clean_first`、`n_clean_last`、`delta_clean` | 第一个和最后一个检查点上通过所有检查的记录数；`delta_clean = n_clean_last - n_clean_first` | `n_clean_last` 同数据多次运行应相同。`delta_clean` \> 0 表示清洗让更多记录变干净。 |
 | `n_error_first`、`n_error_last`、`delta_error` | 第一个和最后一个检查点上时序不可能的记录数（如 getup 早于 bed）；`delta_error = n_error_last - n_error_first` | 看 `n_error_last`（清洗后剩余）：应 \< 总记录 1%，若 \> 5% 审查问卷设计。`n_error_first` 是清洗前，本来就偏高。`delta_error` \< 0 表示错误被消除。 |
 | `n_corrected` | 经 CSV 人工修正的记录 | 应与 `manual_error_corrections.csv` 行数一致。 |
 | `timestamp_issue` | 无法解析为有效时间的时间戳 | 0 正常。\> 0 表示参与者填了非标准时间格式。 |
 | `duration_issue` | 超出配置阈值的睡眠指标 | 少量正常。若很大，阈值太严或数据质量有问题。 |
 | `amount_flag` | 异常物质使用条目 | 应为 0 或很低。 |
-| `self_reported_flag` | 自报 SOL/WASO 与计算值分歧的记录 | 指示感知偏差。看图 F29（SOL 感知偏差），见[逐图参考](https://cyracaid.github.io/sleepdiary-cleaner/articles/figure-reference-zh.md)。 |
+| `self_reported_flag` | 自报 SOL/WASO 与计算值分歧的记录 | 每条记录及原因见 `output/flagged_records_self_reported.csv`。 |
 
 **`first` 和 `last` 指什么。**
 两者都是**同一次运行内**的快照，不是两次运行，也不是数据的首行和末行。流水线在五个检查点统计各类别（`data_category`）的记录数：
@@ -439,11 +439,11 @@ read.csv("output/correction_status_final.csv")
 
 **稳定性规则**：同一数据跑两次 → 每个数字必须相同。否则非确定性。
 
-**关于 SOL 的说明**：上面的 `sol_mean_min` 是**原始 SOL 时长**。这和图
-F29 检查的”SOL
-感知偏差”（自报值与计算值之间的差距，见[逐图参考](https://cyracaid.github.io/sleepdiary-cleaner/articles/figure-reference-zh.md)
-§5）是不同的量——两处用的参考数字不一样（这里是 10–45 分钟，那边是 15/60
-分钟），因为它们衡量的根本不是同一件事。不要拿这两组数字互相对照。
+**关于 SOL 的说明**：上面的 `sol_mean_min` 是**自评 SOL**
+的均值。它不是从上床到尝试入睡的间隔（`self_diffcalc_sol_minutes`，列名沿用旧名）：睡眠时间这一题问的是参与者*尝试*入睡的时间，SOL
+从那之后才开始（Carney et al.,
+2012）。[逐图参考](https://cyracaid.github.io/sleepdiary-cleaner/articles/figure-reference-zh.md)里的图
+F36 把两者作为卧床时间里不同的部分分开画出。
 
 ## 5. `output/step_flag_ledger.csv` — 每步标记追踪（第二个看）
 

@@ -481,14 +481,14 @@ read.csv("output/correction_status_final.csv")
 | `run_id`, `timestamp` | When the run was made (`YYYYMMDD_HHMM` and full time) | Rows are appended, so each run adds one row; use these to tell runs apart. |
 | `checkpoint_first`, `checkpoint_last` | Which two checkpoints `*_first` and `*_last` below were read at (see the box after this table) | Usually `A` and `E`. |
 | `tst_mean_h` | Mean total sleep time in hours | 6.0–8.5 h is normal for most adult studies. If \< 5 or \> 10, something is off with the timestamp parsing or the study population is unusual. |
-| `sol_mean_min` | Mean sleep onset latency in minutes | 10–45 min is normal. If \> 60, either the population has high insomnia or AM/PM confusion was not fully corrected. |
+| `sol_mean_min` | Mean self-reported sleep onset latency in minutes (nights whose SOL passed its checks) | 10–45 min is normal. If \> 60, the population may have high insomnia, or SOL entries may hold clock times; check `sol_duration_for_review_status`. |
 | `n_clean_first`, `n_clean_last`, `delta_clean` | Records that passed every check at the first and at the last checkpoint; `delta_clean = n_clean_last - n_clean_first` | `n_clean_last` should be stable across runs (same data = same count). `delta_clean` \> 0 means cleaning made records clean. |
 | `n_error_first`, `n_error_last`, `delta_error` | Records with impossible temporal order (e.g., getup before bedtime) at the first and at the last checkpoint; `delta_error = n_error_last - n_error_first` | Judge `n_error_last` (what is left after cleaning): should be \< 1% of total; if \> 5%, review the survey design or data collection. `n_error_first` is before cleaning and is expected to be higher. `delta_error` \< 0 means errors were removed. |
 | `n_corrected` | Records manually corrected via your CSV files | Should match the number of rows in your `manual_error_corrections.csv`. |
 | `timestamp_issue` | Timestamps that could not be parsed into a valid time | 0 is normal. \> 0 means some participants entered non-standard time formats. |
 | `duration_issue` | Sleep metrics (SOL, SE, TST) outside configured thresholds | Small numbers are normal. If very large, your thresholds may be too strict or the data has quality problems. |
 | `amount_flag` | Substance-use entries with unusual values | Should be 0 or very low. |
-| `self_reported_flag` | Records where self-reported SOL/WASO disagrees with the computed value | Indicates perception bias. Check F29 (SOL Perception Bias) in the [figure reference](https://cyracaid.github.io/sleepdiary-cleaner/articles/figure-reference.md). |
+| `self_reported_flag` | Records where self-reported SOL/WASO disagrees with the computed value | Each record and its reason is in `output/flagged_records_self_reported.csv`. |
 
 **What `first` and `last` mean.** Both are snapshots taken inside the
 *same* run, not two runs and not the first and last row of the data. The
@@ -512,12 +512,13 @@ data you will analyse, and the `delta` values for what the cleaning did.
 **Stability rule:** Run twice on the same data → every number must be
 identical. If not, something is non-deterministic.
 
-**A note on SOL:** `sol_mean_min` above is the **raw SOL duration**.
-This is a different quantity from the “SOL perception bias” checked by
-F29 (the gap between self-reported and computed SOL, in figure reference
-§5) — the two use different reference numbers (10–45 min here vs. 15/60
-min there) because they measure different things. Don’t read one against
-the other.
+**A note on SOL:** `sol_mean_min` above is the mean **self-reported**
+SOL. It is not the interval from bedtime to the time the participant
+tried to sleep (`self_diffcalc_sol_minutes`, which keeps its old name):
+the sleep item asks when the participant *tried* to sleep, so SOL starts
+after that interval (Carney et al., 2012). Figure F36 in the [figure
+reference](https://cyracaid.github.io/sleepdiary-cleaner/articles/figure-reference.md)
+shows the two as separate parts of time in bed.
 
 ## 5. `output/step_flag_ledger.csv` — The Per-Step Flag Tracker (Open Second)
 

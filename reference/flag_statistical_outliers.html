@@ -11,7 +11,7 @@ below Q1 or above Q3 is flagged."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">sleepcleanr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -93,9 +93,9 @@ below Q1 or above Q3 is flagged.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">flag_statistical_outliers</span><span class="op">(</span></span>
 <span>  <span class="va">data</span>,</span>
 <span>  group_col <span class="op">=</span> <span class="st">"pid"</span>,</span>
-<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>self_diffcalc_sol_minutes <span class="op">=</span> <span class="st">"sol"</span>, self_diffcalc_totalsleeptime_minutes <span class="op">=</span></span>
-<span>    <span class="st">"tst"</span>, self_diffcalc_sleepefficiency_percent <span class="op">=</span> <span class="st">"se"</span>, avg_waso_estimate_am_minutes <span class="op">=</span></span>
-<span>    <span class="st">"waso"</span><span class="op">)</span>,</span>
+<span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>self_diffcalc_sol_minutes <span class="op">=</span> <span class="st">"bed_try_interval"</span>,</span>
+<span>    self_diffcalc_totalsleeptime_minutes <span class="op">=</span> <span class="st">"tst"</span>, self_diffcalc_sleepefficiency_percent <span class="op">=</span></span>
+<span>    <span class="st">"se"</span>, avg_waso_estimate_am_minutes <span class="op">=</span> <span class="st">"waso_per_awakening"</span><span class="op">)</span>,</span>
 <span>  multiplier <span class="op">=</span> <span class="fl">1.5</span>,</span>
 <span>  min_rows <span class="op">=</span> <span class="fl">5L</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -116,7 +116,11 @@ below Q1 or above Q3 is flagged.</p>
 
 <dt id="arg-metrics">metrics<a class="anchor" aria-label="anchor" href="#arg-metrics"></a></dt>
 <dd><p>Character vector. Columns to scan for outliers.
-Defaults to the four primary derived metrics.</p></dd>
+Defaults to four derived metrics: the bedtime-to-try-sleep interval
+(<code>self_diffcalc_sol_minutes</code>, label <code>"bed_try_interval"</code>; not
+SOL), TST, sleep efficiency, and minutes per awakening
+(<code>avg_waso_estimate_am_minutes</code>, label <code>"waso_per_awakening"</code>;
+WASO divided by the number of awakenings).</p></dd>
 
 
 <dt id="arg-multiplier">multiplier<a class="anchor" aria-label="anchor" href="#arg-multiplier"></a></dt>
@@ -133,7 +137,7 @@ rows are skipped (their IQR is unreliable).</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A copy of <code>data</code> with one new column:</p><dl><dt><code>iqr_outlier</code></dt>
 <dd><p>Character. Names of the metrics that were
-      out of range, separated by "+" (e.g. <code>"sol+tst"</code>). <code>NA</code>
+      out of range, separated by "+" (e.g. <code>"bed_try_interval+tst"</code>). <code>NA</code>
       when no metric is flagged or the participant has too few rows.</p></dd>
 
 

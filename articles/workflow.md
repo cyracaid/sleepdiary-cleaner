@@ -227,14 +227,14 @@ corrected times.
 ``` r
 metrics <- cleaned[, c("sleep_duration_h", "sol_h", "waso_h", "sleep_efficiency_pct")]
 summary(metrics)
-#>  sleep_duration_h     sol_h               waso_h       sleep_efficiency_pct
-#>  Min.   : 0.400   Min.   :-11.90000   Min.   :0.0000   Min.   : 20.00      
-#>  1st Qu.: 5.783   1st Qu.:  0.28333   1st Qu.:0.1833   1st Qu.: 83.48      
-#>  Median : 6.450   Median :  0.43333   Median :0.4750   Median : 87.86      
-#>  Mean   : 6.763   Mean   :  0.08922   Mean   :0.4839   Mean   : 87.03      
-#>  3rd Qu.: 7.400   3rd Qu.:  0.60000   3rd Qu.:0.7333   3rd Qu.: 92.16      
-#>  Max.   :20.017   Max.   :  1.00000   Max.   :1.6000   Max.   :100.00      
-#>  NAs    :15       NAs    :11                           NAs    :15
+#>  sleep_duration_h     sol_h            waso_h       sleep_efficiency_pct
+#>  Min.   : 0.400   Min.   :0.0000   Min.   :0.0000   Min.   : 20.00      
+#>  1st Qu.: 5.783   1st Qu.:0.2833   1st Qu.:0.1833   1st Qu.: 83.48      
+#>  Median : 6.450   Median :0.4667   Median :0.4750   Median : 87.86      
+#>  Mean   : 6.763   Mean   :0.4550   Mean   :0.4839   Mean   : 87.03      
+#>  3rd Qu.: 7.400   3rd Qu.:0.6167   3rd Qu.:0.7333   3rd Qu.: 92.16      
+#>  Max.   :20.017   Max.   :1.3167   Max.   :1.6000   Max.   :100.00      
+#>  NAs    :15       NAs    :4                         NAs    :15
 ```
 
 [`evaluate_all_standards()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/evaluate_all_standards.md)
@@ -248,7 +248,7 @@ names(labels)
 table(labels$flag_severity)
 #> 
 #>                 Clean Minor issues (1 flag) 
-#>                   275                     5
+#>                   270                    10
 ```
 
 The SOL and WASO severity flags are descriptive: `flag_severity` feeds

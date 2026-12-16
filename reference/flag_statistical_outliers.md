@@ -10,9 +10,9 @@ Q1 or above Q3 is flagged.
 flag_statistical_outliers(
   data,
   group_col = "pid",
-  metrics = c(self_diffcalc_sol_minutes = "sol", self_diffcalc_totalsleeptime_minutes =
-    "tst", self_diffcalc_sleepefficiency_percent = "se", avg_waso_estimate_am_minutes =
-    "waso"),
+  metrics = c(self_diffcalc_sol_minutes = "bed_try_interval",
+    self_diffcalc_totalsleeptime_minutes = "tst", self_diffcalc_sleepefficiency_percent =
+    "se", avg_waso_estimate_am_minutes = "waso_per_awakening"),
   multiplier = 1.5,
   min_rows = 5L
 )
@@ -30,8 +30,12 @@ flag_statistical_outliers(
 
 - metrics:
 
-  Character vector. Columns to scan for outliers. Defaults to the four
-  primary derived metrics.
+  Character vector. Columns to scan for outliers. Defaults to four
+  derived metrics: the bedtime-to-try-sleep interval
+  (`self_diffcalc_sol_minutes`, label `"bed_try_interval"`; not SOL),
+  TST, sleep efficiency, and minutes per awakening
+  (`avg_waso_estimate_am_minutes`, label `"waso_per_awakening"`; WASO
+  divided by the number of awakenings).
 
 - multiplier:
 
@@ -50,8 +54,8 @@ A copy of `data` with one new column:
 - `iqr_outlier`:
 
   Character. Names of the metrics that were out of range, separated by
-  "+" (e.g. `"sol+tst"`). `NA` when no metric is flagged or the
-  participant has too few rows.
+  "+" (e.g. `"bed_try_interval+tst"`). `NA` when no metric is flagged or
+  the participant has too few rows.
 
 ## Details
 

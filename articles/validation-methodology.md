@@ -20,8 +20,8 @@ This vignette uses several standard sleep-diary metric abbreviations
 throughout, defined once here rather than spelled out at every
 occurrence:
 
-- **SOL** — Sleep Onset Latency (minutes from getting into bed to
-  falling asleep)
+- **SOL** — Sleep Onset Latency (self-reported minutes from trying to
+  sleep to falling asleep; Carney et al., 2012)
 - **WASO** — Wake After Sleep Onset (total minutes awake during the
   night after first falling asleep)
 - **TST** — Total Sleep Time

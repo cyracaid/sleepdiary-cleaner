@@ -19,6 +19,16 @@ eval_flag_severity(df, cfg = NULL)
 
   Pipeline configuration list.
 
+## Details
+
+The label counts flags raised, not metrics checked. A metric that could
+not be computed raises no flag, so a record with none of the three
+metrics (for example a skipped_na night) is labelled "Clean". This is by
+design: "Clean" here means "no metric out of range", not "all metrics
+present and in range". Restrict to records with at least one finite
+metric before reporting the share of "Clean" records as a quality
+figure.
+
 ## Examples
 
 ``` r
@@ -32,5 +42,5 @@ setwd(owd)
 table(eval_flag_severity(cleaned, cfg), useNA = "ifany")
 #> 
 #>                   Clean Major issues (2+ flags)   Minor issues (1 flag) 
-#>                     240                       8                      32 
+#>                     243                       9                      28 
 ```
