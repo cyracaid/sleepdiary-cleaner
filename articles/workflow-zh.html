@@ -114,46 +114,57 @@
     
 <p><a href="workflow.html">English →</a></p>
 <p>本页从原始日记一直跑到审查结论，把 sleepcleanr
-完整走一遍，每个代码块在构建页面时都会被执行。它只用包自带的合成日记，所以你可以自己运行每个代码块，得到同样的输出。不涉及任何真实被试数据。</p>
+完整走一遍，每个代码块在构建页面时都会被执行。它只用包自带的一份合成日记，所以你可以自己运行每个代码块，得到同样的输出。不涉及任何真实被试数据。</p>
 <p>步骤如下：</p>
 <ol style="list-style-type: decimal">
 <li>看数据和配置，</li>
 <li>检查列能否对上管线预期的名字，</li>
 <li>跑清洗链，读懂它做了什么，</li>
-<li>看日记里有时间错误时规则会标出什么，</li>
+<li>看注入的错误里，规则标出、修正和漏掉了哪些，</li>
 <li>读睡眠指标，并用日记自身的数据检验阈值，</li>
 <li>跑完整管线，读它的审查结论和审计轨迹。</li>
 </ol>
 <div class="section level2">
 <h2 id="数据和配置">1. 数据和配置<a class="anchor" aria-label="anchor" href="#%E6%95%B0%E6%8D%AE%E5%92%8C%E9%85%8D%E7%BD%AE"></a>
 </h2>
-<p>合成日记每个被试每晚一行，列与真实研究日记相同。</p>
+<p>合成日记每个被试每晚一行，列与真实研究日记相同。它是为了让规则有东西可检测而造的：280
+晚里注入了 32
+个错误，另有一个文件准确列出了哪一晚被注入了哪种错误。（包里的另一份合成日记
+<code>synthetic_sleep_data.rds</code>
+把醒来时间和起床时间记成同一个值，几乎每晚都属于允许的”时间相同”，里面什么也检测不出来。）</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cfg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/load_config.html">load_config</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"synthetic_config.yaml"</span>,</span>
 <span>                               package <span class="op">=</span> <span class="st">"sleepcleanr"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">raw</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"synthetic_sleep_data.rds"</span>,</span>
+<span><span class="va">raw</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"synthetic_sleep_data_demo.rds"</span>,</span>
 <span>                           package <span class="op">=</span> <span class="st">"sleepcleanr"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">truth</span> <span class="op">&lt;-</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"synthetic_sleep_data_demo_truth.csv"</span>,</span>
+<span>                                     package <span class="op">=</span> <span class="st">"sleepcleanr"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">raw</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 280  26</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">truth</span><span class="op">$</span><span class="va">error_type</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;     awake_getup_swapped           bed_ampm_flip             extreme_sol </span></span>
+<span><span class="co">#&gt;                       5                       8                       4 </span></span>
+<span><span class="co">#&gt; implausibly_short_sleep         sleep_ampm_flip          wake_ampm_flip </span></span>
+<span><span class="co">#&gt;                       4                       5                       6</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">raw</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pid"</span>, <span class="st">"day_num"</span>, <span class="st">"time_bed_am_hhmm"</span>, <span class="st">"time_bed_am_ampm"</span>,</span>
 <span>             <span class="st">"time_sleep_am_hhmm"</span>, <span class="st">"time_awake_am_hhmm"</span>, <span class="st">"time_getup_am_hhmm"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    pid day_num time_bed_am_hhmm time_bed_am_ampm time_sleep_am_hhmm</span></span>
-<span><span class="co">#&gt; 1 1001       1            12:20               AM              12:41</span></span>
-<span><span class="co">#&gt; 2 1002       1            10:50                l              11:15</span></span>
-<span><span class="co">#&gt; 3 1003       1            11:45               PM              12:06</span></span>
-<span><span class="co">#&gt; 4 1004       1            01:45                C              01:45</span></span>
-<span><span class="co">#&gt; 5 1005       1            12:45                C              01:50</span></span>
-<span><span class="co">#&gt; 6 1006       1            01:20                C              01:55</span></span>
+<span><span class="co">#&gt; 1 1001       1            09:50               PM              10:22</span></span>
+<span><span class="co">#&gt; 2 1002       1            11:20               PM              12:01</span></span>
+<span><span class="co">#&gt; 3 1003       1            10:45               PM              10:55</span></span>
+<span><span class="co">#&gt; 4 1004       1            11:05               PM              11:34</span></span>
+<span><span class="co">#&gt; 5 1005       1             &lt;NA&gt;               PM               &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 6 1006       1            12:05               AM              12:26</span></span>
 <span><span class="co">#&gt;   time_awake_am_hhmm time_getup_am_hhmm</span></span>
-<span><span class="co">#&gt; 1              09:05              09:05</span></span>
-<span><span class="co">#&gt; 2              09:50              09:50</span></span>
-<span><span class="co">#&gt; 3              06:00              06:00</span></span>
-<span><span class="co">#&gt; 4              09:40              09:40</span></span>
-<span><span class="co">#&gt; 5              08:15              08:15</span></span>
-<span><span class="co">#&gt; 6              09:25              09:25</span></span></code></pre></div>
+<span><span class="co">#&gt; 1              06:01              06:11</span></span>
+<span><span class="co">#&gt; 2              07:18              07:38</span></span>
+<span><span class="co">#&gt; 3              05:41              05:56</span></span>
+<span><span class="co">#&gt; 4              06:24              06:49</span></span>
+<span><span class="co">#&gt; 5               &lt;NA&gt;               &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 6              08:33              08:58</span></span></code></pre></div>
 <p>时间由钟点（<code>hhmm</code>）和一列由被试自己填的 <code>ampm</code>
 组成，所以 AM/PM 填错是时间戳出错的一种方式。</p>
-<p>这份合成日记里能检测到的错误很少，所以第 4 节会自己加几个。</p>
 <p>配置是一个 YAML
 文件。规则用到的每个阈值都在里面，所以研究可以改动界限而不改代码：</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
@@ -213,37 +224,58 @@
 <code class="sourceCode R"><span><span class="va">cleaned</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">diary</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">cleaned</span><span class="op">$</span><span class="va">data_category</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; equal_time_ok    skipped_na </span></span>
-<span><span class="co">#&gt;           266            14</span></span></code></pre></div>
-<p>这份小数据里的多数夜晚是
-<code>equal_time_ok</code>：相邻两个日记时间相同（比如醒来和起床是同一时刻）是允许的，不算错误。<code>skipped_na</code>
-的行时间太少，无法判断。</p>
+<span><span class="co">#&gt;         clean equal_time_ok         error    skipped_na       unusual </span></span>
+<span><span class="co">#&gt;           241            10             8            11            10</span></span></code></pre></div>
+<p>多数夜晚是 <code>clean</code>。<code>error</code> 和
+<code>unusual</code> 的夜晚是需要人去看的。<code>equal_time_ok</code>
+的夜晚有相邻两个时间相同（比如上床到入睡之间一分钟也没有），这是允许的；<code>skipped_na</code>
+的夜晚时间太少，无法判断。</p>
 </div>
 <div class="section level2">
-<h2 id="时间错误长什么样">4. 时间错误长什么样<a class="anchor" aria-label="anchor" href="#%E6%97%B6%E9%97%B4%E9%94%99%E8%AF%AF%E9%95%BF%E4%BB%80%E4%B9%88%E6%A0%B7"></a>
+<h2 id="规则发现了什么">4. 规则发现了什么<a class="anchor" aria-label="anchor" href="#%E8%A7%84%E5%88%99%E5%8F%91%E7%8E%B0%E4%BA%86%E4%BB%80%E4%B9%88"></a>
 </h2>
-<p>没有任何错误的日记什么也展示不了，所以这一节加三个。它取三个被试把上床时间写成
-PM 的夜晚，改成
-AM，这是自填日记容易出现的那种笔误。原始对象不会被修改，改动是在副本上做的。</p>
+<p>因为这些错误是注入的，所以可以把每一个都拿来和规则的处理结果对照。下面把注入错误的清单与清洗后的数据连起来：</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">broken</span> <span class="op">&lt;-</span> <span class="va">raw</span></span>
-<span><span class="va">rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">broken</span><span class="op">$</span><span class="va">time_bed_am_ampm</span> <span class="op">==</span> <span class="st">"PM"</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span></span>
-<span><span class="va">broken</span><span class="op">$</span><span class="va">time_bed_am_ampm</span><span class="op">[</span><span class="va">rows</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"AM"</span></span>
-<span></span>
-<span><span class="va">diary2</span> <span class="op">&lt;-</span> <span class="fu">quiet</span><span class="op">(</span><span class="fu">in_dir</span><span class="op">(</span><span class="va">scratch</span>, <span class="fu"><a href="../reference/run_cleaning_chain.html">run_cleaning_chain</a></span><span class="op">(</span><span class="va">broken</span>, cfg <span class="op">=</span> <span class="va">cfg</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">cleaned2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">diary2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">cleaned2</span><span class="op">$</span><span class="va">data_category</span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; equal_time_ok         error    skipped_na </span></span>
-<span><span class="co">#&gt;           263             3            14</span></span>
-<span><span class="va">cleaned2</span><span class="op">[</span><span class="va">rows</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pid"</span>, <span class="st">"day_num"</span>, <span class="st">"data_category"</span>, <span class="st">"bed_sleep_diff_h"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;     pid day_num data_category bed_sleep_diff_h</span></span>
-<span><span class="co">#&gt; 3  1003       1         error        -11.65000</span></span>
-<span><span class="co">#&gt; 16 1016       1         error        -11.56667</span></span>
-<span><span class="co">#&gt; 17 1017       1         error        -11.56667</span></span></code></pre></div>
-<p>这三晚现在是 <code>error</code>：上床时间比入睡时间晚了约 11.6
-小时，规则把它读作顺序颠倒的一晚。清洗链只负责标出，不决定真实时间是什么。那个决定属于人工审查这一步。真实运行时，管线会把被标出的夜晚写进审查工作表，由人把修正写进一个文件，文件的列如下：</p>
+<code class="sourceCode R"><span><span class="va">key</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">pid</span>, <span class="va">d</span><span class="op">$</span><span class="va">day_num</span><span class="op">)</span></span>
+<span><span class="va">i</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="fu">key</span><span class="op">(</span><span class="va">truth</span><span class="op">)</span>, <span class="fu">key</span><span class="op">(</span><span class="va">cleaned</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">truth</span><span class="op">$</span><span class="va">category</span> <span class="op">&lt;-</span> <span class="va">cleaned</span><span class="op">$</span><span class="va">data_category</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>
+<span><span class="va">truth</span><span class="op">$</span><span class="va">fixed_by</span> <span class="op">&lt;-</span> <span class="va">cleaned</span><span class="op">$</span><span class="va">correction_type</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">truth</span><span class="op">$</span><span class="va">error_type</span>, <span class="va">truth</span><span class="op">$</span><span class="va">category</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                          </span></span>
+<span><span class="co">#&gt;                           clean error unusual</span></span>
+<span><span class="co">#&gt;   awake_getup_swapped         5     0       0</span></span>
+<span><span class="co">#&gt;   bed_ampm_flip               0     8       0</span></span>
+<span><span class="co">#&gt;   extreme_sol                 4     0       0</span></span>
+<span><span class="co">#&gt;   implausibly_short_sleep     0     0       4</span></span>
+<span><span class="co">#&gt;   sleep_ampm_flip             5     0       0</span></span>
+<span><span class="co">#&gt;   wake_ampm_flip              0     0       6</span></span></code></pre></div>
+<p>一个注入的错误会遇到三种结果之一：</p>
+<ul>
+<li>
+<strong>被标出。</strong> 把上床时间的 PM 写成
+AM，会使上床时间比入睡时间晚约 12 小时，这些夜晚全部是
+<code>error</code>。醒来时间的 AM/PM
+写反，或者睡下两小时就醒来的夜晚，是
+<code>unusual</code>。清洗链只负责标出，不决定真实时间是什么。</li>
+<li>
+<strong>被自动修正。</strong>
+醒来和起床时间互换时，自动步骤会把它们换回来：</li>
+</ul>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">truth</span><span class="op">$</span><span class="va">fixed_by</span><span class="op">[</span><span class="va">truth</span><span class="op">$</span><span class="va">error_type</span> <span class="op">==</span> <span class="st">"awake_getup_swapped"</span><span class="op">]</span>, useNA <span class="op">=</span> <span class="st">"ifany"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; awake_getup_swap_3h </span></span>
+<span><span class="co">#&gt;                   5</span></span></code></pre></div>
+<ul>
+<li>
+<strong>在这里没有被标出。</strong>
+自报的入睡潜伏期特别长并不是时间戳问题，所以清洗链仍把它记为
+<code>clean</code>；第 6 节的完整管线用指标检查把它找出来。入睡时间的
+AM/PM 写反共 5
+个，无论在这里还是完整管线里都没有被标出。这是规则的一个局限，值得知道，也是保留注入错误清单的原因。</li>
+</ul>
+<p>被标出的夜晚由人来审查。真实运行时，管线把它们写进审查工作表，由人把修正写进一个文件，文件的列如下：</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stub</span> <span class="op">&lt;-</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"stub_error_corrections.csv"</span>,</span>
 <span>                                    package <span class="op">=</span> <span class="st">"sleepcleanr"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">stub</span><span class="op">)</span></span>
@@ -260,28 +292,28 @@ AM，这是自填日记容易出现的那种笔误。原始对象不会被修改
 <h2 id="指标与标记标准">5. 指标与标记标准<a class="anchor" aria-label="anchor" href="#%E6%8C%87%E6%A0%87%E4%B8%8E%E6%A0%87%E8%AE%B0%E6%A0%87%E5%87%86"></a>
 </h2>
 <p>清洗链最后用修正后的时间算出标准睡眠指标。</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">metrics</span> <span class="op">&lt;-</span> <span class="va">cleaned</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sleep_duration_h"</span>, <span class="st">"sol_h"</span>, <span class="st">"waso_h"</span>, <span class="st">"sleep_efficiency_pct"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">metrics</span><span class="op">)</span></span>
-<span><span class="co">#&gt;  sleep_duration_h     sol_h            waso_h       sleep_efficiency_pct</span></span>
-<span><span class="co">#&gt;  Min.   : 2.367   Min.   :0.0000   Min.   :0.0000   Min.   : 56.40      </span></span>
-<span><span class="co">#&gt;  1st Qu.: 5.350   1st Qu.:0.2667   1st Qu.:0.1833   1st Qu.: 80.39      </span></span>
-<span><span class="co">#&gt;  Median : 6.417   Median :0.5167   Median :0.4500   Median : 87.12      </span></span>
-<span><span class="co">#&gt;  Mean   : 6.407   Mean   :0.5232   Mean   :0.5064   Mean   : 85.35      </span></span>
-<span><span class="co">#&gt;  3rd Qu.: 7.667   3rd Qu.:0.7333   3rd Qu.:0.7667   3rd Qu.: 91.97      </span></span>
-<span><span class="co">#&gt;  Max.   :10.500   Max.   :1.5167   Max.   :1.6333   Max.   :100.00      </span></span>
-<span><span class="co">#&gt;  NAs    :23       NAs    :14       NAs    :3        NAs    :23</span></span></code></pre></div>
+<span><span class="co">#&gt;  sleep_duration_h     sol_h               waso_h       sleep_efficiency_pct</span></span>
+<span><span class="co">#&gt;  Min.   : 0.400   Min.   :-11.90000   Min.   :0.0000   Min.   : 20.00      </span></span>
+<span><span class="co">#&gt;  1st Qu.: 5.783   1st Qu.:  0.28333   1st Qu.:0.1833   1st Qu.: 83.48      </span></span>
+<span><span class="co">#&gt;  Median : 6.450   Median :  0.43333   Median :0.4750   Median : 87.86      </span></span>
+<span><span class="co">#&gt;  Mean   : 6.763   Mean   :  0.08922   Mean   :0.4839   Mean   : 87.03      </span></span>
+<span><span class="co">#&gt;  3rd Qu.: 7.400   3rd Qu.:  0.60000   3rd Qu.:0.7333   3rd Qu.: 92.16      </span></span>
+<span><span class="co">#&gt;  Max.   :20.017   Max.   :  1.00000   Max.   :1.6000   Max.   :100.00      </span></span>
+<span><span class="co">#&gt;  NAs    :15       NAs    :11                           NAs    :15</span></span></code></pre></div>
 <p><code><a href="../reference/evaluate_all_standards.html">evaluate_all_standards()</a></code>
 一次性按每个标准给每一晚打标签：</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/evaluate_all_standards.html">evaluate_all_standards</a></span><span class="op">(</span><span class="va">cleaned</span>, <span class="va">cfg</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">labels</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "data_category"    "flag_severity"    "duration_extreme" "checkforerrors"  </span></span>
 <span><span class="co">#&gt; [5] "field_misentry"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">labels</span><span class="op">$</span><span class="va">flag_severity</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;                   Clean Major issues (2+ flags)   Minor issues (1 flag) </span></span>
-<span><span class="co">#&gt;                     240                       8                      32</span></span></code></pre></div>
+<span><span class="co">#&gt;                 Clean Minor issues (1 flag) </span></span>
+<span><span class="co">#&gt;                   275                     5</span></span></code></pre></div>
 <p>SOL 和 WASO 的严重度标记只是描述性的：<code>flag_severity</code>
 不进入任何修正路径，这些标记只把记录送去人工审核。日记里 SOL 和 WASO
 都没有第二个独立的测量可以用来检验阈值（睡觉时间这一题问的是开始尝试入睡的时间，所以上床到睡觉的间隔不是
@@ -292,12 +324,21 @@ SOL）。<code><a href="../reference/bland_altman.html">bland_altman()</a></code
 <h2 id="完整管线">6. 完整管线<a class="anchor" aria-label="anchor" href="#%E5%AE%8C%E6%95%B4%E7%AE%A1%E7%BA%BF"></a>
 </h2>
 <p>清洗链只覆盖”数据进、数据出”的部分。<code><a href="../reference/run_pipeline.html">run_pipeline()</a></code>
-还加上了读取数据、生成审查工作表、自动检测步骤、跨被试检查、图表和交付数据集。<code><a href="../reference/run_synthetic_demo.html">run_synthetic_demo()</a></code>
-在你指定的目录里用自带数据运行它（约需 20 秒）：</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+还加上了读取数据、生成审查工作表、自动检测步骤、跨被试检查、图表和交付数据集。把配置指向这份演示日记，关掉人工审查文件（这里没有），在你指定的目录里运行，约需
+20 秒：</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">proj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">scratch</span>, <span class="st">"project"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">proj</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="va">ok</span> <span class="op">&lt;-</span> <span class="fu">quiet</span><span class="op">(</span><span class="fu"><a href="../reference/run_synthetic_demo.html">run_synthetic_demo</a></span><span class="op">(</span>project_dir <span class="op">=</span> <span class="va">proj</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">cfg</span><span class="op">$</span><span class="va">data</span><span class="op">$</span><span class="va">files</span><span class="op">$</span><span class="va">main</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"synthetic_sleep_data_demo.rds"</span>,</span>
+<span>                                    package <span class="op">=</span> <span class="st">"sleepcleanr"</span><span class="op">)</span></span>
+<span><span class="va">cfg</span><span class="op">$</span><span class="va">data</span><span class="op">$</span><span class="va">files</span><span class="op">$</span><span class="va">extra</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"synthetic_ema_data.csv"</span>,</span>
+<span>                                    package <span class="op">=</span> <span class="st">"sleepcleanr"</span><span class="op">)</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">f</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"manual_error"</span>, <span class="st">"manual_unusual"</span>, <span class="st">"manual_nap_exercise"</span>,</span>
+<span>            <span class="st">"manual_metric_duration"</span>, <span class="st">"manual_metric_accept"</span>, <span class="st">"second_review"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">cfg</span><span class="op">$</span><span class="va">data</span><span class="op">$</span><span class="va">files</span><span class="op">[[</span><span class="va">f</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NULL</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">ok</span> <span class="op">&lt;-</span> <span class="fu">quiet</span><span class="op">(</span><span class="fu"><a href="../reference/run_pipeline.html">run_pipeline</a></span><span class="op">(</span>config <span class="op">=</span> <span class="va">cfg</span>, project_dir <span class="op">=</span> <span class="va">proj</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">proj</span>, <span class="st">"output"</span><span class="op">)</span><span class="op">)</span>, <span class="fl">10</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  [1] "appendix_step_ledger.csv"           "audit_integrity_report.csv"        </span></span>
 <span><span class="co">#&gt;  [3] "cleaned_data_final.csv"             "cleaned_data_final.rds"            </span></span>
@@ -306,7 +347,7 @@ SOL）。<code><a href="../reference/bland_altman.html">bland_altman()</a></code
 <span><span class="co">#&gt;  [9] "corrected_ema_data.rds"             "correction_status_final.csv"</span></span></code></pre></div>
 <p>最近一次运行的结果保存在包里，不在你的全局环境中，<code><a href="../reference/pipeline_results.html">pipeline_results()</a></code>
 把它们取回：</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pipeline_results.html">pipeline_results</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "corrected_ema_data"     "review_output"          "checkforerrors_summary"</span></span>
@@ -314,31 +355,54 @@ SOL）。<code><a href="../reference/bland_altman.html">bland_altman()</a></code
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">corrected_ema_data</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 280 112</span></span></code></pre></div>
 <p><code><a href="../reference/review_verdict.html">review_verdict()</a></code>
-回答审查者最先问的问题：人工审查完成了吗？它把仍需审查的记录数与配置里的上限比较：</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+回答审查者最先问的问题：人工审查完成了吗？它把仍需审查的记录数与配置里的上限比较。这里没有完成，因为被标出的夜晚还没有审查，也没有提供修正：</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/review_verdict.html">review_verdict</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Review DONE (done when needs_review &lt;= 0)</span></span>
-<span><span class="co">#&gt;   needs_review      0</span></span>
-<span><span class="co">#&gt;   not_incorporated  0</span></span>
+<span><span class="co">#&gt; Review NOT DONE (done when needs_review &lt;= 0)</span></span>
+<span><span class="co">#&gt;   needs_review      8</span></span>
+<span><span class="co">#&gt;   not_incorporated  10</span></span>
 <span><span class="co">#&gt;   incorporated      0</span></span>
 <span><span class="co">#&gt;   Manual corrections were not applied in this run: nothing could be incorporated.</span></span></code></pre></div>
+<p>这 32
+个注入的错误里，有多少会摆到审查者面前？管线自己的审查标记能回答：</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">w</span> <span class="op">&lt;-</span> <span class="va">res</span><span class="op">$</span><span class="va">review_output</span><span class="op">$</span><span class="va">data_with_flags</span></span>
+<span><span class="va">truth</span><span class="op">$</span><span class="va">needs_review</span> <span class="op">&lt;-</span> <span class="va">w</span><span class="op">$</span><span class="va">needs_review_flag</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="fu">key</span><span class="op">(</span><span class="va">truth</span><span class="op">)</span>, <span class="fu">key</span><span class="op">(</span><span class="va">w</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">truth</span><span class="op">$</span><span class="va">error_type</span>, <span class="va">truth</span><span class="op">$</span><span class="va">needs_review</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                          </span></span>
+<span><span class="co">#&gt;                           FALSE TRUE</span></span>
+<span><span class="co">#&gt;   awake_getup_swapped         5    0</span></span>
+<span><span class="co">#&gt;   bed_ampm_flip               0    8</span></span>
+<span><span class="co">#&gt;   extreme_sol                 0    4</span></span>
+<span><span class="co">#&gt;   implausibly_short_sleep     0    4</span></span>
+<span><span class="co">#&gt;   sleep_ampm_flip             5    0</span></span>
+<span><span class="co">#&gt;   wake_ampm_flip              0    6</span></span></code></pre></div>
 <p>步骤台账记录了每一步之后各类别有多少晚。要说明管线对数据做了什么、顺序如何时，就看这里：</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ledger</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_step_ledger_wide.html">get_step_ledger_wide</a></span><span class="op">(</span><span class="st">"data_category"</span><span class="op">)</span></span>
-<span><span class="va">ledger</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">ledger</span><span class="op">$</span><span class="va">skipped_na</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"step_id"</span>, <span class="st">"label"</span>, <span class="st">"clean"</span>, <span class="st">"equal_time_ok"</span>,</span>
-<span>                                    <span class="st">"error"</span>, <span class="st">"skipped_na"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;     step_id                   label clean equal_time_ok error skipped_na</span></span>
-<span><span class="co">#&gt; 93        4      Normalize sequence     0             0     0         14</span></span>
-<span><span class="co">#&gt; 116       5        Classify records     0             0     0         14</span></span>
-<span><span class="co">#&gt; 139    5.75 Second-review consensus     0             0     0         14</span></span>
-<span><span class="co">#&gt; 162       6      Manual corrections     0           266     0         14</span></span>
-<span><span class="co">#&gt; 185     6.5    Duration corrections     0           266     0         14</span></span>
-<span><span class="co">#&gt; 208       7         Compute metrics     0           266     0         14</span></span>
-<span><span class="co">#&gt; 231       8             Auto-detect     0           266     0         14</span></span>
-<span><span class="co">#&gt; 254     8.5 Cross-participant check     0           266     0         14</span></span></code></pre></div>
+<span><span class="va">ledger</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">ledger</span><span class="op">$</span><span class="va">skipped_na</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"step_id"</span>, <span class="st">"label"</span>, <span class="st">"clean"</span>, <span class="st">"unusual"</span>,</span>
+<span>                                    <span class="st">"equal_time_ok"</span>, <span class="st">"error"</span>, <span class="st">"skipped_na"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;     step_id                   label clean unusual equal_time_ok error</span></span>
+<span><span class="co">#&gt; 93        4      Normalize sequence     0       0             0     0</span></span>
+<span><span class="co">#&gt; 116       5        Classify records     0       0             0     0</span></span>
+<span><span class="co">#&gt; 139    5.75 Second-review consensus     0       0             0     0</span></span>
+<span><span class="co">#&gt; 162       6      Manual corrections   241      10            10     8</span></span>
+<span><span class="co">#&gt; 185     6.5    Duration corrections   241      10            10     8</span></span>
+<span><span class="co">#&gt; 208       7         Compute metrics   241      10            10     8</span></span>
+<span><span class="co">#&gt; 231       8             Auto-detect   241      10            10     8</span></span>
+<span><span class="co">#&gt; 254     8.5 Cross-participant check   241      10            10     8</span></span>
+<span><span class="co">#&gt;     skipped_na</span></span>
+<span><span class="co">#&gt; 93          11</span></span>
+<span><span class="co">#&gt; 116         11</span></span>
+<span><span class="co">#&gt; 139         11</span></span>
+<span><span class="co">#&gt; 162         11</span></span>
+<span><span class="co">#&gt; 185         11</span></span>
+<span><span class="co">#&gt; 208         11</span></span>
+<span><span class="co">#&gt; 231         11</span></span>
+<span><span class="co">#&gt; 254         11</span></span></code></pre></div>
 <p>流程图为方法部分总结同一次运行，它同时保存在项目目录的
 <code>figures/</code> 下：</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">in_dir</span><span class="op">(</span><span class="va">proj</span>, <span class="fu">quiet</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="../reference/figure_pipeline_workflow.html">figure_pipeline_workflow</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="workflow-zh_files/figure-html/figure-1.png" class="r-plt" alt="" width="720"><img src="workflow-zh_files/figure-html/figure-2.png" class="r-plt" alt="" width="720"></p>
 </div>

@@ -25,7 +25,7 @@ Invisibly TRUE.
 # \donttest{
 proj <- file.path(tempdir(), "sleepcleanr_demo")
 dir.create(proj)
-#> Warning: '/tmp/Rtmps5eNCY/sleepcleanr_demo' already exists
+#> Warning: '/tmp/RtmpwAfKXb/sleepcleanr_demo' already exists
 # smaller thumbnails: the full-size sheet needs more memory than a check machine has
 options(sleepcleanr.figure_index_thumb_w = 600L)
 run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
@@ -678,7 +678,7 @@ run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
 #>   Report: output/audit_integrity_report.csv
 #> 
 #> ────────────────────────────────────────────────────────────
-#>   FINAL CORRECTION STATUS  (run 20261212_0205)
+#>   FINAL CORRECTION STATUS  (run 20261216_1130)
 #> ────────────────────────────────────────────────────────────
 #>                    A (After Step 4 (auto-normalize)) E (After Step 8 (auto-detection))         Δ
 #>   ──────────────────────────────────────────────────────
@@ -698,6 +698,6 @@ run_synthetic_demo(project_dir = proj, verbose = FALSE)   # about 20 s
 viz <- list.files(proj, "^latest_visualization", full.names = TRUE)[1]
 run_figure_index(viz)
 #>   (6 figure(s) not generated this run -- listed on the contact sheet)
-#> ✓ Figure index written to: /tmp/Rtmps5eNCY/sleepcleanr_demo/latest_visualization_synth_n280/figure_index.png  (36 figures)
+#> ✓ Figure index written to: /tmp/RtmpwAfKXb/sleepcleanr_demo/latest_visualization_synth_n280/figure_index.png  (36 figures)
 # }
 ```

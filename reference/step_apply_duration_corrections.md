@@ -111,7 +111,7 @@ x <- step_apply_duration_corrections(x)
 setwd(owd)
 x
 #> <sleep_diary> after step 6.5 (Duration corrections)
-#>   280 records x 94 columns  |  4 ms
+#>   280 records x 94 columns  |  5 ms
 #>   new columns: human_metric_review_status, human_metric_review_note
 #>   chain: 5 step(s) recorded
 x$step$label

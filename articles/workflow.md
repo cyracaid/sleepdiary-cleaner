@@ -5,16 +5,16 @@
 
 This page runs the whole of sleepcleanr from raw diary to review
 verdict, and every code chunk is evaluated when the page is built. It
-uses only the synthetic diary that ships with the package, so you can
-run each chunk yourself and see the same output. No real participant
-data is involved.
+uses only a synthetic diary that ships with the package, so you can run
+each chunk yourself and see the same output. No real participant data is
+involved.
 
 The steps are:
 
 1.  look at the data and the configuration,
 2.  check that the columns map onto what the pipeline expects,
 3.  run the cleaning chain and read what it did,
-4.  see what the rules flag when a diary contains a time error,
+4.  see which of the injected mistakes the rules flag, correct or miss,
 5.  read the sleep metrics and check the thresholds against the diary
     itself,
 6.  run the full pipeline and read its review verdict and audit trail.
@@ -22,32 +22,44 @@ The steps are:
 ## 1. The data and the configuration
 
 The synthetic diary has one row per participant and night and the same
-columns as a real study diary. It contains few detectable errors, which
-is why section 4 adds some.
+columns as a real study diary. It was built so that the rules have
+something to find: 32 mistakes were injected into 280 nights, and a
+second file lists exactly which night got which mistake. (The package’s
+other synthetic diary, `synthetic_sleep_data.rds`, records the awake and
+get-up times as the same value, so nearly every night is an allowed
+equal-time night and nothing is detectable in it.)
 
 ``` r
 cfg <- load_config(system.file("extdata", "synthetic_config.yaml",
                                package = "sleepcleanr"))
-raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds",
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data_demo.rds",
                            package = "sleepcleanr"))
+truth <- utils::read.csv(system.file("extdata", "synthetic_sleep_data_demo_truth.csv",
+                                     package = "sleepcleanr"))
 dim(raw)
 #> [1] 280  26
+table(truth$error_type)
+#> 
+#>     awake_getup_swapped           bed_ampm_flip             extreme_sol 
+#>                       5                       8                       4 
+#> implausibly_short_sleep         sleep_ampm_flip          wake_ampm_flip 
+#>                       4                       5                       6
 head(raw[, c("pid", "day_num", "time_bed_am_hhmm", "time_bed_am_ampm",
              "time_sleep_am_hhmm", "time_awake_am_hhmm", "time_getup_am_hhmm")])
 #>    pid day_num time_bed_am_hhmm time_bed_am_ampm time_sleep_am_hhmm
-#> 1 1001       1            12:20               AM              12:41
-#> 2 1002       1            10:50                l              11:15
-#> 3 1003       1            11:45               PM              12:06
-#> 4 1004       1            01:45                C              01:45
-#> 5 1005       1            12:45                C              01:50
-#> 6 1006       1            01:20                C              01:55
+#> 1 1001       1            09:50               PM              10:22
+#> 2 1002       1            11:20               PM              12:01
+#> 3 1003       1            10:45               PM              10:55
+#> 4 1004       1            11:05               PM              11:34
+#> 5 1005       1             <NA>               PM               <NA>
+#> 6 1006       1            12:05               AM              12:26
 #>   time_awake_am_hhmm time_getup_am_hhmm
-#> 1              09:05              09:05
-#> 2              09:50              09:50
-#> 3              06:00              06:00
-#> 4              09:40              09:40
-#> 5              08:15              08:15
-#> 6              09:25              09:25
+#> 1              06:01              06:11
+#> 2              07:18              07:38
+#> 3              05:41              05:56
+#> 4              06:24              06:49
+#> 5               <NA>               <NA>
+#> 6              08:33              08:58
 ```
 
 Times are written as a clock time (`hhmm`) plus an `ampm` column that
@@ -132,46 +144,65 @@ the cleaned rows. Each night has a `data_category`:
 cleaned <- as.data.frame(diary)
 table(cleaned$data_category)
 #> 
-#> equal_time_ok    skipped_na 
-#>           266            14
+#>         clean equal_time_ok         error    skipped_na       unusual 
+#>           241            10             8            11            10
 ```
 
-Most nights in this small set are `equal_time_ok`: a diary time that
-equals the next one (for example waking and getting up at the same time)
-is allowed, not an error. `skipped_na` rows have too few times to be
-judged.
+Most nights are `clean`. `error` and `unusual` nights are the ones a
+person should look at. `equal_time_ok` nights have two consecutive times
+that are the same (for example no minutes between getting into bed and
+falling asleep), which is allowed, and `skipped_na` nights have too few
+times to judge.
 
-## 4. What a time error looks like
+## 4. What the rules found
 
-A diary with no mistakes would show you nothing, so this section adds
-three. It takes three nights where the participant wrote the bed time as
-PM and changes it to AM, the kind of slip a self-filled diary is prone
-to. The raw object is not modified; the change is made on a copy.
+Because the mistakes were injected, we can check each one against what
+the rules did with it. This joins the list of injected mistakes to the
+cleaned data:
 
 ``` r
-broken <- raw
-rows <- which(broken$time_bed_am_ampm == "PM")[1:3]
-broken$time_bed_am_ampm[rows] <- "AM"
-
-diary2 <- quiet(in_dir(scratch, run_cleaning_chain(broken, cfg = cfg, verbose = FALSE)))
-cleaned2 <- as.data.frame(diary2)
-table(cleaned2$data_category)
-#> 
-#> equal_time_ok         error    skipped_na 
-#>           263             3            14
-cleaned2[rows, c("pid", "day_num", "data_category", "bed_sleep_diff_h")]
-#>     pid day_num data_category bed_sleep_diff_h
-#> 3  1003       1         error        -11.65000
-#> 16 1016       1         error        -11.56667
-#> 17 1017       1         error        -11.56667
+key <- function(d) paste(d$pid, d$day_num)
+i <- match(key(truth), key(cleaned))
+truth$category <- cleaned$data_category[i]
+truth$fixed_by <- cleaned$correction_type[i]
+table(truth$error_type, truth$category)
+#>                          
+#>                           clean error unusual
+#>   awake_getup_swapped         5     0       0
+#>   bed_ampm_flip               0     8       0
+#>   extreme_sol                 4     0       0
+#>   implausibly_short_sleep     0     0       4
+#>   sleep_ampm_flip             5     0       0
+#>   wake_ampm_flip              0     0       6
 ```
 
-The three nights are now `error`: the bed time came out about 11.6 hours
-*after* the sleep time, which the rules read as an out-of-order night.
-The chain flags them; it does not decide what the true time was. That
-decision is the human-in-the-loop step. In a real run the pipeline
-writes the flagged nights to review worksheets, and a person writes the
-correction into a file whose columns look like this:
+Three things happen to an injected mistake:
+
+- **Flagged.** A bed time written as PM instead of AM puts the bed time
+  about 12 hours after the sleep time. All of these nights are `error`.
+  A wake time with the wrong AM/PM, or a night that ends two hours after
+  it began, is `unusual`. The chain flags them; it does not decide what
+  the true time was.
+- **Corrected automatically.** When the awake and get-up times are
+  swapped, the automatic step puts them back:
+
+``` r
+table(truth$fixed_by[truth$error_type == "awake_getup_swapped"], useNA = "ifany")
+#> 
+#> awake_getup_swap_3h 
+#>                   5
+```
+
+- **Not flagged here.** A very long reported sleep-onset latency is not
+  a timestamp problem, so the chain leaves it as `clean`; the full
+  pipeline in section 6 picks it up with its metric checks. The five
+  wrong AM/PM entries on the sleep time are not flagged at all, here or
+  in the full pipeline. That is a limit of the rules worth knowing, and
+  it is why the list of injected mistakes is worth keeping.
+
+The flagged nights are what a person reviews. In a real run the pipeline
+writes them to review worksheets, and the person writes the correction
+into a file whose columns look like this:
 
 ``` r
 stub <- utils::read.csv(system.file("extdata", "stub_error_corrections.csv",
@@ -196,14 +227,14 @@ corrected times.
 ``` r
 metrics <- cleaned[, c("sleep_duration_h", "sol_h", "waso_h", "sleep_efficiency_pct")]
 summary(metrics)
-#>  sleep_duration_h     sol_h            waso_h       sleep_efficiency_pct
-#>  Min.   : 2.367   Min.   :0.0000   Min.   :0.0000   Min.   : 56.40      
-#>  1st Qu.: 5.350   1st Qu.:0.2667   1st Qu.:0.1833   1st Qu.: 80.39      
-#>  Median : 6.417   Median :0.5167   Median :0.4500   Median : 87.12      
-#>  Mean   : 6.407   Mean   :0.5232   Mean   :0.5064   Mean   : 85.35      
-#>  3rd Qu.: 7.667   3rd Qu.:0.7333   3rd Qu.:0.7667   3rd Qu.: 91.97      
-#>  Max.   :10.500   Max.   :1.5167   Max.   :1.6333   Max.   :100.00      
-#>  NAs    :23       NAs    :14       NAs    :3        NAs    :23
+#>  sleep_duration_h     sol_h               waso_h       sleep_efficiency_pct
+#>  Min.   : 0.400   Min.   :-11.90000   Min.   :0.0000   Min.   : 20.00      
+#>  1st Qu.: 5.783   1st Qu.:  0.28333   1st Qu.:0.1833   1st Qu.: 83.48      
+#>  Median : 6.450   Median :  0.43333   Median :0.4750   Median : 87.86      
+#>  Mean   : 6.763   Mean   :  0.08922   Mean   :0.4839   Mean   : 87.03      
+#>  3rd Qu.: 7.400   3rd Qu.:  0.60000   3rd Qu.:0.7333   3rd Qu.: 92.16      
+#>  Max.   :20.017   Max.   :  1.00000   Max.   :1.6000   Max.   :100.00      
+#>  NAs    :15       NAs    :11                           NAs    :15
 ```
 
 [`evaluate_all_standards()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/evaluate_all_standards.md)
@@ -216,8 +247,8 @@ names(labels)
 #> [5] "field_misentry"
 table(labels$flag_severity)
 #> 
-#>                   Clean Major issues (2+ flags)   Minor issues (1 flag) 
-#>                     240                       8                      32
+#>                 Clean Minor issues (1 flag) 
+#>                   275                     5
 ```
 
 The SOL and WASO severity flags are descriptive: `flag_severity` feeds
@@ -233,15 +264,24 @@ is for studies that have one, such as actigraphy.
 The chain covers the parts that are data in, data out.
 [`run_pipeline()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/run_pipeline.md)
 adds loading, the review worksheets, the automatic detection step, the
-cross-participant check, the figures and the delivered datasets.
-[`run_synthetic_demo()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/run_synthetic_demo.md)
-runs it on the bundled data in a directory you choose (it takes about 20
-seconds):
+cross-participant check, the figures and the delivered datasets. Point
+the configuration at the demo diary, switch off the human-review files
+(none exist here), and run it in a directory you choose. It takes about
+20 seconds:
 
 ``` r
 proj <- file.path(scratch, "project")
 dir.create(proj, showWarnings = FALSE)
-ok <- quiet(run_synthetic_demo(project_dir = proj, verbose = FALSE))
+
+cfg$data$files$main  <- system.file("extdata", "synthetic_sleep_data_demo.rds",
+                                    package = "sleepcleanr")
+cfg$data$files$extra <- system.file("extdata", "synthetic_ema_data.csv",
+                                    package = "sleepcleanr")
+for (f in c("manual_error", "manual_unusual", "manual_nap_exercise",
+            "manual_metric_duration", "manual_metric_accept", "second_review")) {
+  cfg$data$files[[f]] <- NULL
+}
+ok <- quiet(run_pipeline(config = cfg, project_dir = proj, verbose = FALSE))
 head(list.files(file.path(proj, "output")), 10)
 #>  [1] "appendix_step_ledger.csv"           "audit_integrity_report.csv"        
 #>  [3] "cleaned_data_final.csv"             "cleaned_data_final.rds"            
@@ -267,15 +307,33 @@ dim(res$corrected_ema_data)
 [`review_verdict()`](https://cyracaid.github.io/sleepdiary-cleaner/reference/review_verdict.md)
 answers the question a reviewer asks first: is the human review
 finished? It counts the records still needing review against the limit
-in the configuration:
+in the configuration. Here it is not finished, because the flagged
+nights have not been reviewed and no corrections were supplied:
 
 ``` r
 review_verdict()
-#> Review DONE (done when needs_review <= 0)
-#>   needs_review      0
-#>   not_incorporated  0
+#> Review NOT DONE (done when needs_review <= 0)
+#>   needs_review      8
+#>   not_incorporated  10
 #>   incorporated      0
 #>   Manual corrections were not applied in this run: nothing could be incorporated.
+```
+
+How many of the 32 injected mistakes end up in front of a reviewer? The
+pipeline’s own review flag answers that:
+
+``` r
+w <- res$review_output$data_with_flags
+truth$needs_review <- w$needs_review_flag[match(key(truth), key(w))]
+table(truth$error_type, truth$needs_review)
+#>                          
+#>                           FALSE TRUE
+#>   awake_getup_swapped         5    0
+#>   bed_ampm_flip               0    8
+#>   extreme_sol                 0    4
+#>   implausibly_short_sleep     0    4
+#>   sleep_ampm_flip             5    0
+#>   wake_ampm_flip              0    6
 ```
 
 The step ledger records, after every step, how many nights fall in each
@@ -284,17 +342,26 @@ did to the data and in what order:
 
 ``` r
 ledger <- get_step_ledger_wide("data_category")
-ledger[!is.na(ledger$skipped_na), c("step_id", "label", "clean", "equal_time_ok",
-                                    "error", "skipped_na")]
-#>     step_id                   label clean equal_time_ok error skipped_na
-#> 93        4      Normalize sequence     0             0     0         14
-#> 116       5        Classify records     0             0     0         14
-#> 139    5.75 Second-review consensus     0             0     0         14
-#> 162       6      Manual corrections     0           266     0         14
-#> 185     6.5    Duration corrections     0           266     0         14
-#> 208       7         Compute metrics     0           266     0         14
-#> 231       8             Auto-detect     0           266     0         14
-#> 254     8.5 Cross-participant check     0           266     0         14
+ledger[!is.na(ledger$skipped_na), c("step_id", "label", "clean", "unusual",
+                                    "equal_time_ok", "error", "skipped_na")]
+#>     step_id                   label clean unusual equal_time_ok error
+#> 93        4      Normalize sequence     0       0             0     0
+#> 116       5        Classify records     0       0             0     0
+#> 139    5.75 Second-review consensus     0       0             0     0
+#> 162       6      Manual corrections   241      10            10     8
+#> 185     6.5    Duration corrections   241      10            10     8
+#> 208       7         Compute metrics   241      10            10     8
+#> 231       8             Auto-detect   241      10            10     8
+#> 254     8.5 Cross-participant check   241      10            10     8
+#>     skipped_na
+#> 93          11
+#> 116         11
+#> 139         11
+#> 162         11
+#> 185         11
+#> 208         11
+#> 231         11
+#> 254         11
 ```
 
 The workflow figure summarises the same run for a methods section. It is
