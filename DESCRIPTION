@@ -11,11 +11,12 @@ Authors@R: c(
            comment = c(ORCID = "0000-0001-6987-1339",
                        "Mentor"))
   )
-Description: Reproducible R pipeline for cleaning sleep EMA diary data:
-    parses raw timestamps, detects and corrects temporal and duration errors
-    through a documented human-in-the-loop workflow, computes standard sleep
-    metrics (TST, SOL, WASO, SE), and generates diagnostic and research-ready
-    figures. Fully configurable via YAML so new studies can map their data
+Description: Reproducible R pipeline for cleaning sleep diary data collected
+    by ecological momentary assessment: parses raw timestamps, detects and
+    corrects temporal and duration errors through a documented
+    human-in-the-loop workflow, computes standard sleep metrics (total sleep
+    time, sleep onset latency, wake after sleep onset, sleep efficiency), and
+    generates diagnostic and research-ready figures. Fully configurable via YAML so new studies can map their data
     without code changes. Developed for the Stanford Psychophysiology
     Laboratory's intensive-longitudinal sleep study (github.com/stanford-sber),
     which supplied the data requirements.

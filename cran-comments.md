@@ -47,6 +47,18 @@ Status: 2 NOTEs. One is the expected "New submission" NOTE from
 'tidy' doesn't look like recent enough HTML Tidy", which comes from the local
 machine's HTML Tidy, not from the package.
 
+Other platforms (1.10.0 sources, 2026-12-16):
+
+- win-builder, R Under development (2026-12-15 r91103 ucrt): Status: 1 NOTE.
+  It lists "New submission", the acronym `EMA` in the Title (ecological
+  momentary assessment, the standard term for this kind of diary study), and
+  relative links in README.md to files that are not in the tarball. The
+  Description now spells out the sleep-metric names, and the README links point
+  to the GitHub repository.
+- Debian GNU/Linux (rocker/r-devel image, R 4.6.2), `R CMD check --as-cran`:
+  0 errors | 0 warnings; the one NOTE (a global-variable binding in
+  `calculate_sleep_time_vars_end`) is fixed in this version.
+
 The check outputs present in earlier drafts are resolved in this version:
 
 - `checking for portable file names ... WARNING` came from a paper workspace

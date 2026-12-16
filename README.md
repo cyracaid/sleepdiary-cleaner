@@ -58,7 +58,7 @@ Messy sleep diary data (CSV / RDS)
    (`[NEW]manual_error_correction_review.csv`, `[NEW]manual_unusual_review.csv`)
    in the project root — not in `output/`.
 3. **Configurable, documented thresholds.** Rule thresholds ship as YAML defaults
-   with rationale (see [THRESHOLDS.md](THRESHOLDS.md)) and are meant to be
+   with rationale (see [THRESHOLDS.md](https://github.com/cyracaid/sleepdiary-cleaner/blob/main/THRESHOLDS.md)) and are meant to be
    re-checked against your own data.
 4. **Reproducible.** YAML config, `renv.lock`, and a CI-run test suite
    (R-CMD-check, Codecov).
@@ -104,7 +104,7 @@ file.copy(system.file("config_template.yaml", package = "sleepcleanr"),
 
 ## Evidence at a glance
 
-Full package in [VALIDATION_REPORT.md](VALIDATION_REPORT.md). Summary:
+Full package in [VALIDATION_REPORT.md](https://github.com/cyracaid/sleepdiary-cleaner/blob/main/VALIDATION_REPORT.md). Summary:
 
 - **Synthetic ground truth** (5,110 injected errors in 13 categories, plus 1,890 clean control rows): detection recall **0.988**
   [0.985, 0.991], specificity 1.0. "Detection" means the record was flagged, not
@@ -149,7 +149,7 @@ The flag columns, the flag lifecycle, the terms used in the validation tables
 (L1/L3 recall, FCR, FAR, M1/M4/M5) and `sync_human_review_status()` are in the
 article `vignette("review-flags")` (Flags, terminology and the review workflow).
 The detection thresholds, with defaults and rationale, are on the
-[Thresholds](THRESHOLDS.md) page.
+[Thresholds](https://github.com/cyracaid/sleepdiary-cleaner/blob/main/THRESHOLDS.md) page.
 
 The validation map (synthetic, real-data and robustness tiers) and where each
 number comes from are in `vignette("validation-methodology")`.
@@ -187,7 +187,7 @@ access to those data.
 - **Thresholds are study-specific defaults.** The 3-hour adjacent-swap and
   12-hour AM/PM-flip rules, and the plausibility cut-offs, were tuned on one
   healthy-adult EMA sample. Clinical, shift-work, and elderly samples should
-  revisit every rule. Rationale and defaults are in [THRESHOLDS.md](THRESHOLDS.md).
+  revisit every rule. Rationale and defaults are in [THRESHOLDS.md](https://github.com/cyracaid/sleepdiary-cleaner/blob/main/THRESHOLDS.md).
 - **Detect, do not infer intent.** The pipeline surfaces candidate errors; it
   cannot recover information that was never entered, and value-level
   disagreements are routed to a human, not resolved automatically.
@@ -220,14 +220,14 @@ devtools::test()   # from a clone of the repository; the same suite runs in CI
 
 Bugs, questions and feature requests: open an
 [issue](https://github.com/cyracaid/sleepdiary-cleaner/issues). Contribution
-guidelines are in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+guidelines are in [`CONTRIBUTING.md`](https://github.com/cyracaid/sleepdiary-cleaner/blob/main/CONTRIBUTING.md).
 
 ## Learn more
 
 - Full docs site (searchable reference + vignettes, bilingual):
   <https://cyracaid.github.io/sleepdiary-cleaner/>
 - **Validation Report** (evidence package, machine-read from result CSVs):
-  [`VALIDATION_REPORT.md`](VALIDATION_REPORT.md)
+  [`VALIDATION_REPORT.md`](https://github.com/cyracaid/sleepdiary-cleaner/blob/main/VALIDATION_REPORT.md)
 - vignette("getting-started") — install, first run, the two modes (`include_manual_corrections`)
 - vignette("column-mapping") — input data and configuration: mapping your dataset via YAML
 - vignette("data-first") — `clean_sleep_diary()`: no-config entry, column auto-guess, run manifest
@@ -235,7 +235,7 @@ guidelines are in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 - vignette("review-flags") — flag columns and lifecycle, the terms in the validation tables, `sync_human_review_status()`
 - vignette("output-files") — every file a run writes: where it goes, which step writes it, what it is
 - vignette("troubleshooting") — symptom, cause and fix for the problems seen most often
-- [`THRESHOLDS.md`](THRESHOLDS.md) — every detection threshold with its default and rationale, and how to set your own (also on the docs site under "Thresholds")
+- [`THRESHOLDS.md`](https://github.com/cyracaid/sleepdiary-cleaner/blob/main/THRESHOLDS.md) — every detection threshold with its default and rationale, and how to set your own (also on the docs site under "Thresholds")
 - vignette("pipeline-architecture") — structure, rule families, classification
 - vignette("validation-methodology") — how the rules were validated (synthetic + real data)
 - vignette("testing-coverage") — test suite coverage
@@ -305,7 +305,7 @@ CSV）检测并修正时序与时长错误，计算标准睡眠指标（TST、SO
 
 1. **人工参与，而非自动修复。** 确定性规则只修正无歧义的顺序和格式错误；值级分歧交人工审核。一个看似偏大的 SOL 原样保留——它是信号，不是错误。
 2. **没有静默修正。** 每次改动都带有记录在案的修正类型，标记会一直保留，直到人工明确解决。修正台账是输出的一部分（`correction_status_final.csv`、`step_flag_ledger.csv`），每轮运行都会在**项目根目录**（不是 `output/`）重新生成人工评审工作表（`[NEW]manual_error_correction_review.csv`、`[NEW]manual_unusual_review.csv`）。
-3. **阈值可配置、有文档。** 规则阈值以 YAML 默认值给出并附依据（见 [THRESHOLDS.md](THRESHOLDS.md)），应按你自己的数据重新核对。
+3. **阈值可配置、有文档。** 规则阈值以 YAML 默认值给出并附依据（见 [THRESHOLDS.md](https://github.com/cyracaid/sleepdiary-cleaner/blob/main/THRESHOLDS.md)），应按你自己的数据重新核对。
 4. **可复现。** YAML 配置、`renv.lock`，以及在 CI 中运行的测试套件（R-CMD-check、Codecov）。
 
 ## 安装
@@ -348,7 +348,7 @@ file.copy(system.file("config_template.yaml", package = "sleepcleanr"),
 
 ### 证据一览
 
-完整证据包见 [VALIDATION_REPORT-zh.md](VALIDATION_REPORT-zh.md)（[English](VALIDATION_REPORT.md)）。摘要：
+完整证据包见 [VALIDATION_REPORT-zh.md](https://github.com/cyracaid/sleepdiary-cleaner/blob/main/VALIDATION_REPORT-zh.md)（[English](https://github.com/cyracaid/sleepdiary-cleaner/blob/main/VALIDATION_REPORT.md)）。摘要：
 
 - **合成真值**（13 类共 5,110 条注入错误，另有 1,890 行干净对照）：检出率 **0.988** [0.985, 0.991]，特异度 1.0。“检出”指记录被标记，不代表恢复了正确值——修正层面的召回率更低，验证报告里按错误类别分别给出。
 - **真实研究数据**（237 名参与者的 13,990 行）：在该研究的运行中，规则对 93 行做了自动的顺序或格式修正（其中 10 行也被审核者修正过），审核者另外修正了 75 行。一轮运行结束时仍带 `waiting` 标签的行（第 8 步的标记，尚未被审核者接受为非错误），应用人工文件后为 13,990 行中的 58 行，不应用则为 137 行（占全部提交的 0.4% 和 1.0%）。其中四个时间都填了的 2,848 行里，这两个数是 57 和 127，即每 1,000 条日记 20 和 45 行（2026-12-09 重新交付；2026-12-04 的 TST 改动之前是 226 和 297）。v1.4.5 审计标记的 1,048 行来自只报告、不改数据的一次运行。
@@ -375,7 +375,7 @@ sleepcleanr 刻意**既非全自动、也非全部人工 flag**：
 
 flag 各列、flag 生命周期、验证表里用到的术语（L1/L3 召回、FCR、FAR、M1/M4/M5）以及
 `sync_human_review_status()`，见文章 `vignette("review-flags-zh")`（Flag、术语与审核流程）。
-检测阈值及其默认值与依据，见[阈值](THRESHOLDS-zh.md)页。
+检测阈值及其默认值与依据，见[阈值](https://github.com/cyracaid/sleepdiary-cleaner/blob/main/THRESHOLDS-zh.md)页。
 
 验证地图（合成层、真实数据层、稳健性层）以及每个数字的来源，见 `vignette("validation-methodology-zh")`。
 
@@ -397,7 +397,7 @@ flag 各列、flag 生命周期、验证表里用到的术语（L1/L3 召回、F
 
 ## 局限
 
-- **阈值是研究专属默认值。** 3 小时相邻对调、12 小时 AM/PM 翻转及合理性切点，都在单一健康成人 EMA 样本上调过。临床、倒班、老年样本应重新审视每条规则。见 [THRESHOLDS.md](THRESHOLDS.md)。
+- **阈值是研究专属默认值。** 3 小时相邻对调、12 小时 AM/PM 翻转及合理性切点，都在单一健康成人 EMA 样本上调过。临床、倒班、老年样本应重新审视每条规则。见 [THRESHOLDS.md](https://github.com/cyracaid/sleepdiary-cleaner/blob/main/THRESHOLDS.md)。
 - **只检测，不推断意图。** 管线只呈现候选错误，无法恢复从未录入的信息；值级分歧交人工，不自动裁决。
 - **验证部分是自证的。** 检出率基于注入的合成错误与本管线自己的真实数据审计。自由文本日记没有独立人工金标准，部分统计来自开发数据。
 - **无原生 CSD / `.sav` 支持。** Consensus Sleep Diary 不是原生输入格式，需用 YAML 映射列（或让推断函数猜）。输出为 `.csv` / `.rds`，无 SPSS `.sav` 导出。
@@ -420,14 +420,14 @@ devtools::test()   # 在仓库克隆目录中运行；CI 里跑的是同一套�
 ```
 
 Bug、问题和功能建议：请开 [issue](https://github.com/cyracaid/sleepdiary-cleaner/issues)。
-贡献指南见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
+贡献指南见 [`CONTRIBUTING.md`](https://github.com/cyracaid/sleepdiary-cleaner/blob/main/CONTRIBUTING.md)。
 
 ## 了解更多
 
 - 完整文档站（可检索函数参考 + 双语 vignette）：
   <https://cyracaid.github.io/sleepdiary-cleaner/>
 - **验证报告**（证据包，数字从结果 CSV 机器读取）：
-  [`VALIDATION_REPORT-zh.md`](VALIDATION_REPORT-zh.md)
+  [`VALIDATION_REPORT-zh.md`](https://github.com/cyracaid/sleepdiary-cleaner/blob/main/VALIDATION_REPORT-zh.md)
 - vignette("getting-started-zh") — 安装、第一次运行、两种模式（`include_manual_corrections`）
 - vignette("column-mapping-zh") — 输入数据与配置：用 YAML 映射你的数据集
 - vignette("data-first-zh") — `clean_sleep_diary()`：免配置入口、列名自动推断、运行清单
@@ -435,7 +435,7 @@ Bug、问题和功能建议：请开 [issue](https://github.com/cyracaid/sleepdi
 - vignette("interpreting-output-zh") — 读懂输出与审核循环（`correction_status_final.csv`、审核状态表、图）
 - vignette("output-files-zh") — 一次运行写出的每个文件：放哪里、哪一步写出、是什么
 - vignette("troubleshooting-zh") — 最常见问题的现象、原因和处理办法
-- [`THRESHOLDS-zh.md`](THRESHOLDS-zh.md) — 每个检测阈值的默认值与依据，以及如何设置你自己的（文档站点"Thresholds"页也有）
+- [`THRESHOLDS-zh.md`](https://github.com/cyracaid/sleepdiary-cleaner/blob/main/THRESHOLDS-zh.md) — 每个检测阈值的默认值与依据，以及如何设置你自己的（文档站点"Thresholds"页也有）
 - vignette("pipeline-architecture-zh") — 结构、规则族、分类体系
 - vignette("validation-methodology-zh") — 规则如何验证（合成 + 真实数据）
 - vignette("testing-coverage-zh") — 测试覆盖
