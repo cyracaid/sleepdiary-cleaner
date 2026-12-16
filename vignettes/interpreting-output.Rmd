@@ -412,7 +412,7 @@ read.csv("output/correction_status_final.csv")
 | `timestamp_issue` | Timestamps that could not be parsed into a valid time | 0 is normal. > 0 means some participants entered non-standard time formats. |
 | `duration_issue` | Sleep metrics (SOL, SE, TST) outside configured thresholds | Small numbers are normal. If very large, your thresholds may be too strict or the data has quality problems. |
 | `amount_flag` | Substance-use entries with unusual values | Should be 0 or very low. |
-| `self_reported_flag` | Records where self-reported SOL/WASO disagrees with the computed value | Indicates perception bias. Check F29 (SOL Perception Bias) in the [figure reference](figure-reference.html). |
+| `self_reported_flag` | Records where self-reported SOL/WASO disagrees with the computed value | Each record and its reason is in `output/flagged_records_self_reported.csv`. |
 
 **What `first` and `last` mean.** Both are snapshots taken inside the *same*
 run, not two runs and not the first and last row of the data. The pipeline
@@ -435,11 +435,12 @@ data you will analyse, and the `delta` values for what the cleaning did.
 **Stability rule:** Run twice on the same data → every number must be
 identical. If not, something is non-deterministic.
 
-**A note on SOL:** `sol_mean_min` above is the **raw SOL duration**. This is
-a different quantity from the "SOL perception bias" checked by F29
-(the gap between self-reported and computed SOL, in figure reference §5) — the two use
-different reference numbers (10–45 min here vs. 15/60 min there) because
-they measure different things. Don't read one against the other.
+**A note on SOL:** despite its name, `sol_mean_min` above is the mean
+**interval from bedtime to the time the participant tried to sleep**
+(`self_diffcalc_sol_minutes`, which keeps its old name), not the self-reported
+SOL. The sleep item asks when the participant *tried* to sleep, so SOL starts
+after that interval (Carney et al., 2012). Figure F36 in the
+[figure reference](figure-reference.html) shows the two as separate parts of time in bed.
 
 <a id="s-5"></a>
 

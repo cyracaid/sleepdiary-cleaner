@@ -2629,133 +2629,130 @@ if (exists("checkforerrors_summary") && is.list(checkforerrors_summary) &&
   }
   
   # --------------------------------------------------------------------------
-  # Figure F29: SOL Perception Bias (主观 vs 客观)
-  # 客观 SOL = time_sleep_corrected - time_bed_corrected
-  # 主观 SOL = duration_totalmin_sol_estimate_am
+  # Figure F29: Correction direction check
+  # Records whose bedtime or try-sleep time was changed by an algorithmic swap
+  # or 12-hour rule. The corrections never read SOL, so self-reported SOL is an
+  # independent reference for the DIRECTION of a correction: is the bedtime ->
+  # try-sleep interval closer to SOL after the correction than before? SOL and
+  # the interval are different spans (Carney et al., 2012); no record is
+  # flagged on this gap (Methods: SOL is not compared with the interval).
   # --------------------------------------------------------------------------
-  cat("Generating Figure F29 (SOL bias: subjective vs objective)...\n")
-  
-  # 客观 SOL（基于校正后的时间戳）
-  obj_sol <- as.numeric(difftime(corrected_ema_data$time_sleep_corrected, 
-                                 corrected_ema_data$time_bed_corrected, 
-                                 units = "mins"))
-  
-  # 主观 SOL（用户填写的 HH:MM）
-  subj_sol <- rep(NA_real_, nrow(corrected_ema_data))
-  self_raw <- corrected_ema_data$duration_totalmin_sol_estimate_am
-  valid_idx <- which(grepl("^\\d{1,2}:\\d{2}$", self_raw))
-  if (length(valid_idx) > 0) {
-    parts <- strsplit(self_raw[valid_idx], ":")
-    hours <- as.numeric(sapply(parts, `[`, 1))
-    minutes <- as.numeric(sapply(parts, `[`, 2))
-    subj_sol[valid_idx] <- hours * 60 + minutes
-  }
-  
-  valid_rows <- which(!is.na(obj_sol) & !is.na(subj_sol))
-  
-  if (length(valid_rows) > 0) {
-    bias_sol <- abs(obj_sol[valid_rows] - subj_sol[valid_rows])
-    bias_counts <- data.frame(bias = bias_sol) %>% group_by(bias) %>% summarise(count = n(), .groups = "drop")
-    
-    cat("  Objective SOL (time_sleep_corrected - time_bed_corrected), non-NA:", sum(!is.na(obj_sol)), "\n")
-    cat("  Subjective SOL, parsed:", sum(!is.na(subj_sol)), "\n")
-    cat("  Rows with both available:", length(valid_rows), "\n")
-    cat("  Absolute bias: min =", min(bias_sol), "max =", max(bias_sol),
-        "mean =", round(mean(bias_sol), 2), "\n")
-    
-    p20 <- ggplot(bias_counts, aes(x = bias, y = count)) +
-      geom_col(na.rm = TRUE, fill = sc_col("blue"), alpha = 0.8, width = 1) +
-      geom_vline(xintercept = c(15, 60), linetype = "dashed", color = c("orange", "red"), linewidth = 1) +
-      annotate("text", x = c(15, 60), y = Inf, vjust = 2, hjust = -0.05,
-               color = c("orange", "red"), size = 3.1,
-               label = c("15 min: small mismatch (minor)",
-                         "60 min: large mismatch (notable)")) +
-      labs(caption = "bias = |computed - self-reported|  (minutes)") +
-      labs(title = "Figure F29: SOL Perception Bias (Subjective vs Objective)",
-      subtitle = paste0("Absolute difference: subjective SOL (self-reported) vs objective SOL (time_sleep - time_bed). N=", length(valid_rows), ".\n",
-                        "This gap is preserved, not corrected -- perception/measurement mismatch is signal, not error. ",
-                        "The >60min line flags cases worth a manual look for a possible input error, not a discrepancy to \"fix.\""),
-           x = "Absolute difference (minutes)", y = "Count") +
-      scale_x_continuous(limits = c(0, 200)) +
-      theme_minimal(base_size = 12)
-    
-    print(p20)
-  save_png(p20, "F29", subdir = "research_ready")
-    cat("✓ Figure F29 completed\n\n")
-  } else {
-    cat("⚠ No valid SOL bias data.\n\n")
-  }
-  
-  # --------------------------------------------------------------------------
-  # Figure F30: WASO Perception Bias (with same thresholds as SOL)
-  # 客观 WASO = time_getup_corrected - time_awake_corrected
-  # 主观 WASO = duration_totalmin_waso_estimate_am
-  # Thresholds: Minor = 15min, Red Line = 60min (same as SOL)
-  # --------------------------------------------------------------------------
-  cat("Generating Figure F30 (WASO bias: subjective vs objective)...\n")
-  
-  if (exists("corrected_ema_data")) {
-    
-    waso_cols_ok <- all(c("time_getup_corrected", "time_awake_corrected",
-                          "duration_totalmin_waso_estimate_am") %in% names(corrected_ema_data))
-    
-    if (waso_cols_ok) {
-      obj_waso <- as.numeric(difftime(corrected_ema_data$time_getup_corrected, 
-                                      corrected_ema_data$time_awake_corrected, 
-                                      units = "mins"))
-      
-      subj_waso <- rep(NA_real_, nrow(corrected_ema_data))
-      waso_raw <- corrected_ema_data$duration_totalmin_waso_estimate_am
-      valid_waso_idx <- which(grepl("^\\d{1,2}:\\d{2}$", waso_raw))
-      if (length(valid_waso_idx) > 0) {
-        parts <- strsplit(waso_raw[valid_waso_idx], ":")
-        hours <- as.numeric(sapply(parts, `[`, 1))
-        minutes <- as.numeric(sapply(parts, `[`, 2))
-        subj_waso[valid_waso_idx] <- hours * 60 + minutes
-      }
-      
-      valid_waso_rows <- which(!is.na(obj_waso) & !is.na(subj_waso))
-      
-      if (length(valid_waso_rows) > 0) {
-        bias_waso <- abs(obj_waso[valid_waso_rows] - subj_waso[valid_waso_rows])
-        waso_df <- data.frame(bias = bias_waso)
-        
-        p20b <- ggplot(waso_df, aes(x = bias)) +
-          geom_histogram(na.rm = TRUE, binwidth = 5, fill = sc_col("orange"), alpha = 0.7, boundary = 0) +
-          geom_vline(xintercept = c(15, 60), linetype = "dashed", color = c("orange", "red"), linewidth = 1) +
-          annotate("text", x = c(15, 60), y = Inf, vjust = 2, hjust = -0.05,
-                   color = c("orange", "red"), size = 3.1,
-                   label = c("15 min: small mismatch (minor)",
-                             "60 min: large mismatch (notable)")) +
-          labs(caption = "bias = |computed - self-reported|  (minutes)") +
-           labs(title = "Figure F30: Self-Reported Nighttime Wakefulness vs Post-Awakening Time in Bed",
-            subtitle = paste0("Note: self-reported WASO (within sleep period) and post-awakening interval (getup - awake) are different time windows. ",
-                              "The latter captures time spent in bed after final awakening, not wakefulness during sleep. N=", length(valid_waso_rows), ".\n",
-                              "This gap is preserved, not corrected -- perception/measurement mismatch is signal, not error. ",
-                              "The >60min line flags cases worth a manual look for a possible input error, not a discrepancy to \"fix.\""),
-               x = "Absolute difference (minutes)", y = "Count") +
-          scale_x_continuous(limits = c(0, 200)) +
-          theme_minimal(base_size = 12)
-        
-        print(p20b)
-  save_png(p20b, "F30", subdir = "research_ready")
-        cat("✓ Figure F30 completed\n\n")
-        
-        cat("  Objective WASO non-NA:", sum(!is.na(obj_waso)), "\n")
-        cat("  Subjective WASO parsed:", sum(!is.na(subj_waso)), "\n")
-        cat("  Valid pairs:", length(valid_waso_rows), "\n\n")
-        
-      } else {
-        cat("⚠ No valid WASO bias data.\n\n")
-      }
+  cat("Generating Figure F29 (correction direction check)...\n")
+
+  f29_types <- c("bed_sleep_swap_3h", "sleep_reduce_12h_loop", "sleep_awake_swap_3h")
+  f29_cols <- c("time_bed_am_hhmm_ampm", "time_sleep_am_hhmm_ampm", "time_bed_corrected",
+                "time_sleep_corrected", "correction_type",
+                "duration_totalmin_sol_estimate_am_mincalc_for_review")
+  if (all(f29_cols %in% names(corrected_ema_data))) {
+    f29_ct <- ifelse(is.na(corrected_ema_data$correction_type), "", corrected_ema_data$correction_type)
+    f29_acts <- vapply(strsplit(f29_ct, " + ", fixed = TRUE),
+                       function(x) any(x %in% f29_types), logical(1))
+    f29_manual <- if ("manually_corrected" %in% names(corrected_ema_data))
+      corrected_ema_data$manually_corrected %in% TRUE else rep(FALSE, nrow(corrected_ema_data))
+    f29_before <- as.numeric(difftime(corrected_ema_data$time_sleep_am_hhmm_ampm,
+                                      corrected_ema_data$time_bed_am_hhmm_ampm, units = "mins"))
+    f29_after  <- as.numeric(difftime(corrected_ema_data$time_sleep_corrected,
+                                      corrected_ema_data$time_bed_corrected, units = "mins"))
+    f29_sol    <- corrected_ema_data$duration_totalmin_sol_estimate_am_mincalc_for_review
+    f29_keep   <- f29_acts & !f29_manual & !is.na(f29_before) & !is.na(f29_after) &
+                  !is.na(f29_sol) & f29_before != f29_after
+
+    if (sum(f29_keep) > 0) {
+      f29_g <- data.frame(id = seq_len(sum(f29_keep)),
+                          gap_before = abs(f29_before[f29_keep] - f29_sol[f29_keep]) / 60,
+                          gap_after  = abs(f29_after[f29_keep]  - f29_sol[f29_keep]) / 60)
+      f29_g$direction <- ifelse(f29_g$gap_after < f29_g$gap_before, "closer",
+                                ifelse(f29_g$gap_after > f29_g$gap_before, "farther", "same"))
+      f29_closer <- sum(f29_g$direction == "closer")
+      f29_long <- rbind(
+        data.frame(id = f29_g$id, stage = "Before correction", gap = f29_g$gap_before, direction = f29_g$direction),
+        data.frame(id = f29_g$id, stage = "After correction",  gap = f29_g$gap_after,  direction = f29_g$direction))
+      f29_long$stage <- factor(f29_long$stage, levels = c("Before correction", "After correction"))
+
+      cat("  Records changed by", paste(f29_types, collapse = " / "), "with a usable SOL:", nrow(f29_g), "\n")
+      cat("  Closer to self-reported SOL after correction:", f29_closer, "\n")
+
+      p20 <- ggplot(f29_long, aes(x = stage, y = gap, group = id, colour = direction)) +
+        geom_line(alpha = 0.35, linewidth = 0.4) +
+        geom_point(size = 0.9, alpha = 0.6) +
+        scale_colour_manual(values = c(closer = sc_col("blue"), farther = sc_col("vermillion"),
+                                       same = sc_col("grey")),
+                            name = "After correction the interval is") +
+        scale_y_continuous(trans = "sqrt", breaks = c(0, 0.5, 1, 3, 6, 12, 24)) +
+        labs(title = "Figure F29: Do the time corrections move in the right direction?",
+             subtitle = paste0("Records whose bedtime or try-sleep time was changed by an algorithmic swap or 12-hour rule, ",
+                               "with a usable self-reported SOL (n = ", nrow(f29_g), "). ", f29_closer, " of ", nrow(f29_g),
+                               " (", sprintf("%.1f", 100 * f29_closer / nrow(f29_g)), "%) moved closer.\n",
+                               "The corrections never read SOL, so SOL serves as an independent reference for direction only. ",
+                               "SOL and the interval are different spans (Carney et al., 2012), so no record is flagged on this gap."),
+             x = NULL, y = "| bedtime-to-try-sleep interval - self-reported SOL |  (hours, square-root scale)") +
+        theme_minimal(base_size = 12) +
+        theme(legend.position = "bottom")
+
+      print(p20)
+      save_png(p20, "F29", subdir = "research_ready")
+      cat("✓ Figure F29 completed\n\n")
     } else {
-      cat("⚠ Missing WASO columns. Skipping Figure F30.\n\n")
+      cat("⚠ No algorithmically corrected bedtime/try-sleep records with a usable SOL; skipping Figure F29\n\n")
     }
   } else {
-    cat("⚠ corrected_ema_data not found. Skipping Figure F30.\n\n")
+    cat("⚠ Missing columns for Figure F29; skipping\n\n")
   }
-  
-  
+
+  # --------------------------------------------------------------------------
+  # Figure F30: Self-reported WASO by number of night awakenings
+  # Two diary items about the same night. WASO divided by the number of
+  # awakenings is minutes per awakening. Nights with 0 awakenings have WASO 0
+  # when the diary skipped the WASO item (waso_duration_for_metrics_status
+  # "zero_no_awakenings").
+  # --------------------------------------------------------------------------
+  cat("Generating Figure F30 (WASO by number of awakenings)...\n")
+
+  if (all(c("num_waso_estimate_am", "duration_totalmin_waso_estimate_am_mincalc_used",
+            "waso_duration_for_metrics_status") %in% names(corrected_ema_data))) {
+    f30 <- data.frame(n = suppressWarnings(as.numeric(corrected_ema_data$num_waso_estimate_am)),
+                      waso = corrected_ema_data$duration_totalmin_waso_estimate_am_mincalc_used,
+                      status = corrected_ema_data$waso_duration_for_metrics_status)
+    f30 <- f30[!is.na(f30$n) & !is.na(f30$waso) & f30$n >= 0, ]
+
+    if (nrow(f30) > 0) {
+      f30_cap <- 6
+      f30$n_grp <- droplevels(factor(ifelse(f30$n >= f30_cap, paste0(f30_cap, "+"), as.character(f30$n)),
+                                     levels = c(as.character(0:(f30_cap - 1)), paste0(f30_cap, "+"))))
+      f30_per    <- ifelse(f30$n > 0, f30$waso / f30$n, NA_real_)
+      f30_odd0   <- sum(f30$n == 0 & f30$waso > 0)
+      f30_oddw   <- sum(f30$n > 0 & f30$waso == 0)
+      f30_rule   <- sum(f30$status == "zero_no_awakenings")
+      f30_counts <- as.data.frame(table(n_grp = f30$n_grp), responseName = "n")
+
+      p20b <- ggplot(f30, aes(x = n_grp, y = waso)) +
+        geom_jitter(width = 0.25, height = 0, size = 0.7, alpha = 0.25, colour = sc_col("grey_dark")) +
+        geom_boxplot(outlier.shape = NA, fill = NA, colour = sc_col("blue"), width = 0.55, linewidth = 0.6) +
+        geom_text(data = f30_counts, aes(x = n_grp, y = Inf, label = paste0("n=", n)),
+                  vjust = 1.3, size = 3.2, inherit.aes = FALSE) +
+        scale_y_continuous(trans = "sqrt", breaks = c(0, 5, 15, 30, 60, 120, 240)) +
+        labs(title = "Figure F30: Self-reported WASO by number of night awakenings",
+             subtitle = paste0("Both are diary items about the same night (n = ", nrow(f30),
+                               " nights with both). Box = median and IQR per group.\n",
+                               "Median minutes per awakening: ", sprintf("%.1f", median(f30_per, na.rm = TRUE)),
+                               ". WASO set to 0 because the WASO item was skipped after 0 awakenings: ", f30_rule,
+                               " nights. Worth a look: 0 awakenings with WASO > 0 (", f30_odd0,
+                               "); 1+ awakenings with WASO = 0 (", f30_oddw, ")."),
+             x = "Self-reported number of night awakenings",
+             y = "Self-reported WASO (minutes, square-root scale)") +
+        theme_minimal(base_size = 12)
+
+      print(p20b)
+      save_png(p20b, "F30", subdir = "research_ready")
+      cat("✓ Figure F30 completed\n\n")
+    } else {
+      cat("⚠ No nights with both WASO and number of awakenings; skipping Figure F30\n\n")
+    }
+  } else {
+    cat("⚠ Missing WASO or number-of-awakenings columns; skipping Figure F30\n\n")
+  }
+
+
   # --------------------------------------------------------------------------
   # Figure F31: Substance Use Data Availability
   # --------------------------------------------------------------------------
@@ -3096,51 +3093,62 @@ if (all(c("time_bed_corrected", "time_getup_corrected") %in% names(corrected_ema
 }
 
 # --------------------------------------------------------------------------
-# Figure F36: Sleep Composition — TIB = TST + SOL + WASO
+# Figure F36: Time in bed in five parts (Carney et al., 2012)
+#   bedtime -> try-sleep, SOL, TST, WASO, final awakening -> get-up.
+# The five parts add up to time in bed on every night drawn. TST is the sleep
+# period (try-sleep time + SOL to the final awakening) minus WASO.
 # --------------------------------------------------------------------------
-cat("Generating F36 (Sleep Composition)...\n")
+cat("Generating F36 (Time in bed, five parts)...\n")
 
-if (all(c("self_diffcalc_totalsleeptime_minutes", "self_diffcalc_sol_minutes",
-          "duration_totalmin_waso_estimate_am_mincalc_used") %in% names(corrected_ema_data))) {
-  sc <- corrected_ema_data %>%
-    filter(
-      !is.na(self_diffcalc_totalsleeptime_minutes),
-      !is.na(self_diffcalc_sol_minutes),
-      !is.na(duration_totalmin_waso_estimate_am_mincalc_used),
-      self_diffcalc_totalsleeptime_minutes > 0
-    ) %>%
-    mutate(
-      total = self_diffcalc_totalsleeptime_minutes + self_diffcalc_sol_minutes + duration_totalmin_waso_estimate_am_mincalc_used,
-      sol_pct = self_diffcalc_sol_minutes / total * 100,
-      waso_pct = duration_totalmin_waso_estimate_am_mincalc_used / total * 100,
-      tst_pct = self_diffcalc_totalsleeptime_minutes / total * 100
-    )
+f36_cols <- c("time_bed_corrected", "time_sleep_corrected", "time_awake_corrected", "time_getup_corrected",
+              "duration_totalmin_sol_estimate_am_mincalc_for_review",
+              "duration_totalmin_waso_estimate_am_mincalc_used",
+              "self_diffcalc_totalsleeptime_minutes", "self_diffcalc_timeinbed_minutes")
+if (all(f36_cols %in% names(corrected_ema_data))) {
+  f36 <- data.frame(
+    pre  = as.numeric(difftime(corrected_ema_data$time_sleep_corrected, corrected_ema_data$time_bed_corrected, units = "mins")),
+    sol  = corrected_ema_data$duration_totalmin_sol_estimate_am_mincalc_for_review,
+    tst  = corrected_ema_data$self_diffcalc_totalsleeptime_minutes,
+    waso = corrected_ema_data$duration_totalmin_waso_estimate_am_mincalc_used,
+    post = as.numeric(difftime(corrected_ema_data$time_getup_corrected, corrected_ema_data$time_awake_corrected, units = "mins")),
+    tib  = corrected_ema_data$self_diffcalc_timeinbed_minutes)
+  f36 <- f36[complete.cases(f36) & f36$tib > 0 & f36$pre >= 0 & f36$sol >= 0 &
+               f36$tst > 0 & f36$waso >= 0 & f36$post >= 0, ]
 
-  avg_comp <- data.frame(
-    component = c("Total Sleep Time (TST)", "Sleep Onset Latency (SOL)", "Wake After Sleep Onset (WASO)"),
-    pct = c(mean(sc$tst_pct, na.rm = TRUE), mean(sc$sol_pct, na.rm = TRUE), mean(sc$waso_pct, na.rm = TRUE)),
-    stringsAsFactors = FALSE
-  )
+  if (nrow(f36) > 0) {
+    f36_sum_ok <- abs(f36$pre + f36$sol + f36$tst + f36$waso + f36$post - f36$tib) < 1
+    f36_labs <- c("In bed before trying to sleep", "SOL (self-reported)", "TST",
+                  "WASO (self-reported)", "Awake in bed after final awakening")
+    f36_comp <- data.frame(component = f36_labs,
+                           minutes = c(mean(f36$pre), mean(f36$sol), mean(f36$tst), mean(f36$waso), mean(f36$post)),
+                           stringsAsFactors = FALSE)
+    f36_comp$pct <- f36_comp$minutes / sum(f36_comp$minutes) * 100
+    f36_leg <- sprintf("%s: %.0f min (%.1f%%)", f36_comp$component, f36_comp$minutes, f36_comp$pct)
+    f36_comp$legend <- factor(f36_leg, levels = f36_leg)
 
-  # Pie -> single stacked bar: the 5.6% / 3.0% slices' labels collided in the pie.
-  avg_comp$component <- factor(avg_comp$component, levels = avg_comp$component)
-  p_r26 <- ggplot(avg_comp, aes(x = pct, y = "TIB", fill = component)) +
-    geom_col(na.rm = TRUE, width = 0.35, alpha = 0.85, position = position_stack(reverse = TRUE)) +
-    geom_text(aes(label = sprintf("%.1f%%", pct)), position = position_stack(vjust = 0.5, reverse = TRUE),
-              size = 4.5, color = "white", fontface = "bold") +
-    scale_x_continuous(limits = c(0, 100), expand = c(0, 0)) +
-    scale_fill_manual(name = NULL, values = c("Total Sleep Time (TST)" = sc_col("green"),
-                                 "Sleep Onset Latency (SOL)" = sc_col("orange"),
-                                 "Wake After Sleep Onset (WASO)" = sc_col("vermillion"))) +
-    labs(title = "Figure F36: Sleep Composition - TIB Breakdown",
-         subtitle = paste0("Average proportion of Time in Bed (TIB) spent in each stage (N=", nrow(sc),
-                           " valid records after pipeline correction). TIB = TST (Total Sleep Time, asleep) + SOL (Sleep Onset Latency, falling asleep) + WASO (Wake After Sleep Onset, awake in the night)."),
-         x = "", y = "") +
-    theme_void(base_size = 12) +
-    theme(legend.position = "bottom", plot.margin = margin(10, 30, 10, 30))
-  print(p_r26)
-  save_png(p_r26, "F36", subdir = "research_ready")
-  cat("✓ Figure F36 completed\n\n")
+    p_r26 <- ggplot(f36_comp, aes(x = pct, y = "TIB", fill = legend)) +
+      geom_col(width = 0.5, alpha = 0.9, position = position_stack(reverse = TRUE)) +
+      geom_text(aes(label = ifelse(pct >= 10, sprintf("%.0f min (%.1f%%)", minutes, pct), "")),
+                position = position_stack(vjust = 0.5, reverse = TRUE),
+                size = 4.5, colour = "white", fontface = "bold") +
+      scale_x_continuous(limits = c(0, 100.01), expand = c(0, 0)) +
+      scale_fill_manual(name = NULL,
+                        values = setNames(sc_col("grey", "orange", "green", "vermillion", "sky"), f36_leg)) +
+      guides(fill = guide_legend(ncol = 1)) +
+      labs(title = "Figure F36: Time in bed in five parts",
+           subtitle = paste0("Mean minutes per night (n = ", nrow(f36), " nights with all five parts; the parts add up to ",
+                             "time in bed on ", sum(f36_sum_ok), " of them). TST follows Carney et al. (2012): sleep period ",
+                             "from try-sleep time + SOL to the final awakening, minus WASO.\n",
+                             "Mean time in bed: ", sprintf("%.0f", mean(f36$tib)), " min."),
+           x = "", y = "") +
+      theme_void(base_size = 12) +
+      theme(legend.position = "bottom", plot.margin = margin(10, 30, 10, 30))
+    print(p_r26)
+    save_png(p_r26, "F36", subdir = "research_ready")
+    cat("✓ Figure F36 completed\n\n")
+  } else {
+    cat("⚠ No night with all five parts; skipping Figure F36\n\n")
+  }
 } else {
   cat("⚠ Missing required columns — skipping Figure F36\n\n")
 }
@@ -3574,14 +3582,14 @@ cat("  F25  Sleep duration vs time in bed\n")
 cat("  F26  Sleep onset latency vs sleep duration\n")
 cat("  F27  Variability of sleep variables\n")
 cat("  F28  Bedtime vs get-up time distribution\n")
-cat("  F29  SOL perception bias (self-reported vs calculated)\n")
-cat("  F30  WASO perception bias (self-reported vs calculated)\n")
+cat("  F29  Correction direction check (interval vs self-reported SOL)\n")
+cat("  F30  Self-reported WASO by number of night awakenings\n")
 cat("  F31  Substance use data availability\n")
 cat("  F32  Substance use value distribution\n")
 cat("  F33  Caffeine consumption distribution\n")
 cat("  F34  Alcohol consumption distribution\n")
 cat("  F35  Sleep regularity -- weekday vs weekend\n")
-cat("  F36  Sleep composition -- TIB = TST + SOL + WASO\n")
+cat("  F36  Time in bed in five parts (Carney et al., 2012)\n")
 cat("  F37  Sleep metrics correlation matrix\n\n")
 
 cat("FOLDER STRUCTURE:\n")

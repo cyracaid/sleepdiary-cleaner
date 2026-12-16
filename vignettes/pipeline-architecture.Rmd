@@ -137,7 +137,7 @@ variables) do not get confused.
 | Folder | Content |
 |--------|---------|
 | `pipeline_cleaning/` | F01–F21: pipeline flow diagram, data quality dashboard, flag composition, per-participant flag rate, step flag ledger (F01–F16); out-of-order nights by mechanism and before/after (F17, F21), clock-time rule outcomes (F18, F19), reversal forms in a synthetic test (F20) |
-| `research_ready/` | F22–F37: correction impact (before/after delta), sleep variable distributions, perception bias, substance use, sleep regularity, correlation matrix |
+| `research_ready/` | F22–F37: correction impact (before/after delta), sleep variable distributions, correction direction, WASO by number of awakenings, substance use, sleep regularity, correlation matrix |
 
 ## Non-destructive model
 

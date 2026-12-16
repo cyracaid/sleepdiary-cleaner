@@ -384,7 +384,7 @@ Run: `Rscript -e 'pkgload::load_all(quiet=TRUE); library(testthat); test_dir("te
 | 17 | checkforerrors_processed | Top-15 participants by flags |
 | 18 | checkforerrors_processed | Auto-detection dashboard |
 | 19 | checkforerrors_summary | Final quality status |
-| 20 | corrected_ema_data | SOL perception bias (with WASO sub-panel 20B) |
+| 20 | corrected_ema_data | Correction direction check, now F29 (20B: WASO by number of awakenings, now F30) |
 | 21 | corrected_ema_data | Substance data availability |
 | 22 | corrected_ema_data | Substance value distributions |
 | 23 | corrected_ema_data | Caffeine consumption distribution |

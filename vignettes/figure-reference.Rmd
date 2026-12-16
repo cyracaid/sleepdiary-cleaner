@@ -29,7 +29,7 @@ healthy run from a broken one, and which figures to put in a paper.
 <li><a href="#fr-2">2. What is in the output folder</a></li>
 <li><a href="#fr-3">3. Figure Index</a><ul><li><a href="#fr-3-1">3.1 How figures are named</a></li><li><a href="#fr-3-2">3.2 Choosing figures for the paper</a></li></ul></li>
 <li><details><summary><a href="#fr-4">4. Pipeline-cleaning figure cards (<code>pipeline_cleaning/</code>)</a></summary><ul><li><a href="#f01-pipeline-record-flow">F01 · Pipeline Record Flow</a></li><li><a href="#f02-sleep-duration-post-correction">F02 · Sleep Duration Post-Correction</a></li><li><a href="#f03-flag-composition-stacked">F03 · Flag Composition Stacked</a></li><li><a href="#f04-extreme-sleep-durations">F04 · Extreme Sleep Durations</a></li><li><a href="#f05-flag-co-occurrence-heatmap">F05 · Flag Co-occurrence Heatmap</a></li><li><a href="#f06-error-category-distribution">F06 · Error Category Distribution</a></li><li><a href="#f07-adjacent-timestamp-gaps">F07 · Adjacent Timestamp Gaps</a></li><li><a href="#f08-detection-outcomes-heatmap">F08 · Detection Outcomes Heatmap</a></li><li><a href="#f10-sleep-duration-pre-correction">F10 · Sleep Duration Pre-Correction</a></li><li><a href="#f11-error-timeline">F11 · Error Timeline</a></li><li><a href="#f12-common-error-patterns">F12 · Common Error Patterns</a></li><li><a href="#f13-top-participants-by-flag-rate">F13 · Top Participants by Flag Rate</a></li><li><a href="#f14-auto-detected-dashboard">F14 · Auto-Detected Dashboard</a></li><li><a href="#f15-step-flag-ledger">F15 · Step Flag Ledger</a></li><li><a href="#f16-participants-worth-a-second-look">F16 · Participants Worth a Second Look</a></li><li><a href="#f17-out-of-order-nights-by-mechanism">F17 · Out-of-Order Nights, by Mechanism</a></li><li><a href="#f18-clock-time-rule-outcomes">F18 · Clock-Time Rule Outcomes (SOL / WASO)</a></li><li><a href="#f19-sol-clock-like-entries-vs-own-times">F19 · SOL Clock-Like Entries vs Own Times</a></li><li><a href="#f20-reversal-forms-synthetic-test">F20 · Reversal Forms in a Synthetic Test</a></li><li><a href="#f21-out-of-order-before-after">F21 · Out-of-Order Nights, Before and After</a></li></ul></details></li>
-<li><details><summary><a href="#fr-5">5. Research-ready figure cards (<code>research_ready/</code>)</a></summary><ul><li><a href="#f22-correction-impact">F22 · Correction Impact</a></li><li><a href="#f23-distribution-of-sleep-variables">F23 · Distribution of Sleep Variables</a></li><li><a href="#f24-tst-distribution">F24 · TST Distribution</a></li><li><a href="#f25-sleep-duration-vs-time-in-bed">F25 · Sleep Duration vs Time in Bed</a></li><li><a href="#f26-sol-vs-sleep-duration">F26 · SOL vs Sleep Duration</a></li><li><a href="#f27-variability-of-sleep-variables">F27 · Variability of Sleep Variables</a></li><li><a href="#f28-bedtime-vs-get-up-distribution">F28 · Bedtime vs Get-up Distribution</a></li><li><a href="#f29-sol-perception-bias">F29 · SOL Perception Bias</a></li><li><a href="#f30-waso-perception-bias">F30 · WASO Perception Bias</a></li><li><a href="#f31-substance-use-availability">F31 · Substance Use Availability</a></li><li><a href="#f32-substance-use-value-distribution">F32 · Substance Use Value Distribution</a></li><li><a href="#f33-caffeine-consumption">F33 · Caffeine Consumption</a></li><li><a href="#f34-alcohol-consumption">F34 · Alcohol Consumption</a></li><li><a href="#f35-sleep-regularity--weekday-vs-weekend">F35 · Sleep Regularity — Weekday vs Weekend</a></li><li><a href="#f36-sleep-composition--tib-breakdown">F36 · Sleep Composition — TIB Breakdown</a></li><li><a href="#f37-sleep-metrics-correlation-matrix">F37 · Sleep Metrics Correlation Matrix</a></li></ul></details></li>
+<li><details><summary><a href="#fr-5">5. Research-ready figure cards (<code>research_ready/</code>)</a></summary><ul><li><a href="#f22-correction-impact">F22 · Correction Impact</a></li><li><a href="#f23-distribution-of-sleep-variables">F23 · Distribution of Sleep Variables</a></li><li><a href="#f24-tst-distribution">F24 · TST Distribution</a></li><li><a href="#f25-sleep-duration-vs-time-in-bed">F25 · Sleep Duration vs Time in Bed</a></li><li><a href="#f26-sol-vs-sleep-duration">F26 · SOL vs Sleep Duration</a></li><li><a href="#f27-variability-of-sleep-variables">F27 · Variability of Sleep Variables</a></li><li><a href="#f28-bedtime-vs-get-up-distribution">F28 · Bedtime vs Get-up Distribution</a></li><li><a href="#f29-correction-direction-check">F29 · Correction Direction Check</a></li><li><a href="#f30-waso-by-number-of-awakenings">F30 · WASO by Number of Awakenings</a></li><li><a href="#f31-substance-use-availability">F31 · Substance Use Availability</a></li><li><a href="#f32-substance-use-value-distribution">F32 · Substance Use Value Distribution</a></li><li><a href="#f33-caffeine-consumption">F33 · Caffeine Consumption</a></li><li><a href="#f34-alcohol-consumption">F34 · Alcohol Consumption</a></li><li><a href="#f35-sleep-regularity--weekday-vs-weekend">F35 · Sleep Regularity — Weekday vs Weekend</a></li><li><a href="#f36-time-in-bed-in-five-parts">F36 · Time in Bed in Five Parts</a></li><li><a href="#f37-sleep-metrics-correlation-matrix">F37 · Sleep Metrics Correlation Matrix</a></li></ul></details></li>
 </ul>
 </nav>
 
@@ -137,11 +137,11 @@ the pipeline-cleaning figures (§4; `F09` was retired on 2026-12-10) and `F22`�
 | **F14** | Figure S12 | Supplement | `pipeline_cleaning/F14.png` | `sleep_visualization.R:2455` | [§4 · Auto-Detected Dashboard](#f14-auto-detected-dashboard) | 2026-11-24 |
 | **F15** | Figure S13 | Supplement | `pipeline_cleaning/F15.png` | `figure12_step_flag_table.R:15` | [§4 · Step Flag Ledger](#f15-step-flag-ledger) | 2026-11-24 |
 | **F16** | Figure S14 | Supplement | `pipeline_cleaning/F16.png` | `sleep_visualization.R:2625` | [§4 · Participants Worth a Second Look](#f16-participants-worth-a-second-look) | 2026-11-24 |
-| **F17** | Figure S19 | Supplement | `pipeline_cleaning/F17.png` | `sleep_visualization.R:3238` | [§4 · Out-of-Order Nights, by Mechanism](#f17-out-of-order-nights-by-mechanism) | 2026-11-24 |
-| **F18** | Figure S20 | Supplement | `pipeline_cleaning/F18.png` | `sleep_visualization.R:3300` | [§4 · Clock-Time Rule Outcomes (SOL / WASO)](#f18-clock-time-rule-outcomes) | 2026-11-24 |
-| **F19** | Figure S21 | Supplement | `pipeline_cleaning/F19.png` | `sleep_visualization.R:3333` | [§4 · SOL Clock-Like Entries vs Own Times](#f19-sol-clock-like-entries-vs-own-times) | 2026-11-24 |
-| **F20** | Figure S22 | Supplement | `pipeline_cleaning/F20.png` | `sleep_visualization.R:3385` | [§4 · Reversal Forms in a Synthetic Test](#f20-reversal-forms-synthetic-test) | 2026-11-24 |
-| **F21** | Figure S23 | Supplement | `pipeline_cleaning/F21.png` | `sleep_visualization.R:3510` | [§4 · Out-of-Order Nights, Before and After](#f21-out-of-order-before-after) | 2026-11-24 |
+| **F17** | Figure S19 | Supplement | `pipeline_cleaning/F17.png` | `sleep_visualization.R:3246` | [§4 · Out-of-Order Nights, by Mechanism](#f17-out-of-order-nights-by-mechanism) | 2026-11-24 |
+| **F18** | Figure S20 | Supplement | `pipeline_cleaning/F18.png` | `sleep_visualization.R:3308` | [§4 · Clock-Time Rule Outcomes (SOL / WASO)](#f18-clock-time-rule-outcomes) | 2026-11-24 |
+| **F19** | Figure S21 | Supplement | `pipeline_cleaning/F19.png` | `sleep_visualization.R:3341` | [§4 · SOL Clock-Like Entries vs Own Times](#f19-sol-clock-like-entries-vs-own-times) | 2026-11-24 |
+| **F20** | Figure S22 | Supplement | `pipeline_cleaning/F20.png` | `sleep_visualization.R:3393` | [§4 · Reversal Forms in a Synthetic Test](#f20-reversal-forms-synthetic-test) | 2026-11-24 |
+| **F21** | Figure S23 | Supplement | `pipeline_cleaning/F21.png` | `sleep_visualization.R:3518` | [§4 · Out-of-Order Nights, Before and After](#f21-out-of-order-before-after) | 2026-11-24 |
 | **F22** | Figure 2 | Methods | `research_ready/F22.png` | `sleep_visualization.R:1079` | [§5 · Correction Impact](#f22-correction-impact) | 2026-11-24 |
 | **F23** | Figure 3 | Results | `research_ready/F23.png` | `sleep_visualization.R:1124` | [§5 · Distribution of Sleep Variables](#f23-distribution-of-sleep-variables) | 2026-11-24 |
 | **F24** | Figure 4 | Results | `research_ready/F24.png` | `sleep_visualization.R:1175` | [§5 · TST Distribution](#f24-tst-distribution) | 2026-11-24 |
@@ -149,15 +149,15 @@ the pipeline-cleaning figures (§4; `F09` was retired on 2026-12-10) and `F22`�
 | **F26** | Figure 6 | Results | `research_ready/F26.png` | `sleep_visualization.R:1282` | [§5 · SOL vs Sleep Duration](#f26-sol-vs-sleep-duration) | 2026-11-24 |
 | **F27** | Figure 7 | Results | `research_ready/F27.png` | `sleep_visualization.R:1332` | [§5 · Variability of Sleep Variables](#f27-variability-of-sleep-variables) | 2026-11-24 |
 | **F28** | Figure 8 | Results | `research_ready/F28.png` | `sleep_visualization.R:1533` | [§5 · Bedtime vs Get-up Distribution](#f28-bedtime-vs-get-up-distribution) | 2026-11-24 |
-| **F29** | Figure 9 | Results | `research_ready/F29.png` | `sleep_visualization.R:2683` | [§5 · SOL Perception Bias](#f29-sol-perception-bias) | 2026-11-24 |
-| **F30** | Figure 10 | Results | `research_ready/F30.png` | `sleep_visualization.R:2741` | [§5 · WASO Perception Bias](#f30-waso-perception-bias) | 2026-11-24 |
-| **F31** | Figure S15 | Supplement | `research_ready/F31.png` | `sleep_visualization.R:2813` | [§5 · Substance Use Availability](#f31-substance-use-availability) | 2026-11-24 |
-| **F32** | Figure S16 | Supplement | `research_ready/F32.png` | `sleep_visualization.R:2916` | [§5 · Substance Use Value Distribution](#f32-substance-use-value-distribution) | 2026-11-24 |
-| **F33** | Figure S17 | Supplement | `research_ready/F33.png` | `sleep_visualization.R:2990` | [§5 · Caffeine Consumption](#f33-caffeine-consumption) | 2026-11-24 |
-| **F34** | Figure S18 | Supplement | `research_ready/F34.png` | `sleep_visualization.R:3025` | [§5 · Alcohol Consumption](#f34-alcohol-consumption) | 2026-11-24 |
-| **F35** | Figure 11 | Results | `research_ready/F35.png` | `sleep_visualization.R:3089` | [§5 · Sleep Regularity — Weekday vs Weekend](#f35-sleep-regularity--weekday-vs-weekend) | 2026-11-24 |
-| **F36** | Figure 12 | Results | `research_ready/F36.png` | `sleep_visualization.R:3142` | [§5 · Sleep Composition — TIB Breakdown](#f36-sleep-composition--tib-breakdown) | 2026-11-24 |
-| **F37** | Figure 13 | Results | `research_ready/F37.png` | `sleep_visualization.R:3171` | [§5 · Sleep Metrics Correlation Matrix](#f37-sleep-metrics-correlation-matrix) | 2026-11-24 |
+| **F29** | Figure 9 | Results | `research_ready/F29.png` | `sleep_visualization.R:2693` | [§5 · Correction Direction Check](#f29-correction-direction-check) | 2026-11-24 |
+| **F30** | Figure 10 | Results | `research_ready/F30.png` | `sleep_visualization.R:2746` | [§5 · WASO by Number of Awakenings](#f30-waso-by-number-of-awakenings) | 2026-11-24 |
+| **F31** | Figure S15 | Supplement | `research_ready/F31.png` | `sleep_visualization.R:2810` | [§5 · Substance Use Availability](#f31-substance-use-availability) | 2026-11-24 |
+| **F32** | Figure S16 | Supplement | `research_ready/F32.png` | `sleep_visualization.R:2913` | [§5 · Substance Use Value Distribution](#f32-substance-use-value-distribution) | 2026-11-24 |
+| **F33** | Figure S17 | Supplement | `research_ready/F33.png` | `sleep_visualization.R:2987` | [§5 · Caffeine Consumption](#f33-caffeine-consumption) | 2026-11-24 |
+| **F34** | Figure S18 | Supplement | `research_ready/F34.png` | `sleep_visualization.R:3022` | [§5 · Alcohol Consumption](#f34-alcohol-consumption) | 2026-11-24 |
+| **F35** | Figure 11 | Results | `research_ready/F35.png` | `sleep_visualization.R:3086` | [§5 · Sleep Regularity — Weekday vs Weekend](#f35-sleep-regularity--weekday-vs-weekend) | 2026-11-24 |
+| **F36** | Figure 12 | Results | `research_ready/F36.png` | `sleep_visualization.R:3147` | [§5 · Time in Bed in Five Parts](#f36-time-in-bed-in-five-parts) | 2026-11-24 |
+| **F37** | Figure 13 | Results | `research_ready/F37.png` | `sleep_visualization.R:3179` | [§5 · Sleep Metrics Correlation Matrix](#f37-sleep-metrics-correlation-matrix) | 2026-11-24 |
 
 F05 (flag co-occurrence) is skipped whenever fewer than two flag columns have
 complete data or no pair of flags co-occurs, and the reason is printed on the
@@ -206,9 +206,10 @@ The index's "Paper figure" column already reflects this default:
   modified. These two answer the reviewer's first two questions ("what did you
   do?" and "how invasive was it?") with no clutter.
 - **Results, main text (pick 3–5 of the 11).** F24 (Figure 4, TST
-  distribution) as the data-quality anchor; F29/F30 (Figures 9-10, perception
-  bias) if subjective-versus-computed agreement is part of your story; F35
-  (Figure 11, weekday vs weekend) or F36 (Figure 12, TIB composition) if
+  distribution) as the data-quality anchor; F29 (Figure 9, correction
+  direction) if you report how the corrections were checked, and F30 (Figure
+  10, WASO by number of awakenings) for the two night-waking items; F35
+  (Figure 11, weekday vs weekend) or F36 (Figure 12, time in bed in five parts) if
   timing regularity or composition matters; F37 (Figure 13, correlation
   matrix) if you reference metric interrelationships. Resist putting more than
   five in the main text — the rest reads better as supplement.
@@ -1120,7 +1121,7 @@ F13 ranks by the automatic check's flags before manual review; this table ranks 
 
 #### F17 · Out-of-Order Nights, by Mechanism
 
-**File** `pipeline_cleaning/F17.png` — generated at `sleep_visualization.R:3238`
+**File** `pipeline_cleaning/F17.png` — generated at `sleep_visualization.R:3246`
 
 **Paper use** Supplement, Figure S19
 
@@ -1174,7 +1175,7 @@ So that two datasets can be compared row by row, and so that a form you might ex
 
 #### F18 · Clock-Time Rule Outcomes (SOL / WASO)
 
-**File** `pipeline_cleaning/F18.png` — generated at `sleep_visualization.R:3300`
+**File** `pipeline_cleaning/F18.png` — generated at `sleep_visualization.R:3308`
 
 **Paper use** Supplement, Figure S20
 
@@ -1228,7 +1229,7 @@ No. The text stays in the raw input columns and the change is logged row by row;
 
 #### F19 · SOL Clock-Like Entries vs Own Times
 
-**File** `pipeline_cleaning/F19.png` — generated at `sleep_visualization.R:3333`
+**File** `pipeline_cleaning/F19.png` — generated at `sleep_visualization.R:3341`
 
 **Paper use** Supplement, Figure S21
 
@@ -1275,7 +1276,7 @@ Not necessarily: they are entries the rule declined to touch. Dots near x = 0 ar
 
 #### F20 · Reversal Forms in a Synthetic Test
 
-**File** `pipeline_cleaning/F20.png` — generated at `sleep_visualization.R:3385`
+**File** `pipeline_cleaning/F20.png` — generated at `sleep_visualization.R:3393`
 
 **Paper use** Supplement, Figure S22
 
@@ -1323,7 +1324,7 @@ No: 0% means no injected row was put back to the true value, and the right-hand 
 
 #### F21 · Out-of-Order Nights, Before and After
 
-**File** `pipeline_cleaning/F21.png` — generated at `sleep_visualization.R:3510`
+**File** `pipeline_cleaning/F21.png` — generated at `sleep_visualization.R:3518`
 
 **Paper use** Supplement, Figure S23
 
@@ -1787,121 +1788,106 @@ No. This figure pools all days; F35 splits by weekday and weekend.
 
 > **Figure 8.** Density of bedtime and get-up clock hours (corrected times) across the day. Peak separation (evening bedtimes, morning get-ups) is the healthy circadian signature.
 
-<a id="f29-sol-perception-bias"></a>
+<a id="f29-correction-direction-check"></a>
 
-#### F29 · SOL Perception Bias
+#### F29 · Correction Direction Check
 
-**File** `research_ready/F29.png` — generated at `sleep_visualization.R:2683`
+**File** `research_ready/F29.png` — generated at `sleep_visualization.R:2693`
 
 **Paper use** Results, Figure 9
 
-**Note:** this figure measures something *different* from the SOL duration range in the quick reference card (10–45 minutes). It measures the *gap* between two independent SOL estimates, not the length of SOL itself.
+**What each part means** One line per record whose bedtime or try-sleep time was changed by an algorithmic correction. The left end is the distance between the bedtime-to-try-sleep interval and the self-reported SOL *before* the correction, the right end the same distance *after* it, in hours on a square-root scale. Blue lines moved closer to the self-report, red lines moved away, grey lines did not change. The subtitle gives how many moved closer.
 
-**What each part means** Histogram of the absolute bias, printed in the figure's bottom-right caption as `bias = |computed SOL − self-reported SOL|` (minutes). Two reference lines, each now labeled with its basis: **orange dashed at 15 min** = small mismatch, a DISPLAY reference; **red dashed at 60 min** = large mismatch — a DISPLAY reference, not a pipeline rule; cases beyond it are worth a manual look.
+**Healthy look** Nearly every line slopes down: after the correction the interval sits closer to what the participant reported. A 12-hour AM/PM slip shows as a line falling from about 12 h to near 0.
 
-**Healthy look** Most of the mass is near 0 with a small tail, and the mean bias is under about 30 min: self-reported and computed onset latency mostly agree.
-
-**Anomaly →** A large systematic shift (mean far above 0) means participants misjudge how long they take to fall asleep; two humps mean a subset of participants is using the field differently.
+**Anomaly →** Red lines are corrections that moved the night away from the self-report. Open those records: the correction may have picked the wrong time to change.
 
 <details>
 <summary><strong>Precise rules</strong></summary>
 
-- **The two SOL values.** Objective SOL is computed from the corrected times, `time_sleep_corrected − time_bed_corrected`, in minutes. Subjective SOL is what the participant reported in `duration_totalmin_sol_estimate_am`, read only when written as hours:minutes (`H:MM` or `HH:MM`); other entries are left out. `bias = |objective − subjective|`.
-- **Who is included.** Only records where both values exist.
-- **The view.** The x axis shows 0–200 minutes, so larger differences are not drawn (R prints a warning about the removed rows).
-- **The two dashed lines** are reading aids: 15 min is close to the pipeline's 15-min window tolerance; 60 min is a display reference, not a rule.
+- **Who is included.** Records whose `correction_type` contains `bed_sleep_swap_3h`, `sleep_reduce_12h_loop` or `sleep_awake_swap_3h` (the algorithmic corrections that move bedtime or try-sleep time), that were not manually corrected, whose interval changed, and that have a usable self-reported SOL (`duration_totalmin_sol_estimate_am_mincalc_for_review`).
+- **The interval.** Before: `time_sleep_am_hhmm_ampm − time_bed_am_hhmm_ampm` (the parsed entries). After: `time_sleep_corrected − time_bed_corrected`.
+- **The distance.** `|interval − SOL|`, before and after. A record is *closer* when the distance after is smaller.
+- **Why SOL can serve as a reference here.** The corrections never read SOL, so it is independent of them. It is a reference for the direction of a correction only: SOL and the interval are different spans (the sleep-time item asks when the participant *tried* to sleep; SOL follows that time, Carney et al., 2012), so no record is flagged on this distance.
 
 </details>
 
 **FAQ**
 
 <details>
-<summary>Is a large bias an error?</summary>
+<summary>Is this the same as checking SOL against the interval?</summary>
 
-Not necessarily. People estimate how long they took to fall asleep imprecisely, often in round numbers (5, 10, 15, 30 minutes), which is why the histogram has spikes. The gap is kept as data; the 60-minute line only marks cases worth a look for a possible input error.
-
-</details>
-
-<details>
-<summary>Why do the bars look so spiky?</summary>
-
-Self-reports cluster on round numbers. The spikes at multiples of 5 are a fingerprint of rounding, not noise.
+No. The pipeline does not compare the two to flag records, because they measure different spans. This figure only asks whether a correction it already made moved the night towards or away from an independent report. A small remaining distance is expected, since the two spans differ.
 
 </details>
 
 <details>
-<summary>Some differences are not shown. Is data being hidden?</summary>
+<summary>Why are manual corrections left out?</summary>
 
-The x axis stops at 200 minutes for readability, so larger differences are off the chart. They are still in the data; R prints a warning saying how many rows were left out of the plot.
+A reviewer may have looked at the self-reported SOL when deciding the correction, so SOL would no longer be independent of it.
 
 </details>
 
 <details>
-<summary>Which way does the bias go?</summary>
+<summary>The figure is missing. Why?</summary>
 
-The figure shows the absolute difference, so it cannot say whether people over- or under-report. To see the direction you would compute the signed difference from the two columns.
+It is skipped when no record has an algorithmic bedtime or try-sleep correction together with a usable SOL; the console says so.
 
 </details>
 
 **Paper caption**
 
-> **Figure 9.** Histogram of the absolute difference between objective SOL (derived from corrected bed and sleep timestamps) and subjective SOL (participant's reported onset latency), in minutes.
+> **Figure 9.** Direction of the algorithmic time corrections. Each line is a record whose bedtime or try-sleep time was changed by an algorithmic correction; the ends show the absolute difference between the bedtime-to-try-sleep interval and the self-reported SOL before and after the correction (hours, square-root scale). The corrections do not use SOL, so it serves as an independent reference for direction only.
 
-<a id="f30-waso-perception-bias"></a>
+<a id="f30-waso-by-number-of-awakenings"></a>
 
-#### F30 · WASO Perception Bias
+#### F30 · WASO by Number of Awakenings
 
-**File** `research_ready/F30.png` — generated at `sleep_visualization.R:2741`
+**File** `research_ready/F30.png` — generated at `sleep_visualization.R:2746`
 
 **Paper use** Results, Figure 10
 
-**What each part means** Histogram of the absolute difference between two different quantities: the self-reported nighttime wakefulness (WASO) and the time the diary shows between the final awakening and getting up (`getup − awake`). The figure's caption prints `bias = |computed − self-reported|` (minutes), with the same 15 min / 60 min reference lines as F29.
+**What each part means** Self-reported WASO (minutes, square-root scale) for each self-reported number of night awakenings, one group per count (6 or more pooled). Grey dots are nights; the blue box is the median and interquartile range of the group, and `n=` above it is the number of nights. The subtitle gives the median minutes per awakening and two counts worth a look.
 
-**Healthy look** Most of the mass is near 0 with a small tail. Because the two quantities are different windows, this mostly tells you how large the gap is between night wakefulness and lingering in bed, not how well people report.
+**Healthy look** WASO rises with the number of awakenings. Nights with 0 awakenings sit at 0, because the diary skips the WASO item after "0 awakenings" and the pipeline sets WASO to 0 for those nights.
 
-**Anomaly →** A long tail means many participants have a big gap between night wakefulness and time in bed after waking. It is informative, not an error; check the WASO duration corrections only if you suspect an entry problem.
+**Anomaly →** Many nights with 1 or more awakenings and WASO = 0, or with 0 awakenings and WASO above 0, mean the two items disagree; check the diary wording or those participants' entries. A single awakening with several hours of WASO is worth a look as a possible entry error.
 
 <details>
 <summary><strong>Precise rules</strong></summary>
 
-- **The two values are different things.** Objective here is `time_getup_corrected − time_awake_corrected` in minutes — the time spent in bed after the final awakening. Subjective is the participant's reported nighttime wakefulness (`duration_totalmin_waso_estimate_am`, read when written as hours:minutes).
-- **So the gap is not a pure reporting error.** The two numbers cover different time windows; the figure's subtitle says so. The mismatch is informative, not something to fix.
-- **Same construction as F29.** `bias = |objective − subjective|`, records with both values, x axis 0–200 min, dashed references at 15 and 60 min.
+- **The two values.** `num_waso_estimate_am` (number of night awakenings, not counting the final awakening) and `duration_totalmin_waso_estimate_am_mincalc_used` (WASO in minutes as used for total sleep time: 0 when the item was skipped after 0 awakenings, missing when WASO was missing or untrusted).
+- **Who is included.** Nights with both values and a count of 0 or more.
+- **Minutes per awakening** is WASO divided by the number of awakenings, on nights with at least one awakening; the subtitle prints its median.
+- **The two counts in the subtitle.** Nights with 0 awakenings and WASO above 0; nights with 1 or more awakenings and WASO = 0.
 
 </details>
 
 **FAQ**
 
 <details>
-<summary>Why compare two different things?</summary>
+<summary>Why not compare WASO with a timestamp-based value?</summary>
 
-The pipeline has no direct second measure of night wakefulness, so the closest timestamp-based quantity available is the time between final awakening and getting up. The figure is explicit that the windows differ; it is an agreement check, not a validation.
-
-</details>
-
-<details>
-<summary>Does a large gap here mean the diary is wrong?</summary>
-
-No. A participant can be awake for long stretches at night and still get up quickly, or wake once and linger in bed. Both give a large gap without any error in either number.
+The diary has no second measure of night waking. The only nearby timestamp span, from the final awakening to getting up, is time spent in bed after the night, not WASO. The two items shown here are both about night waking, so they can be read against each other.
 
 </details>
 
 <details>
-<summary>Why is N different from F29?</summary>
+<summary>Why a square-root scale?</summary>
 
-Both figures read the self-report the same way: only entries written as hours:minutes (`H:MM` or `HH:MM`) are used, and other entries drop out. The two N differ because a record can have its SOL answer in that form and its WASO answer not (or the other way round), and because each figure needs a different pair of corrected times. Each subtitle gives its N.
+Most nights have short WASO and a few have long; the square-root scale keeps both readable and still shows 0.
 
 </details>
 
 **Paper caption**
 
-> **Figure 10.** Histogram of the absolute difference between the time from final awakening to getting up (get-up − awake, from the corrected timestamps) and the participant's self-reported nighttime wakefulness (WASO), in minutes. The two cover different time windows.
+> **Figure 10.** Self-reported wake after sleep onset (WASO, minutes, square-root scale) by self-reported number of night awakenings. Boxes show median and interquartile range; dots are nights. Nights with no awakening have WASO 0 because the diary skips the WASO item after "0 awakenings".
 
 <a id="f31-substance-use-availability"></a>
 
 #### F31 · Substance Use Availability
 
-**File** `research_ready/F31.png` — generated at `sleep_visualization.R:2813`
+**File** `research_ready/F31.png` — generated at `sleep_visualization.R:2810`
 
 **Paper use** Supplement, Figure S15
 
@@ -1951,7 +1937,7 @@ The smallest and largest reported values. A very large maximum suggests a units 
 
 #### F32 · Substance Use Value Distribution
 
-**File** `research_ready/F32.png` — generated at `sleep_visualization.R:2916`
+**File** `research_ready/F32.png` — generated at `sleep_visualization.R:2913`
 
 **Paper use** Supplement, Figure S16
 
@@ -2002,7 +1988,7 @@ It is a candidate. A very large value often means a units mix-up (drinks versus 
 
 #### F33 · Caffeine Consumption
 
-**File** `research_ready/F33.png` — generated at `sleep_visualization.R:2990`
+**File** `research_ready/F33.png` — generated at `sleep_visualization.R:2987`
 
 **Paper use** Supplement, Figure S17
 
@@ -2060,7 +2046,7 @@ Anything very large, such as 10 or more cups. It usually means cans or servings 
 
 #### F34 · Alcohol Consumption
 
-**File** `research_ready/F34.png` — generated at `sleep_visualization.R:3025`
+**File** `research_ready/F34.png` — generated at `sleep_visualization.R:3022`
 
 **Paper use** Supplement, Figure S18
 
@@ -2111,7 +2097,7 @@ A fixed amount of alcohol used as a unit, so beer, wine and spirits can be compa
 
 #### F35 · Sleep Regularity — Weekday vs Weekend
 
-**File** `research_ready/F35.png` — generated at `sleep_visualization.R:3089`
+**File** `research_ready/F35.png` — generated at `sleep_visualization.R:3086`
 
 **Paper use** Results, Figure 11
 
@@ -2167,61 +2153,55 @@ A small shift — up to about one hour later at the weekend — is the usual pat
 
 > **Figure 11.** Violin plots with boxplots of bedtime and get-up clock hours, split by day type (weekday, Monday–Friday; weekend, Saturday–Sunday, derived from the corrected bedtime date). A modest (≤ 1 h) weekend delay is expected; a large shift indicates social jetlag.
 
-<a id="f36-sleep-composition--tib-breakdown"></a>
+<a id="f36-time-in-bed-in-five-parts"></a>
 
-#### F36 · Sleep Composition — TIB Breakdown
+#### F36 · Time in Bed in Five Parts
 
-**File** `research_ready/F36.png` — generated at `sleep_visualization.R:3142`
+**File** `research_ready/F36.png` — generated at `sleep_visualization.R:3147`
 
 **Paper use** Results, Figure 12
 
-**What each part means** Stacked bar of Time in Bed composition; the figure subtitle defines every abbreviation: TIB = TST (Total Sleep Time — actually asleep) + SOL (Sleep Onset Latency — falling asleep) + WASO (Wake After Sleep Onset — awake in the night), as proportions.
+**What each part means** One bar for the average night, split into the five parts of time in bed (Carney et al., 2012): in bed before trying to sleep, SOL, total sleep time (TST), WASO, and awake in bed after the final awakening. The legend gives each part in minutes and as a share of time in bed; the subtitle gives the number of nights and the mean time in bed.
 
-**Healthy look** TST is the biggest block (about 80–90% of time in bed); SOL and WASO are small segments.
+**Healthy look** TST is the largest part (about 80–90%); the other four are small.
 
-**Anomaly →** SOL or WASO taking more than 30% of time in bed means heavy fragmentation or very long onset latency; a negative leftover would mean a duration arithmetic bug.
+**Anomaly →** A large first part (in bed before trying to sleep) means participants spend long in bed before trying to sleep, which is not SOL. A large last part means long lingering in bed after waking. Neither is an error by itself.
 
 <details>
 <summary><strong>Precise rules</strong></summary>
 
-- **What the bar is.** The average share of time in bed spent in each of three parts: total sleep time (TST), sleep onset latency (SOL) and wake after sleep onset (WASO). For each record the three parts are divided by their sum, and those shares are then averaged over records.
-- **The identity.** `TIB = TST + SOL + WASO`, so the three segments fill the whole bar with no leftover; any tiny gap is rounding.
-- **Who is included.** Records with all three values and a TST above 0; the subtitle gives the number.
+- **The five parts.** `time_sleep_corrected − time_bed_corrected`; the self-reported SOL (`duration_totalmin_sol_estimate_am_mincalc_for_review`); `self_diffcalc_totalsleeptime_minutes`; the WASO used for TST (`duration_totalmin_waso_estimate_am_mincalc_used`); `time_getup_corrected − time_awake_corrected`.
+- **The identity.** TST is the sleep period (try-sleep time + SOL to the final awakening) minus WASO, so the five parts add up to time in bed (`time_getup_corrected − time_bed_corrected`) on every night. The subtitle reports on how many nights they do (within 1 minute).
+- **Who is included.** Nights with all five parts, none negative, TST above 0 and time in bed above 0.
+- **The average.** Each part is averaged over nights in minutes; the shares are those averages divided by their sum.
 
 </details>
 
 **FAQ**
 
 <details>
-<summary>Is this the average of the pooled minutes or the average of per-record shares?</summary>
+<summary>Why is the first part not called SOL?</summary>
 
-The average of per-record shares: each record counts equally, whatever its length. A pooled version (total minutes of each part over all records) would give longer nights more weight and could differ slightly.
-
-</details>
-
-<details>
-<summary>Why are SOL and WASO so small?</summary>
-
-In most nights falling asleep and night waking take little of the time in bed, so TST dominates. A large SOL or WASO segment means fragmentation or a slow onset for those records.
+The diary's sleep item asks when the participant *tried* to go to sleep. The time between getting into bed and trying to sleep is spent awake doing something else; SOL starts after it.
 
 </details>
 
 <details>
 <summary>Why a single bar instead of a pie?</summary>
 
-A bar makes it easy to compare the segments side by side, and small slices stay readable, which a pie would crowd.
+A bar keeps the small parts readable and in the order they happen during the night.
 
 </details>
 
 **Paper caption**
 
-> **Figure 12.** Stacked bars decomposing time in bed (TIB) into its components: total sleep time (TST), sleep onset latency (SOL), and wake after sleep onset (WASO), with TIB = TST + SOL + WASO by construction. Healthy composition places TST at 80–90% of TIB.
+> **Figure 12.** Mean time in bed per night split into five parts (Carney et al., 2012): time in bed before trying to sleep, self-reported sleep onset latency (SOL), total sleep time (TST), self-reported wake after sleep onset (WASO), and time in bed after the final awakening. The parts add up to time in bed.
 
 <a id="f37-sleep-metrics-correlation-matrix"></a>
 
 #### F37 · Sleep Metrics Correlation Matrix
 
-**File** `research_ready/F37.png` — generated at `sleep_visualization.R:3171`
+**File** `research_ready/F37.png` — generated at `sleep_visualization.R:3179`
 
 **Paper use** Results, Figure 13
 
