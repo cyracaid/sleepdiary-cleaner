@@ -32,31 +32,38 @@ dir.create(scratch, showWarnings = FALSE)
 [中文版 →](workflow-zh.html)
 
 This page runs the whole of sleepcleanr from raw diary to review verdict, and
-every code chunk is evaluated when the page is built. It uses only the
-synthetic diary that ships with the package, so you can run each chunk yourself
-and see the same output. No real participant data is involved.
+every code chunk is evaluated when the page is built. It uses only a synthetic
+diary that ships with the package, so you can run each chunk yourself and see
+the same output. No real participant data is involved.
 
 The steps are:
 
 1. look at the data and the configuration,
 2. check that the columns map onto what the pipeline expects,
 3. run the cleaning chain and read what it did,
-4. see what the rules flag when a diary contains a time error,
+4. see which of the injected mistakes the rules flag, correct or miss,
 5. read the sleep metrics and check the thresholds against the diary itself,
 6. run the full pipeline and read its review verdict and audit trail.
 
 ## 1. The data and the configuration
 
 The synthetic diary has one row per participant and night and the same columns
-as a real study diary. It contains few detectable errors, which is why section 4
-adds some.
+as a real study diary. It was built so that the rules have something to find:
+32 mistakes were injected into 280 nights, and a second file lists exactly
+which night got which mistake. (The package's other synthetic diary,
+`synthetic_sleep_data.rds`, records the awake and get-up times as the same
+value, so nearly every night is an allowed equal-time night and nothing is
+detectable in it.)
 
 ```{r data}
 cfg <- load_config(system.file("extdata", "synthetic_config.yaml",
                                package = "sleepcleanr"))
-raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds",
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data_demo.rds",
                            package = "sleepcleanr"))
+truth <- utils::read.csv(system.file("extdata", "synthetic_sleep_data_demo_truth.csv",
+                                     package = "sleepcleanr"))
 dim(raw)
+table(truth$error_type)
 head(raw[, c("pid", "day_num", "time_bed_am_hhmm", "time_bed_am_ampm",
              "time_sleep_am_hhmm", "time_awake_am_hhmm", "time_getup_am_hhmm")])
 ```
@@ -120,33 +127,47 @@ cleaned <- as.data.frame(diary)
 table(cleaned$data_category)
 ```
 
-Most nights in this small set are `equal_time_ok`: a diary time that equals
-the next one (for example waking and getting up at the same time) is allowed,
-not an error. `skipped_na` rows have too few times to be judged.
+Most nights are `clean`. `error` and `unusual` nights are the ones a person
+should look at. `equal_time_ok` nights have two consecutive times that are the
+same (for example no minutes between getting into bed and falling asleep),
+which is allowed, and `skipped_na` nights have too few times to judge.
 
-## 4. What a time error looks like
+## 4. What the rules found
 
-A diary with no mistakes would show you nothing, so this section adds three.
-It takes three nights where the participant wrote the bed time as PM and
-changes it to AM, the kind of slip a self-filled diary is prone to. The raw
-object is not modified; the change is made on a copy.
+Because the mistakes were injected, we can check each one against what the
+rules did with it. This joins the list of injected mistakes to the cleaned
+data:
 
-```{r inject}
-broken <- raw
-rows <- which(broken$time_bed_am_ampm == "PM")[1:3]
-broken$time_bed_am_ampm[rows] <- "AM"
-
-diary2 <- quiet(in_dir(scratch, run_cleaning_chain(broken, cfg = cfg, verbose = FALSE)))
-cleaned2 <- as.data.frame(diary2)
-table(cleaned2$data_category)
-cleaned2[rows, c("pid", "day_num", "data_category", "bed_sleep_diff_h")]
+```{r found}
+key <- function(d) paste(d$pid, d$day_num)
+i <- match(key(truth), key(cleaned))
+truth$category <- cleaned$data_category[i]
+truth$fixed_by <- cleaned$correction_type[i]
+table(truth$error_type, truth$category)
 ```
 
-The three nights are now `error`: the bed time came out about 11.6 hours
-*after* the sleep time, which the rules read as an out-of-order night. The
-chain flags them; it does not decide what the true time was. That decision is
-the human-in-the-loop step. In a real run the pipeline writes the flagged
-nights to review worksheets, and a person writes the correction into a file
+Three things happen to an injected mistake:
+
+* **Flagged.** A bed time written as PM instead of AM puts the bed time about
+  12 hours after the sleep time. All of these nights are `error`. A wake time
+  with the wrong AM/PM, or a night that ends two hours after it began, is
+  `unusual`. The chain flags them; it does not decide what the true time was.
+* **Corrected automatically.** When the awake and get-up times are swapped, the
+  automatic step puts them back:
+
+```{r auto-fix}
+table(truth$fixed_by[truth$error_type == "awake_getup_swapped"], useNA = "ifany")
+```
+
+* **Not flagged here.** A very long reported sleep-onset latency is not a
+  timestamp problem, so the chain leaves it as `clean`; the full pipeline in
+  section 6 picks it up with its metric checks. The five wrong AM/PM entries on
+  the sleep time are not flagged at all, here or in the full pipeline. That is a
+  limit of the rules worth knowing, and it is why the list of injected mistakes
+  is worth keeping.
+
+The flagged nights are what a person reviews. In a real run the pipeline writes
+them to review worksheets, and the person writes the correction into a file
 whose columns look like this:
 
 ```{r stub}
@@ -188,13 +209,23 @@ actigraphy.
 The chain covers the parts that are data in, data out. `run_pipeline()` adds
 loading, the review worksheets, the automatic detection step, the
 cross-participant check, the figures and the delivered datasets.
-`run_synthetic_demo()` runs it on the bundled data in a directory you choose
-(it takes about 20 seconds):
+Point the configuration at the demo diary, switch off the human-review files
+(none exist here), and run it in a directory you choose. It takes about 20
+seconds:
 
 ```{r pipeline}
 proj <- file.path(scratch, "project")
 dir.create(proj, showWarnings = FALSE)
-ok <- quiet(run_synthetic_demo(project_dir = proj, verbose = FALSE))
+
+cfg$data$files$main  <- system.file("extdata", "synthetic_sleep_data_demo.rds",
+                                    package = "sleepcleanr")
+cfg$data$files$extra <- system.file("extdata", "synthetic_ema_data.csv",
+                                    package = "sleepcleanr")
+for (f in c("manual_error", "manual_unusual", "manual_nap_exercise",
+            "manual_metric_duration", "manual_metric_accept", "second_review")) {
+  cfg$data$files[[f]] <- NULL
+}
+ok <- quiet(run_pipeline(config = cfg, project_dir = proj, verbose = FALSE))
 head(list.files(file.path(proj, "output")), 10)
 ```
 
@@ -209,10 +240,20 @@ dim(res$corrected_ema_data)
 
 `review_verdict()` answers the question a reviewer asks first: is the human
 review finished? It counts the records still needing review against the limit
-in the configuration:
+in the configuration. Here it is not finished, because the flagged nights have
+not been reviewed and no corrections were supplied:
 
 ```{r verdict}
 review_verdict()
+```
+
+How many of the 32 injected mistakes end up in front of a reviewer? The
+pipeline's own review flag answers that:
+
+```{r reviewed}
+w <- res$review_output$data_with_flags
+truth$needs_review <- w$needs_review_flag[match(key(truth), key(w))]
+table(truth$error_type, truth$needs_review)
 ```
 
 The step ledger records, after every step, how many nights fall in each
@@ -221,8 +262,8 @@ the data and in what order:
 
 ```{r ledger}
 ledger <- get_step_ledger_wide("data_category")
-ledger[!is.na(ledger$skipped_na), c("step_id", "label", "clean", "equal_time_ok",
-                                    "error", "skipped_na")]
+ledger[!is.na(ledger$skipped_na), c("step_id", "label", "clean", "unusual",
+                                    "equal_time_ok", "error", "skipped_na")]
 ```
 
 The workflow figure summarises the same run for a methods section. It is also
