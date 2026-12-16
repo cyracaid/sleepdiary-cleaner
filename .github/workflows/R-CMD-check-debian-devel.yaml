@@ -17,6 +17,9 @@ jobs:
     env:
       _R_CHECK_CRAN_INCOMING_: false
       _R_CHECK_FORCE_SUGGESTS_: false
+      # The repo's .Rprofile activates renv, which would send install.packages()
+      # into the project library; this job installs into the system library.
+      RENV_CONFIG_AUTOLOADER_ENABLED: false
     steps:
       - uses: actions/checkout@v4.2.2
 
@@ -26,7 +29,7 @@ jobs:
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq pandoc \
             libpng-dev libjpeg-dev libtiff-dev libfontconfig1-dev \
             libfreetype-dev libharfbuzz-dev libfribidi-dev libcurl4-openssl-dev \
-            libssl-dev libxml2-dev libmagick++-dev
+            libssl-dev libxml2-dev libmagick++-dev libuv1-dev
 
       - name: R and OS versions
         run: |
