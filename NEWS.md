@@ -7,6 +7,11 @@
 
 
 ## Fixed
+* The Step 6 recheck after manual corrections (`recalculate_and_mark_errors()`) now classifies with the same rule as the Step 5 worksheets and `eval_data_category()`: a sleep time equal to the awake time is `error` (`sleep_awake_equal_error`), not `unusual`; equal bed/sleep or awake/get-up times in an otherwise ordered night are `equal_time_ok` before the 7 h and 24 h gap checks; equal times are matched within 0.01 h; `error_type` follows the Step 5 priority order and `multiple_errors` is gone. Before, a record could be on the error worksheet yet ship as `unusual`, or the other way round. The final `data_category` can change for these records.
+* A manual instruction aimed at a time that is missing in the data is no longer skipped in silence. A full date and time (`YYYY-MM-DD HH:MM`) now fills it; any other value (`HH:MM`, `Same day ...`, `Plus/Minus 12 hours`) has no date to anchor on, is listed in `manual_corrections_not_applied.csv` with the reason, and its record is `needs_review`. Before, the row could count as incorporated while the time was still missing.
+* `manual_error_correction_updated.csv` marks `manually_corrected` by the (pid, day_num) pair. It used to mark every corrected pid on every corrected day, so rows that were never applied showed `TRUE`.
+* `handle_missing()` puts `derived_na` on rows whose timestamps are all present but whose metric is missing, as documented. It used to put it on rows with partly missing timestamps (overwriting `partial_timestamps_na`) and never on the documented case.
+* `figure_pipeline_workflow()`: the "Final Clean" box no longer subtracts error and unusual records twice. With uncorrected error or unusual records it showed too few clean records, or a negative number.
 * In Dataset B (`cleaned_data_prepostcorrection`), `sleeponset_postcorrection` is again the corrected try-to-sleep time, the same quantity as `sleeponset_precorrection`. With the TST change above it had become the calculated sleep onset (try-to-sleep time plus SOL), so the before and after columns differed by the SOL on rows that were not corrected. The calculated onset stays in Dataset A as `sleeponset_selfreport_ts`. Only the column dictionary changed; column names and order are the same.
 
 ## Removed

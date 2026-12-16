@@ -92,17 +92,13 @@ handle_missing <- function(data,
     data$missing_reason <- NA_character_
   }
 
-  # Derived-metric NA (timestamps present, but computation produced NA)
+  # Derived-metric NA (timestamps present, but computation produced NA).
+  # Only rows without a timestamp reason qualify: a row with missing
+  # timestamps keeps all_timestamps_na / partial_timestamps_na.
   if (length(metric_cols) > 0) {
-    ts_present <- if (n_timestamp_cols > 0) {
-      data$missing_reason == "all_timestamps_na" | is.na(data$missing_reason)
-    } else {
-      rep(TRUE, nrow(data))
-    }
     for (col in metric_cols) {
       if (col %in% names(data)) {
-        derived_na_idx <- is.na(data[[col]]) & !is.na(data$missing_reason) &
-                          data$missing_reason != "all_timestamps_na"
+        derived_na_idx <- is.na(data[[col]]) & is.na(data$missing_reason)
         if (any(derived_na_idx)) {
           data$missing_reason[derived_na_idx] <- "derived_na"
         }

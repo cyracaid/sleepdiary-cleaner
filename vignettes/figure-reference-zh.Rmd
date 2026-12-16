@@ -752,7 +752,7 @@ MISREPAIRED。自动修错比不动这条记录更糟，因为它悄悄改了数
 
 **论文用途** Supplement，图 S9
 
-**每部分是什么意思** 按月份的堆叠柱状图，统计在 Step 5/6 得到时间分类的记录：一个 `error_type`（`order_error`、`bed_sleep_diff_error`、`awake_getup_diff_error`、`sleep_awake_24h_error`、`multiple_errors`），没有的话看 `unusual_type`（`bed_sleep_suspicious`、`sleep_awake_suspicious`、`awake_getup_suspicious`、`multiple_suspicious`）。只画本次运行里出现的类型。之所以按月统计，是因为这类记录总共只有几十条；逐日的面积图会在孤立的日期之间画出倾斜的色块，容易误导。
+**每部分是什么意思** 按月份的堆叠柱状图，统计在 Step 5/6 得到时间分类的记录：一个 `error_type`（`sleep_awake_equal_error`、`order_error`、`bed_sleep_diff_error`、`awake_getup_diff_error`、`sleep_awake_24h_error`），没有的话看 `unusual_type`（`bed_sleep_suspicious`、`sleep_awake_suspicious`、`awake_getup_suspicious`、`multiple_suspicious`）。只画本次运行里出现的类型。之所以按月统计，是因为这类记录总共只有几十条；逐日的面积图会在孤立的日期之间画出倾斜的色块，容易误导。
 
 **健康外观** 计数很小，分散在整个研究期，没有哪个月一家独大——这类少见模式只是偶尔出现，并不集中在某一段时间。
 

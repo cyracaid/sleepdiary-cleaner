@@ -800,7 +800,7 @@ When no flagged record has a usable sleep duration; the top of the figure index 
 
 **Paper use** Supplement, Figure S9
 
-**What each part means** Stacked columns, one per month, counting records that carry a temporal classification from Step 5/6: an `error_type` (`order_error`, `bed_sleep_diff_error`, `awake_getup_diff_error`, `sleep_awake_24h_error`, `multiple_errors`) or, failing that, an `unusual_type` (`bed_sleep_suspicious`, `sleep_awake_suspicious`, `awake_getup_suspicious`, `multiple_suspicious`). Only the types present in the run are drawn. Counted per month because there are only a few dozen such records in total; a per-day area chart would draw slanted blocks between isolated dates.
+**What each part means** Stacked columns, one per month, counting records that carry a temporal classification from Step 5/6: an `error_type` (`sleep_awake_equal_error`, `order_error`, `bed_sleep_diff_error`, `awake_getup_diff_error`, `sleep_awake_24h_error`) or, failing that, an `unusual_type` (`bed_sleep_suspicious`, `sleep_awake_suspicious`, `awake_getup_suspicious`, `multiple_suspicious`). Only the types present in the run are drawn. Counted per month because there are only a few dozen such records in total; a per-day area chart would draw slanted blocks between isolated dates.
 
 **Healthy look** Small counts spread across the study period, with no single month dominating — the unusual patterns are occasional, not tied to one period.
 

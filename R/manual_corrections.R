@@ -32,8 +32,17 @@ utils::globalVariables(c(
 
 apply_time_instruction_case3 <- function(current_time, instruction) {
   
-  if (is.na(current_time) || is.na(instruction) || instruction == "") {
+  if (is.na(instruction) || instruction == "") {
     return(current_time)
+  }
+
+  # A missing time has no date to anchor "Same day", HH:MM or +/-12 h on; only
+  # a full date and time can fill it. Rows that give anything else for a
+  # missing time are reported by manual_missing_time_problems().
+  if (is.na(current_time)) {
+    if (!manual_value_is_datetime(instruction)) return(current_time)
+    parsed <- ymd_hms(instruction, tz = tz(current_time), truncated = 1, quiet = TRUE)
+    return(if (is.na(parsed)) current_time else parsed)
   }
   
   if (is.character(current_time)) {
@@ -76,6 +85,67 @@ apply_time_instruction_case3 <- function(current_time, instruction) {
   }
   
   return(current_time)
+}
+
+# TRUE when the instruction is a full date and time ("YYYY-MM-DD HH:MM[:SS]"),
+# the only form that can fill a missing time. Same pattern as Type 5 above.
+manual_value_is_datetime <- function(instruction) {
+  !is.na(instruction) &&
+    str_detect(instruction, "^\\d{4}-\\d{2}-\\d{2}[ T]\\d{1,2}:\\d{2}(:\\d{2})?$")
+}
+
+# Column/value instructions aimed at a time that is missing in the data and
+# not given as a full date and time: the engine cannot apply them, so they are
+# reported (same columns as manual_instruction_problems()). Read from the data
+# as it is before any manual instruction runs.
+manual_missing_time_problems <- function(ema_data, corrections_df, manual_unusual_df = NULL) {
+  out <- list()
+  get <- function(corr, nm) if (nm %in% names(corr)) as.character(corr[[nm]]) else NA_character_
+  blank <- function(x) is.na(x) || trimws(x) == ""
+  check_pairs <- function(file, corr, pairs) {
+    idx <- which(as.character(ema_data$pid) == get(corr, "pid") &
+                   as.character(ema_data$day_num) == get(corr, "day_num"))
+    if (length(idx) == 0) return(invisible())
+    for (pr in pairs) {
+      cc <- get(corr, pr[1]); vv <- get(corr, pr[2])
+      if (blank(cc) || blank(vv) || manual_value_is_datetime(vv)) next
+      for (col in parse_columns(cc)) {
+        target <- corrected_to_manual_col(col)
+        if (is.na(target) || !target %in% names(ema_data)) next
+        if (!is.na(ema_data[[target]][idx[1]])) next
+        out[[length(out) + 1L]] <<- data.frame(
+          file = file, pid = get(corr, "pid"), day_num = get(corr, "day_num"),
+          row_id = get(corr, "row_id"), field = pr[2], value = vv,
+          problem = sprintf("%s is missing in the data; to fill it write the full date and time (YYYY-MM-DD HH:MM)", col),
+          stringsAsFactors = FALSE)
+      }
+    }
+  }
+  if (!is.null(corrections_df) && nrow(corrections_df) > 0) {
+    for (i in seq_len(nrow(corrections_df))) {
+      corr <- corrections_df[i, , drop = FALSE]
+      if (!blank(get(corr, "column_to_correct")) && !blank(get(corr, "correct_value")))
+        check_pairs("manual_error_corrections", corr,
+                    list(c("column_to_correct", "correct_value"),
+                         c("column_to_correct_2", "correct_value_2")))
+    }
+  }
+  if (!is.null(manual_unusual_df) && nrow(manual_unusual_df) > 0 &&
+      "problem_humanidentified" %in% names(manual_unusual_df)) {
+    mu <- manual_unusual_df[!is.na(manual_unusual_df$problem_humanidentified) &
+                              str_detect(tolower(manual_unusual_df$problem_humanidentified), "manual unusual"), ,
+                            drop = FALSE]
+    for (i in seq_len(nrow(mu))) {
+      check_pairs("manual_unusual_corrections", mu[i, , drop = FALSE],
+                  list(c("column_to_adjust", "correction_value"),
+                       c("column_to_adjust_2", "correction_value_2")))
+    }
+  }
+  if (length(out) == 0)
+    return(data.frame(file = character(0), pid = character(0), day_num = character(0),
+                      row_id = character(0), field = character(0), value = character(0),
+                      problem = character(0), stringsAsFactors = FALSE))
+  do.call(rbind, out)
 }
 
 # ============================================
@@ -609,7 +679,7 @@ process_manual_unusual_correction <- function(data, correction,
       if (is.na(target_col) || !target_col %in% names(data)) next
       
       current_time <- data[[target_col]][row_idx]
-      if (is.na(current_time)) next
+      if (is.na(current_time) && !manual_value_is_datetime(correction_value)) next
       
       corrected_time <- apply_time_instruction_case3(current_time, correction_value)
       
@@ -633,7 +703,7 @@ process_manual_unusual_correction <- function(data, correction,
       if (is.na(target_col) || !target_col %in% names(data)) next
 
       current_time <- data[[target_col]][row_idx]
-      if (is.na(current_time)) next
+      if (is.na(current_time) && !manual_value_is_datetime(correction_value_2)) next
       corrected_time <- apply_time_instruction_case3(current_time, correction_value_2)
       if (!identical(current_time, corrected_time)) {
         data[[target_col]][row_idx] <- corrected_time
@@ -716,7 +786,7 @@ process_case3_correction <- function(data, correction,
       if (is.na(target_col) || !target_col %in% names(data)) next
       
       current_time <- data[[target_col]][row_idx]
-      if (is.na(current_time)) next
+      if (is.na(current_time) && !manual_value_is_datetime(correct_value)) next
       
       corrected_time <- apply_time_instruction_case3(current_time, correct_value)
       
@@ -740,7 +810,7 @@ process_case3_correction <- function(data, correction,
       if (is.na(target_col) || !target_col %in% names(data)) next
       
       current_time <- data[[target_col]][row_idx]
-      if (is.na(current_time)) next
+      if (is.na(current_time) && !manual_value_is_datetime(correct_value_2)) next
       
       corrected_time <- apply_time_instruction_case3(current_time, correct_value_2)
       
@@ -878,63 +948,55 @@ recalculate_and_mark_errors <- function(data,
       reasonable_temporal_order = order_correct,
       reasonable_sleep_latency = ifelse(!has_na, abs(bed_sleep_diff_h) <= thr$bed_sleep_error, NA),
       reasonable_time_in_bed_after_waking = ifelse(!has_na, abs(awake_getup_diff_h) <= thr$awake_getup_error, NA),
-      reasonable_sleep_duration = ifelse(!has_na, abs(sleep_awake_diff_h) <= thr$sleep_awake_error, NA),
-      
-      bed_sleep_equal = ifelse(!has_na, bed_sleep_diff_h == 0, NA),
-      awake_getup_equal = ifelse(!has_na, awake_getup_diff_h == 0, NA),
-      
-      is_error = case_when(
-        has_na ~ FALSE,
-        !has_na & !(order_correct & reasonable_sleep_latency & 
-                      reasonable_time_in_bed_after_waking & reasonable_sleep_duration) ~ TRUE,
-        TRUE ~ FALSE
-      ),
-      
-      sleep_awake_suspicious = ifelse(!has_na, sleep_awake_diff_h < thr$sleep_awake_min | sleep_awake_diff_h > thr$sleep_awake_max, NA),
-      bed_sleep_suspicious = ifelse(!has_na, bed_sleep_diff_h > thr$bed_sleep_unusual, NA),
-      awake_getup_suspicious = ifelse(!has_na, awake_getup_diff_h > thr$awake_getup_unusual, NA),
-      
-      is_unusual = case_when(
-        has_na ~ FALSE,
-        !has_na & (sleep_awake_suspicious | bed_sleep_suspicious | awake_getup_suspicious) & 
-          !is_error & !(bed_sleep_equal | awake_getup_equal) ~ TRUE,
-        TRUE ~ FALSE
-      ),
-      
-      data_category = case_when(
-        has_na ~ "skipped_na",
-        !has_na & is_error ~ "error",
-        !has_na & order_correct & (bed_sleep_equal | awake_getup_equal) ~ "equal_time_ok",
-        !has_na & is_unusual ~ "unusual",
-        !has_na ~ "clean",
-        TRUE ~ "unknown"
-      ),
-      
-      error_type = case_when(
-        !is_error ~ NA_character_,
-        !reasonable_temporal_order ~ "order_error",
-        !reasonable_sleep_latency ~ "bed_sleep_diff_error",
-        !reasonable_time_in_bed_after_waking ~ "awake_getup_diff_error",
-        !reasonable_sleep_duration ~ "sleep_awake_24h_error",
-        TRUE ~ "multiple_errors"
-      ),
-      
-      unusual_type = case_when(
-        !is_unusual ~ NA_character_,
-        sleep_awake_suspicious ~ "sleep_awake_suspicious",
-        bed_sleep_suspicious ~ "bed_sleep_suspicious",
-        awake_getup_suspicious ~ "awake_getup_suspicious",
-        TRUE ~ "multiple_suspicious"
-      ),
-      
-      equal_time_type = case_when(
-        bed_sleep_equal & awake_getup_equal ~ "both_equal",
-        bed_sleep_equal ~ "bed_sleep_equal",
-        awake_getup_equal ~ "awake_getup_equal",
-        TRUE ~ NA_character_
-      )
+      reasonable_sleep_duration = ifelse(!has_na, abs(sleep_awake_diff_h) <= thr$sleep_awake_error, NA)
     )
-  
+
+  # Same rule, priority order and 0.01 h equal-time tolerance as the Step 5
+  # classifier (generate_correction_files.R) and eval_data_category(), so a
+  # record keeps its Step 5 category unless a correction changed its times.
+  # test-step6-recheck-same-rule.R pins the agreement.
+  ok <- !data$has_na
+  bs <- data$bed_sleep_diff_h; sa <- data$sleep_awake_diff_h; ag <- data$awake_getup_diff_h
+  order_ok   <- ok & data$order_correct %in% TRUE
+  bs_eq      <- ok & abs(bs) < 0.01
+  ag_eq      <- ok & abs(ag) < 0.01
+  equal_time <- (bs_eq | ag_eq) & order_ok
+  sa_eq_err  <- ok & abs(sa) < 0.01
+  order_err  <- ok & !order_ok & !sa_eq_err
+  bs_err     <- ok & abs(bs) > thr$bed_sleep_error & !order_err & !equal_time & !sa_eq_err
+  ag_err     <- ok & abs(ag) > thr$awake_getup_error & !order_err & !bs_err & !equal_time & !sa_eq_err
+  sa24_err   <- ok & abs(sa) > thr$sleep_awake_error & !order_err & !bs_err & !ag_err &
+    !equal_time & !sa_eq_err
+  is_error   <- sa_eq_err | order_err | bs_err | ag_err | sa24_err
+  sa_susp    <- ok & (sa < thr$sleep_awake_min | sa > thr$sleep_awake_max)
+  bs_susp    <- ok & bs > thr$bed_sleep_unusual
+  ag_susp    <- ok & ag > thr$awake_getup_unusual
+  is_unusual <- (sa_susp | bs_susp | ag_susp) & !is_error & !equal_time
+
+  data$bed_sleep_equal        <- ifelse(ok, bs_eq, NA)
+  data$awake_getup_equal      <- ifelse(ok, ag_eq, NA)
+  data$is_error               <- is_error
+  data$sleep_awake_suspicious <- ifelse(ok, sa_susp, NA)
+  data$bed_sleep_suspicious   <- ifelse(ok, bs_susp, NA)
+  data$awake_getup_suspicious <- ifelse(ok, ag_susp, NA)
+  data$is_unusual             <- is_unusual
+  data$data_category <- ifelse(!ok, "skipped_na",
+                        ifelse(is_error, "error",
+                        ifelse(equal_time, "equal_time_ok",
+                        ifelse(is_unusual, "unusual", "clean"))))
+  data$error_type <- ifelse(sa_eq_err, "sleep_awake_equal_error",
+                     ifelse(order_err, "order_error",
+                     ifelse(bs_err, "bed_sleep_diff_error",
+                     ifelse(ag_err, "awake_getup_diff_error",
+                     ifelse(sa24_err, "sleep_awake_24h_error", NA_character_)))))
+  data$unusual_type <- ifelse(!is_unusual, NA_character_,
+                       ifelse(sa_susp + bs_susp + ag_susp >= 2, "multiple_suspicious",
+                       ifelse(sa_susp, "sleep_awake_suspicious",
+                       ifelse(bs_susp, "bed_sleep_suspicious", "awake_getup_suspicious"))))
+  data$equal_time_type <- ifelse(bs_eq & ag_eq, "both_equal",
+                          ifelse(bs_eq, "bed_sleep_equal",
+                          ifelse(ag_eq, "awake_getup_equal", NA_character_)))
+
   return(data)
 }
 
@@ -1337,6 +1399,9 @@ apply_manual_corrections_and_recalculate <- function(ema_data, corrections_df, m
   # ============================================
   # Step 2: Process Manual unusual records
   # ============================================
+  # Instructions aimed at a missing time, read before any instruction runs.
+  missing_time_problems <- manual_missing_time_problems(ema_data, corrections_df, manual_unusual_df)
+
   cat("\n2. Processing Manual unusual records...\n")
   
   if (!is.null(manual_unusual_df) && nrow(manual_unusual_df) > 0) {
@@ -1405,7 +1470,8 @@ apply_manual_corrections_and_recalculate <- function(ema_data, corrections_df, m
                 i, corr$pid, corr$day_num))
   }
   
-  problems <- manual_instruction_problems(corrections_df, manual_unusual_df)
+  problems <- rbind(manual_instruction_problems(corrections_df, manual_unusual_df),
+                    missing_time_problems)
   # Bridge: problems the engine cannot read also reach
   # output/manual_corrections_not_applied.csv (the 1.6.2 contract; the
   # duration applier is the single writer of that file and merges this state).
@@ -1471,22 +1537,13 @@ apply_manual_corrections_and_recalculate <- function(ema_data, corrections_df, m
   # write-back below marks it and would otherwise read a missing column.
   if (!"manually_corrected" %in% names(corrections_df)) corrections_df$manually_corrected <- logical(nrow(corrections_df))
   
-  corrected_pids <- ema_data %>% 
-    filter(manually_corrected == TRUE) %>% 
-    pull(pid) %>% unique()
-  
-  corrected_days <- ema_data %>% 
-    filter(manually_corrected == TRUE) %>% 
-    pull(day_num) %>% unique()
-  
-  for (pid_val in corrected_pids) {
-    for (day_val in corrected_days) {
-      idx <- which(corrections_df$pid == pid_val & corrections_df$day_num == day_val)
-      if (length(idx) > 0) {
-        corrections_df$manually_corrected[idx] <- TRUE
-      }
-    }
-  }
+  # Match the (pid, day_num) pair. Matching pids and days separately would
+  # mark every corrected pid on every corrected day, including rows that were
+  # never applied.
+  mc <- ema_data$manually_corrected %in% TRUE
+  applied_keys <- unique(paste(ema_data$pid[mc], ema_data$day_num[mc], sep = "|"))
+  applied_rows <- paste(corrections_df$pid, corrections_df$day_num, sep = "|") %in% applied_keys
+  corrections_df$manually_corrected[applied_rows] <- TRUE
   
   write_csv(corrections_df, "manual_error_correction_updated.csv", na = "")
   cat(sprintf("  [OK] Saved updated corrections to manual_error_correction_updated.csv\n"))

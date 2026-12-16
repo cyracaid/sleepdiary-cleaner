@@ -30,17 +30,22 @@ utils::globalVariables(c(
 
 .extract_counts <- function(df) {
   total   <- nrow(df)
-  n_auto  <- sum(!is.na(df$correction_type) &
-                   (is.na(df$manually_corrected) | df$manually_corrected == FALSE), na.rm = TRUE)
-  n_manual <- sum(df$manually_corrected == TRUE, na.rm = TRUE)
-  n_flagged <- sum(df$data_category %in% c("error", "unusual") &
-                     (is.na(df$manually_corrected) | df$manually_corrected == FALSE) &
-                     (is.na(df$correction_type) | df$correction_type == ""), na.rm = TRUE)
-  n_error   <- sum(df$data_category == "error", na.rm = TRUE)
-  n_unusual <- sum(df$data_category == "unusual", na.rm = TRUE)
-  n_equal   <- sum(df$data_category == "equal_time_ok", na.rm = TRUE)
-  n_skipped <- sum(df$data_category == "skipped_na", na.rm = TRUE)
-  n_clean   <- total - n_auto - n_manual - n_flagged - n_skipped - n_equal - n_error - n_unusual
+  # Every row falls in exactly one of: manually corrected, auto-corrected, or
+  # uncorrected; uncorrected rows split into flagged (error/unusual), skipped,
+  # equal-time and clean. n_error / n_unusual count all rows of that category
+  # (the "flagged" boxes) and are not part of the partition.
+  manual  <- df$manually_corrected %in% TRUE
+  auto    <- !manual & !is.na(df$correction_type) & df$correction_type != ""
+  rest    <- !manual & !auto
+  cat_    <- as.character(df$data_category)
+  n_auto    <- sum(auto)
+  n_manual  <- sum(manual)
+  n_flagged <- sum(rest & cat_ %in% c("error", "unusual"))
+  n_error   <- sum(cat_ %in% "error")
+  n_unusual <- sum(cat_ %in% "unusual")
+  n_equal   <- sum(rest & cat_ %in% "equal_time_ok")
+  n_skipped <- sum(rest & cat_ %in% "skipped_na")
+  n_clean   <- sum(rest) - n_flagged - n_skipped - n_equal
   list(total = total, n_auto = n_auto, n_manual = n_manual,
        n_flagged = n_flagged, n_error = n_error, n_unusual = n_unusual,
        n_equal = n_equal, n_skipped = n_skipped, n_clean = n_clean)
