@@ -1,4 +1,4 @@
-# sleepcleanr (development version)
+# sleepcleanr 1.11.0
 
 ## Changed
 * Total sleep time now follows Carney et al. (2012): TST = (get-up − try-to-sleep) − SOL − WASO − (get-up − final awakening). The diary's sleep item asks when the person *tried* to go to sleep, so `self_diffcalc_sleeponset` is now that time plus the self-reported SOL (it used to be the try-to-sleep time itself, so SOL was never subtracted and TST was too long by the SOL). The sleep period starts at this calculated onset. TST is missing when SOL is missing or untrusted, or when the get-up time is missing. `self_diffcalc_sol_minutes` keeps its name but is the bed-to-try-sleep interval, not SOL.

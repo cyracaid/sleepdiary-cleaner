@@ -19,7 +19,7 @@ timezone "US/Pacific"`, plus NOTEs). The timezone is now the canonical
 
 - Local: macOS (darwin), R 4.6.0 (2026-04-24), `R CMD check`
   - Manual (PDF) build passes (TinyTeX/TeX available locally).
-  - Test suite under `R CMD check` (2026-12-16, version 1.10.0): 1075 testthat
+  - Test suite under `R CMD check` (2026-12-17, version 1.11.0): 1076 testthat
     expectations pass, 0 fail, 9 warnings, 23 skipped. The skips are by design:
     6 are `skip_on_cran()`, and 17 need repository files that are not part of
     the installed package (`tools/`, `THRESHOLDS.md`, `config_template.yaml`,
@@ -39,7 +39,7 @@ timezone "US/Pacific"`, plus NOTEs). The timezone is now the canonical
 
 * This is a new submission.
 
-`R CMD check --as-cran` on the 1.10.0 source tarball (1.38 MB) with vignettes
+`R CMD check --as-cran` on the 1.11.0 source tarball (1.38 MB) with vignettes
 and the PDF manual built: R 4.6.0 (2026-04-24), macOS (aarch64-apple-darwin23).
 Status: 2 NOTEs. One is the expected "New submission" NOTE from
 `checking CRAN incoming feasibility`. The other is
@@ -47,7 +47,7 @@ Status: 2 NOTEs. One is the expected "New submission" NOTE from
 'tidy' doesn't look like recent enough HTML Tidy", which comes from the local
 machine's HTML Tidy, not from the package.
 
-Other platforms (1.10.0 sources, 2026-12-16):
+Other platforms (1.11.0 sources, 2026-12-16):
 
 - win-builder, R Under development (2026-12-15 r91103 ucrt): Status: 1 NOTE.
   It lists "New submission", the acronym `EMA` in the Title (ecological
