@@ -14,6 +14,14 @@ eval_flag_severity(df, cfg = NULL)
 \description{
 Prereq: Step 7 metrics. Clean (0) | Minor issues (1 flag) | Major issues (2+ flags).
 }
+\details{
+The label counts flags raised, not metrics checked. A metric that could not be
+computed raises no flag, so a record with none of the three metrics (for
+example a skipped_na night) is labelled "Clean". This is by design: "Clean"
+here means "no metric out of range", not "all metrics present and in range".
+Restrict to records with at least one finite metric before reporting the
+share of "Clean" records as a quality figure.
+}
 \examples{
 cfg <- load_config(system.file("extdata", "synthetic_config.yaml", package = "sleepcleanr"))
 raw <- readRDS(system.file("extdata", "synthetic_sleep_data.rds", package = "sleepcleanr"))

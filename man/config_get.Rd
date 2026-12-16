@@ -9,7 +9,7 @@ config_get(config, key, default = NULL)
 \arguments{
 \item{config}{List. Configuration list from \code{load_config()}.}
 
-\item{key}{Character. Dot-separated key, e.g. \code{"classification.temporal.max_sol_minutes"}.}
+\item{key}{Character. Dot-separated key, e.g. \code{"classification.metric_validation.sol.excessive_minutes"}.}
 
 \item{default}{Default value if key not found.}
 }

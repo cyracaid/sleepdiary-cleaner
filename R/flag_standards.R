@@ -88,6 +88,13 @@ eval_data_category <- function(df, cfg = NULL) {
 #' Evaluate flag_severity (computed metric flags)
 #'
 #' Prereq: Step 7 metrics. Clean (0) | Minor issues (1 flag) | Major issues (2+ flags).
+#'
+#' The label counts flags raised, not metrics checked. A metric that could not be
+#' computed raises no flag, so a record with none of the three metrics (for
+#' example a skipped_na night) is labelled "Clean". This is by design: "Clean"
+#' here means "no metric out of range", not "all metrics present and in range".
+#' Restrict to records with at least one finite metric before reporting the
+#' share of "Clean" records as a quality figure.
 #' @param df A data frame with sleep_efficiency_pct, sol_h, waso_h columns.
 #' @param cfg Pipeline configuration list.
 #' @examples
@@ -110,9 +117,10 @@ eval_flag_severity <- function(df, cfg = NULL) {
   waso_thr <- .cfg_num(cfg, "classification.flag_severity.high_waso_threshold_hours", 1.5)
 
   # Use is.finite(), not !is.na(): is.na(Inf) is FALSE, so a non-finite metric
-  # would otherwise pass the guard and be compared against the threshold.
-  # Inf < 70 is FALSE, i.e. a record whose efficiency failed to compute would be
-  # silently scored as "not poor". A non-finite metric is unknown, not clean.
+  # would otherwise pass the guard and be compared against the threshold
+  # (Inf < 70 is FALSE). A non-finite metric is never compared; it raises no
+  # flag, exactly like NA. A record with no finite metric therefore scores 0
+  # flags and is labelled "Clean" by design (see the documentation above).
   poor <- ifelse(is.finite(df$sleep_efficiency_pct), df$sleep_efficiency_pct < se_thr, FALSE)
   hsol <- ifelse(is.finite(df$sol_h),  df$sol_h  > sol_thr,  FALSE)
   hwas <- ifelse(is.finite(df$waso_h), df$waso_h > waso_thr, FALSE)

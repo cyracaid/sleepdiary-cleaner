@@ -93,6 +93,15 @@ test_that("eval_flag_severity: non-finite metrics are unknown, not clean", {
   expect_equal(s[3], "Major issues (2+ flags)")
 })
 
+test_that("eval_flag_severity: a record with no finite metric is Clean by design", {
+  # flag_severity counts flags raised; an uncomputable metric raises none.
+  # Real data has many such rows (skipped_na nights), so lock the behaviour.
+  d <- data.frame(sleep_efficiency_pct = c(NA, Inf, NaN),
+                  sol_h  = c(NA, NA, Inf),
+                  waso_h = c(NA, NaN, NA))
+  expect_identical(eval_flag_severity(d, cfg = NULL), rep("Clean", 3))
+})
+
 test_that("eval_flag_severity: config-cutoff override", {
   d <- data.frame(sleep_efficiency_pct = 80, sol_h = 0.8, waso_h = 1.4)
   cfg <- list(classification = list(flag_severity = list(

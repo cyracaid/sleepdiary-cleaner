@@ -46,7 +46,7 @@ load_config <- function(config_file = NULL) {
 #' Get a nested config value by dot-separated key
 #'
 #' @param config List. Configuration list from \code{load_config()}.
-#' @param key Character. Dot-separated key, e.g. \code{"classification.temporal.max_sol_minutes"}.
+#' @param key Character. Dot-separated key, e.g. \code{"classification.metric_validation.sol.excessive_minutes"}.
 #' @param default Default value if key not found.
 #' @return The config value, or \code{default}.
 #' @keywords internal
