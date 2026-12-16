@@ -1,5 +1,5 @@
 Package: sleepcleanr
-Title: Sleep EMA Diary Data Cleaning Pipeline
+Title: Sleep Diary Data Cleaning for Ecological Momentary Assessment
 Version: 1.11.0
 Authors@R: c(
     person(given = "Cai", family = "Dong",

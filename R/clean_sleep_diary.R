@@ -143,7 +143,7 @@ clean_sleep_diary <- function(data, config = NULL, dry_run = FALSE,
   }
 
   # -- 4. Manifest assembly ---------------------------------------------------
-  commit <- tryCatch(system2("git", c("rev-parse", "HEAD"), stdout = TRUE, stderr = FALSE),
+  commit <- tryCatch(suppressWarnings(system2("git", c("rev-parse", "HEAD"), stdout = TRUE, stderr = FALSE)),
                      error = function(e) NULL)
   commit <- if (length(commit) == 1 && nzchar(commit)) commit else NULL  # NULL = not a git repo / unavailable
   si <- utils::sessionInfo()
