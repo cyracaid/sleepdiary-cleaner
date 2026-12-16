@@ -591,7 +591,9 @@ if (all(required_metrics %in% names(data))) {
   # Config fallback
   if (!exists("pipeline_config")) { pipeline_config <- list() }
 
-  # C1: SOL
+  # C1: bedtime-to-try-sleep interval (column and tag names keep "SOL" for
+  # compatibility). A negative or very long interval is a timestamp signal; it
+  # is not SOL, which the person reports separately (Carney et al., 2012).
   sol_min <- data$self_diffcalc_sol_minutes
   sol_excessive <- cfg_get("classification.metric_validation.sol.excessive_minutes", 120, cfg = pipeline_config)
   sol_cat <- ifelse(is.na(sol_min), "missing",
@@ -1115,7 +1117,7 @@ if (review_count > 0) {
   sr_sol_excessive <- sum(d_flags$sol_category == "excessive", na.rm = TRUE)
   sr_ratio_low <- sum(d_flags$tst_tib_ratio_category == "very_low", na.rm = TRUE)
   sr_both <- sum(d_flags$sol_category == "excessive" & d_flags$tst_tib_ratio_category == "very_low", na.rm = TRUE)
-  cat(sprintf("    SOL excessive (>&nbsp;%dmin):         %d\n", 
+  cat(sprintf("    Bed-to-try-sleep > %d min:        %d\n", 
               cfg_get("classification.metric_validation.sol.excessive_minutes", 120, cfg = pipeline_config), sr_sol_excessive))
   if (sr_both > 0) cat(sprintf("      └─ also with TST/TIB < 0.5:       %d\n", sr_both))
   cat(sprintf("    TST/TIB very_low (<0.5):         %d\n", sr_ratio_low - sr_both))

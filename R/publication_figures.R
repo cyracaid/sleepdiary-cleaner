@@ -229,10 +229,12 @@ figure_pipeline_workflow <- function() {
 #' Generate the before/after cleaning effect figure (Figure 2)
 #'
 #' Three-panel figure showing:\describe{
-#'   \item{A}{SOL before (self-reported) vs after (computed) with boxplot + violin.}
+#'   \item{A}{Bedtime-to-try-sleep interval before vs after correction, with
+#'     boxplot + violin. The interval is not SOL: the sleep item is the time the
+#'     person tried to sleep, and SOL follows it (Carney et al., 2012).}
 #'   \item{B}{TST distribution after cleaning, stacked by flag severity.}
-#'   \item{C}{Individual record changes — scatter plot of self-reported vs computed SOL,
-#'     coloured by correction type (auto, manual, unchanged).}
+#'   \item{C}{Individual record changes — scatter plot of the interval before vs
+#'     after correction, coloured by correction type (auto, manual, unchanged).}
 #' }
 #' All data extracted from \code{corrected_ema_data}. Requires \code{patchwork}
 #' for combined layout.
@@ -254,18 +256,23 @@ figure_cleaning_effect <- function() {
   df <- .sc_obj("corrected_ema_data")
   cc <- .extract_counts(df)
 
-  # ---- Panel A: SOL before (self-reported) vs after (computed) ----
-  sol_before <- df[["duration_totalmin_sol_estimate_am_mincalc"]]
+  # ---- Panel A: bedtime-to-try-sleep interval, before vs after correction ----
+  # Before: the parsed entries; after: the corrected times. Self-reported SOL is
+  # not shown here: corrections do not change it and it is a different span.
+  sol_before <- if (all(c("time_sleep_am_hhmm_ampm", "time_bed_am_hhmm_ampm") %in% names(df)))
+    as.numeric(difftime(df$time_sleep_am_hhmm_ampm, df$time_bed_am_hhmm_ampm, units = "mins")) else
+    rep(NA_real_, nrow(df))
   sol_after  <- df[["self_diffcalc_sol_minutes"]]
 
   valid_sol <- !is.na(sol_before) & !is.na(sol_after) & is.finite(sol_before) & is.finite(sol_after)
 
   sol_plot_df <- data.frame(
     value = c(sol_before[valid_sol], sol_after[valid_sol]),
-    time  = rep(c("Before cleaning\n(self-reported)", "After cleaning\n(from timestamps)"),
+    time  = rep(c("Before", "After"),
                 each = sum(valid_sol)),
     stringsAsFactors = FALSE
   )
+  sol_plot_df$time <- factor(sol_plot_df$time, levels = c("Before", "After"))
 
   sol_mean_before <- mean(sol_before[valid_sol], na.rm = TRUE)
   sol_mean_after  <- mean(sol_after[valid_sol], na.rm = TRUE)
@@ -274,10 +281,10 @@ figure_cleaning_effect <- function() {
     geom_violin(alpha = 0.65, bw = 8) +
     geom_boxplot(width = 0.25, alpha = 0.8, outlier.size = 0.6) +
     stat_summary(fun = mean, geom = "point", shape = 18, size = 3, colour = "black") +
-    scale_fill_manual(values = c("Before cleaning\n(self-reported)" = "#D6604D",
-                                  "After cleaning\n(from timestamps)" = "#2166AC")) +
-    labs(x = NULL, y = "SOL (minutes)",
-         title = "A  Sleep Onset Latency") +
+    scale_fill_manual(values = c("Before" = "#D6604D",
+                                  "After" = "#2166AC")) +
+    labs(x = "Correction", y = "Bedtime to try-sleep (minutes)",
+         title = "A  Bed-to-try-sleep") +
     annotate("text", x = 0.55, y = max(sol_plot_df$value, na.rm = TRUE) * 0.9,
              size = 3, colour = "grey30", hjust = 0,
              label = sprintf("Before: %.0f min\nAfter:  %.0f min", sol_mean_before, sol_mean_after)) +
@@ -311,7 +318,7 @@ figure_cleaning_effect <- function() {
     theme(legend.position = c(0.85, 0.85),
           plot.title = element_text(face = "bold", size = 11))
 
-  # ---- Panel C: Individual record changes (SOL) ----
+  # ---- Panel C: Individual record changes (bedtime-to-try-sleep interval) ----
   df_plot <- data.frame(
     before = sol_before,
     after  = sol_after,
@@ -339,7 +346,7 @@ figure_cleaning_effect <- function() {
       breaks = cor_levels
     ) +
     coord_fixed() +
-    labs(x = "Self-reported SOL (minutes)", y = "Computed SOL (minutes)",
+    labs(x = "Interval before correction (minutes)", y = "Interval after correction (minutes)",
          colour = "Correction type",
          title = "C  Individual record changes") +
     annotate("text", x = Inf, y = -Inf, size = 3, colour = "grey40",
@@ -357,7 +364,7 @@ figure_cleaning_effect <- function() {
       plot_annotation(
         title = "Figure 2. Effect of the cleaning pipeline on sleep metrics",
         subtitle = sprintf(
-          "N = %d records. SOL: before = self-reported (mincalc), after = computed from corrected timestamps. TST: after cleaning, coloured by flag severity.",
+          "N = %d records. A and C: bedtime-to-try-sleep interval (not SOL), from the entries before\ncorrection and from the corrected times after. B: TST after cleaning, coloured by flag severity.",
           nrow(df)),
         tag_levels = "A",
         theme = theme_minimal(base_size = 11)

@@ -262,7 +262,9 @@ calculate_sleep_time_vars_end <- function(data, cfg = NULL) {
   
   # ---- Block 1: 5 standard contract columns ----
   cleaned_data$sleep_efficiency_pct <- cleaned_data$self_diffcalc_sleepefficiency_percent * 100
-  cleaned_data$sol_h  <- cleaned_data$self_diffcalc_sol_minutes / 60
+  # sol_h is the self-reported SOL (Carney et al., 2012), like waso_h below.
+  # It is not the bed-to-try-sleep interval (self_diffcalc_sol_minutes).
+  cleaned_data$sol_h  <- cleaned_data$duration_totalmin_sol_estimate_am_mincalc / 60
   cleaned_data$waso_h <- ifelse(
     cleaned_data$waso_duration_for_metrics_status %in% "zero_no_awakenings", 0,
     cleaned_data$duration_totalmin_waso_estimate_am_mincalc / 60

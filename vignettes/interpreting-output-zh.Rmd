@@ -338,7 +338,7 @@ read.csv("output/correction_status_final.csv")
 | `run_id`、`timestamp` | 运行时间（`YYYYMMDD_HHMM` 与完整时间）| 每次运行追加一行，用它们区分各次运行。 |
 | `checkpoint_first`、`checkpoint_last` | 下面 `*_first`、`*_last` 取自哪两个检查点（见表后说明）| 通常是 `A` 和 `E`。 |
 | `tst_mean_h` | 平均总睡眠时间（小时）| 大多数成人研究 6.0–8.5 h 正常。若 < 5 或 > 10，时间戳解析或研究人群异常。 |
-| `sol_mean_min` | 平均入睡潜伏期（分钟）| 10–45 min 正常。若 > 60，人群失眠率高或 AM/PM 混淆未完全修正。 |
+| `sol_mean_min` | 平均自评入睡潜伏期（分钟，只算通过检查的 SOL）| 10–45 min 正常。若 > 60，人群失眠率高，或 SOL 栏里填了钟点；看 `sol_duration_for_review_status`。 |
 | `n_clean_first`、`n_clean_last`、`delta_clean` | 第一个和最后一个检查点上通过所有检查的记录数；`delta_clean = n_clean_last - n_clean_first` | `n_clean_last` 同数据多次运行应相同。`delta_clean` > 0 表示清洗让更多记录变干净。 |
 | `n_error_first`、`n_error_last`、`delta_error` | 第一个和最后一个检查点上时序不可能的记录数（如 getup 早于 bed）；`delta_error = n_error_last - n_error_first` | 看 `n_error_last`（清洗后剩余）：应 < 总记录 1%，若 > 5% 审查问卷设计。`n_error_first` 是清洗前，本来就偏高。`delta_error` < 0 表示错误被消除。 |
 | `n_corrected` | 经 CSV 人工修正的记录 | 应与 `manual_error_corrections.csv` 行数一致。 |
@@ -361,7 +361,7 @@ read.csv("output/correction_status_final.csv")
 
 **稳定性规则**：同一数据跑两次 → 每个数字必须相同。否则非确定性。
 
-**关于 SOL 的说明**：上面的 `sol_mean_min` 虽然叫这个名字，其实是**从上床到尝试入睡的间隔**的均值（来自 `self_diffcalc_sol_minutes`，列名沿用旧名），不是自报的 SOL。睡眠时间这一题问的是参与者*尝试*入睡的时间，SOL 从那之后才开始（Carney et al., 2012）。[逐图参考](figure-reference-zh.html)里的图 F36 把两者作为卧床时间里不同的部分分开画出。
+**关于 SOL 的说明**：上面的 `sol_mean_min` 是**自评 SOL** 的均值。它不是从上床到尝试入睡的间隔（`self_diffcalc_sol_minutes`，列名沿用旧名）：睡眠时间这一题问的是参与者*尝试*入睡的时间，SOL 从那之后才开始（Carney et al., 2012）。[逐图参考](figure-reference-zh.html)里的图 F36 把两者作为卧床时间里不同的部分分开画出。
 
 <a id="s-5"></a>
 

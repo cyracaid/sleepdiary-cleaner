@@ -55,10 +55,10 @@ report_status <- function(data, label, checkpoint = NULL,
 
   # ── Metric summary (if after Step 7) ──
   has_metrics <- all(c("self_diffcalc_totalsleeptime_minutes",
-                       "self_diffcalc_sol_minutes") %in% names(data))
+                       "duration_totalmin_sol_estimate_am_mincalc_for_review") %in% names(data))
   if (has_metrics) {
     tst <- data$self_diffcalc_totalsleeptime_minutes
-    sol <- data$self_diffcalc_sol_minutes
+    sol <- data$duration_totalmin_sol_estimate_am_mincalc_for_review   # self-reported SOL
     tst_mean <- mean(tst, na.rm = TRUE)
     tst_sd   <- sd(tst, na.rm = TRUE)
     sol_mean <- mean(sol, na.rm = TRUE)

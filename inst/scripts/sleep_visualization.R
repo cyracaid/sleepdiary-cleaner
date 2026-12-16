@@ -415,14 +415,11 @@ add_quality_flags <- function(data) {
       flag_high_sol = ifelse(!is.na(sol_h),
         sol_h > cfg_get("classification.flag_severity.high_sol_threshold_hours", 1, cfg = pipeline_config), FALSE),
       flag_high_waso = ifelse(!is.na(waso_h),
-        waso_h > cfg_get("classification.flag_severity.high_waso_threshold_hours", 1.5, cfg = pipeline_config), FALSE),
-      
-      flag_sleep_calculation_issue = ifelse(
-        !is.na(self_diffcalc_sol_minutes) & !is.na(duration_totalmin_sol_estimate_am_mincalc),
-        abs(self_diffcalc_sol_minutes - duration_totalmin_sol_estimate_am_mincalc) > 30,
-        FALSE
-      )
+        waso_h > cfg_get("classification.flag_severity.high_waso_threshold_hours", 1.5, cfg = pipeline_config), FALSE)
     )
+  # No flag compares SOL with the bed-to-try-sleep interval: they are different
+  # spans (the sleep item is the time the person TRIED to sleep; Carney et al., 2012).
+
   
   return(data)
 }
@@ -516,7 +513,7 @@ clean_df <- clean_df %>%
   mutate(
     sleep_duration_h = self_diffcalc_totalsleeptime_minutes / 60,
     time_in_bed_h = self_diffcalc_timeinbed_minutes / 60,
-    sol_h = self_diffcalc_sol_minutes / 60,
+    sol_h = duration_totalmin_sol_estimate_am_mincalc / 60,   # self-reported SOL
     waso_h = duration_totalmin_waso_estimate_am_mincalc_used / 60,
     sleep_efficiency_pct = self_diffcalc_sleepefficiency_percent * 100
   )
@@ -527,7 +524,7 @@ if(nrow(unusual_df) > 0 && "self_diffcalc_totalsleeptime_minutes" %in% names(unu
     mutate(
       sleep_duration_h = self_diffcalc_totalsleeptime_minutes / 60,
       time_in_bed_h = self_diffcalc_timeinbed_minutes / 60,
-      sol_h = self_diffcalc_sol_minutes / 60,
+      sol_h = duration_totalmin_sol_estimate_am_mincalc / 60,   # self-reported SOL
       waso_h = duration_totalmin_waso_estimate_am_mincalc_used / 60,
       sleep_efficiency_pct = self_diffcalc_sleepefficiency_percent * 100
     )
@@ -539,7 +536,7 @@ if(nrow(error_df) > 0 && "self_diffcalc_totalsleeptime_minutes" %in% names(error
     mutate(
       sleep_duration_h = self_diffcalc_totalsleeptime_minutes / 60,
       time_in_bed_h = self_diffcalc_timeinbed_minutes / 60,
-      sol_h = self_diffcalc_sol_minutes / 60,
+      sol_h = duration_totalmin_sol_estimate_am_mincalc / 60,   # self-reported SOL
       waso_h = duration_totalmin_waso_estimate_am_mincalc_used / 60,
       sleep_efficiency_pct = self_diffcalc_sleepefficiency_percent * 100
     )
@@ -1270,7 +1267,7 @@ if(all(c("sol_h", "sleep_duration_h", "flag_severity") %in% names(clean_df))) {
                                     "Major issues (2+ flags)" = sc_col("vermillion")),
                          name = "Data Quality") +
       labs(title = "Figure F26: Sleep Onset Latency vs Sleep Duration",
-           subtitle = "SOL = how long it took to fall asleep after getting into bed. Each dot = one diary night. | Black line = linear trend; gray band around it = uncertainty range of the trend. | SOL > 3h filtered for clarity (based on final corrected data)",
+           subtitle = "SOL = self-reported time to fall asleep after trying to sleep. Each dot = one diary night. | Black line = linear trend; gray band around it = uncertainty range of the trend. | SOL > 3h filtered for clarity (based on final corrected data)",
            x = "Sleep Onset Latency (hours)", 
            y = "Total Sleep Time (hours)") +
       theme(legend.position = "bottom") +
@@ -1625,8 +1622,7 @@ if(!"flag_severity" %in% names(clean_df)) {
 # heatmap never drew (warnings 13 + "fewer than 2 complete flag columns").
 # flag_duration_extreme is excluded: it is entirely NA on the study data, and
 # one all-NA column empties complete.cases() and kills the heatmap.
-binary_flag_cols <- c("flag_poor_efficiency", "flag_high_sol", "flag_high_waso",
-                      "flag_sleep_calculation_issue")
+binary_flag_cols <- c("flag_poor_efficiency", "flag_high_sol", "flag_high_waso")
 flag_columns <- intersect(binary_flag_cols, names(clean_df))
 names(flag_columns) <- gsub("^flag_", "", flag_columns)
 
@@ -3159,14 +3155,14 @@ if (all(f36_cols %in% names(corrected_ema_data))) {
 cat("Generating F37 (Sleep Metrics Correlation Matrix)...\n")
 
 if (requireNamespace("corrplot", quietly = TRUE) &&
-    all(c("self_diffcalc_totalsleeptime_minutes", "self_diffcalc_sol_minutes",
+    all(c("self_diffcalc_totalsleeptime_minutes", "duration_totalmin_sol_estimate_am_mincalc_for_review",
           "duration_totalmin_waso_estimate_am_mincalc_used", "self_diffcalc_sleepefficiency_percent",
           "self_diffcalc_timeinbed_minutes") %in% names(corrected_ema_data))) {
 
   cor_data <- corrected_ema_data %>%
     select(
       TST = self_diffcalc_totalsleeptime_minutes,
-      SOL = self_diffcalc_sol_minutes,
+      SOL = duration_totalmin_sol_estimate_am_mincalc_for_review,   # self-reported SOL
       WASO = duration_totalmin_waso_estimate_am_mincalc_used,
       SE = self_diffcalc_sleepefficiency_percent,
       TIB = self_diffcalc_timeinbed_minutes

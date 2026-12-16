@@ -28,7 +28,7 @@ library(sleepcleanr)
 
 本页用的都是睡眠日记领域的标准指标缩写，在这里一次定义，后文不再重复展开：
 
-- **SOL** — 入睡潜伏期（Sleep Onset Latency），从躺上床到睡着的时间，单位分钟
+- **SOL** — 入睡潜伏期（Sleep Onset Latency），自评的从尝试入睡到睡着的时间，单位分钟（Carney et al., 2012）
 - **WASO** — 睡后觉醒（Wake After Sleep Onset），睡着之后到最终醒来之间醒着的总分钟数
 - **TST** — 总睡眠时间（Total Sleep Time）
 - **TIB** — 卧床时间（Time in Bed）

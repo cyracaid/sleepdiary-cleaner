@@ -212,9 +212,9 @@
 "7","Compute metrics",280,"data_category","equal_time_ok",266,0,NA
 "7","Compute metrics",280,"data_category","error",0,0,NA
 "7","Compute metrics",280,"data_category","skipped_na",14,0,NA
-"7","Compute metrics",280,"flag_severity","Clean",240,0,NA
-"7","Compute metrics",280,"flag_severity","Minor issues (1 flag)",32,0,NA
-"7","Compute metrics",280,"flag_severity","Major issues (2+ flags)",8,0,NA
+"7","Compute metrics",280,"flag_severity","Clean",243,0,NA
+"7","Compute metrics",280,"flag_severity","Minor issues (1 flag)",28,0,NA
+"7","Compute metrics",280,"flag_severity","Major issues (2+ flags)",9,0,NA
 "7","Compute metrics",280,"duration_extreme","OK",250,0,NA
 "7","Compute metrics",280,"duration_extreme","Too short (<3h)",7,0,NA
 "7","Compute metrics",280,"duration_extreme","Too long (>12h)",0,0,NA
@@ -235,9 +235,9 @@
 "8","Auto-detect",280,"data_category","equal_time_ok",266,0,NA
 "8","Auto-detect",280,"data_category","error",0,0,NA
 "8","Auto-detect",280,"data_category","skipped_na",14,0,NA
-"8","Auto-detect",280,"flag_severity","Clean",240,0,NA
-"8","Auto-detect",280,"flag_severity","Minor issues (1 flag)",32,0,NA
-"8","Auto-detect",280,"flag_severity","Major issues (2+ flags)",8,0,NA
+"8","Auto-detect",280,"flag_severity","Clean",243,0,NA
+"8","Auto-detect",280,"flag_severity","Minor issues (1 flag)",28,0,NA
+"8","Auto-detect",280,"flag_severity","Major issues (2+ flags)",9,0,NA
 "8","Auto-detect",280,"duration_extreme","OK",250,0,NA
 "8","Auto-detect",280,"duration_extreme","Too short (<3h)",7,0,NA
 "8","Auto-detect",280,"duration_extreme","Too long (>12h)",0,0,NA
@@ -258,9 +258,9 @@
 "8.5","Cross-participant check",280,"data_category","equal_time_ok",266,0,NA
 "8.5","Cross-participant check",280,"data_category","error",0,0,NA
 "8.5","Cross-participant check",280,"data_category","skipped_na",14,0,NA
-"8.5","Cross-participant check",280,"flag_severity","Clean",240,0,NA
-"8.5","Cross-participant check",280,"flag_severity","Minor issues (1 flag)",32,0,NA
-"8.5","Cross-participant check",280,"flag_severity","Major issues (2+ flags)",8,0,NA
+"8.5","Cross-participant check",280,"flag_severity","Clean",243,0,NA
+"8.5","Cross-participant check",280,"flag_severity","Minor issues (1 flag)",28,0,NA
+"8.5","Cross-participant check",280,"flag_severity","Major issues (2+ flags)",9,0,NA
 "8.5","Cross-participant check",280,"duration_extreme","OK",250,0,NA
 "8.5","Cross-participant check",280,"duration_extreme","Too short (<3h)",7,0,NA
 "8.5","Cross-participant check",280,"duration_extreme","Too long (>12h)",0,0,NA

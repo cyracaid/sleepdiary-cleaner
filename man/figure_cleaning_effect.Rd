@@ -17,12 +17,14 @@ Three-panel figure showing what cleaning actually changed.
 \details{
 The three panels are:
 \describe{
-  \item{A}{SOL before (self-reported) versus after (computed), drawn as a
-    combined boxplot and violin.}
+  \item{A}{Bedtime-to-try-sleep interval before versus after correction,
+    drawn as a combined boxplot and violin. The interval is not SOL: the
+    sleep item is the time the person tried to sleep, and SOL follows it
+    (Carney et al., 2012).}
   \item{B}{TST distribution after cleaning, stacked by flag severity.}
-  \item{C}{Individual record changes --- self-reported versus computed SOL,
-    coloured by correction type (automatic, manual, unchanged). This panel
-    is the one that shows only corrected observations moved.}
+  \item{C}{Individual record changes --- the interval before versus after
+    correction, coloured by correction type (automatic, manual, unchanged).
+    This panel is the one that shows only corrected observations moved.}
 }
 
 Takes no arguments. All data is extracted from \code{corrected_ema_data} in

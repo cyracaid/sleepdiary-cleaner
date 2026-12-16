@@ -61,7 +61,7 @@ rerun. `operating_point_sweep.R`, `evaluate_fcr.R` and
 | Clock-time-in-duration-field cases are no longer silently repaired | `synthetic/results/detection_outcomes_v4_current.csv` | `Rscript validation/synthetic/evaluate_detection.R` | no |
 | Thresholds barely move real-data results | `synthetic/results/real_data_spec_curve.csv` | `Rscript validation/synthetic/real_data_spec_curve.R` | **yes** |
 | Logical audit of the real review queue | (reported in `VALIDATION_REPORT.md`) | `validation/audit_review_queue_m1_m7.R`, `validation/part_b_global_sweep.R` | **yes** |
-| Redundant-channel check: corrections move computed SOL toward self-reported SOL | printed by the script (by correction type: bed_sleep_swap_3h 39/39 improved, sleep_reduce_12h_loop 39/39, sleep_awake_swap_3h 2/3) | `Rscript validation/redundant_channel_check.R` (run in a project directory holding `output/corrected_ema_data.rds`) | **yes** |
+| Redundant-channel check: corrections move the bedtime-to-try-sleep interval toward self-reported SOL (direction only; the two are different spans) | printed by the script (by correction type: bed_sleep_swap_3h 39/39 improved, sleep_reduce_12h_loop 39/39, sleep_awake_swap_3h 2/3) | `Rscript validation/redundant_channel_check.R` (run in a project directory holding `output/corrected_ema_data.rds`) | **yes** |
 | 64.0% co-review agreement (n = 75), 89.2% (n = 37) | `VALIDATION_REPORT.md` | not in this repo as a runnable script | **yes** |
 | Pipeline runs on two public diary datasets | `external/README.md` | `external/adapt_kaist.R`, `external/adapt_manchester.R` | no (public data) |
 

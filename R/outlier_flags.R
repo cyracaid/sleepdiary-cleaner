@@ -15,7 +15,11 @@
 #' @param group_col Character. Column identifying participants (default
 #'   \code{"pid"}).
 #' @param metrics Character vector. Columns to scan for outliers.
-#'   Defaults to the four primary derived metrics.
+#'   Defaults to four derived metrics: the bedtime-to-try-sleep interval
+#'   (\code{self_diffcalc_sol_minutes}, label \code{"bed_try_interval"}; not
+#'   SOL), TST, sleep efficiency, and minutes per awakening
+#'   (\code{avg_waso_estimate_am_minutes}, label \code{"waso_per_awakening"};
+#'   WASO divided by the number of awakenings).
 #' @param multiplier Numeric. The IQR multiplier. Default 1.5 (Tukey's
 #'   standard). Use 3.0 for "far out" detection only.
 #' @param min_rows Integer. Participants with fewer than this many valid
@@ -24,7 +28,7 @@
 #' @return A copy of \code{data} with one new column:
 #'   \describe{
 #'     \item{\code{iqr_outlier}}{Character. Names of the metrics that were
-#'       out of range, separated by "+" (e.g. \code{"sol+tst"}). \code{NA}
+#'       out of range, separated by "+" (e.g. \code{"bed_try_interval+tst"}). \code{NA}
 #'       when no metric is flagged or the participant has too few rows.}
 #'   }
 #'
@@ -38,10 +42,10 @@
 flag_statistical_outliers <- function(data,
                                        group_col = "pid",
                                        metrics = c(
-                                         self_diffcalc_sol_minutes         = "sol",
+                                         self_diffcalc_sol_minutes         = "bed_try_interval",
                                          self_diffcalc_totalsleeptime_minutes = "tst",
                                          self_diffcalc_sleepefficiency_percent = "se",
-                                         avg_waso_estimate_am_minutes      = "waso"
+                                         avg_waso_estimate_am_minutes      = "waso_per_awakening"
                                        ),
                                        multiplier = 1.5,
                                        min_rows = 5L) {

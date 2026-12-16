@@ -17,14 +17,15 @@
       label = "likely_real_issue",
       when = list(auto_error_desc_matches = "SE:negative|TST/TIB:exceeds_1|SOL:negative"),
       reason = paste("Mathematically impossible sleep metric (negative SE, TST/TIB > 1, or",
-                     "negative SOL); likely needs timestamp or WASO/TST review.")
+                     "try-sleep time before bedtime); likely needs timestamp or WASO/TST review.")
     ),
     list(
       label = "likely_false_positive",
       when = list(sol_category = "excessive", se_category = "valid",
                   tst_tib_ratio_category = c("normal", "normal_low")),
-      reason = paste("SOL exceeds 120 min, but other sleep metrics are internally plausible;",
-                     "likely real long sleep latency rather than input error.")
+      reason = paste("Bedtime-to-try-sleep interval exceeds 120 min, but other sleep metrics are",
+                     "internally plausible; likely a real long time in bed before trying to sleep",
+                     "rather than an input error.")
     )
   ),
   suggestion_default = list(

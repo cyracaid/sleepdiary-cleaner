@@ -119,7 +119,7 @@ column_mapping:
   # Computed metric columns (produced by pipeline Step 7)
   metric:
     tst: "self_diffcalc_totalsleeptime_minutes"
-    sol: "self_diffcalc_sol_minutes"
+    sol: "self_diffcalc_sol_minutes"   # bedtime-to-try-sleep interval, not SOL (key name kept)
     se: "self_diffcalc_sleepefficiency_percent"
     tib: "self_diffcalc_timeinbed_minutes"
     sleep_period: "self_diffcalc_sleepperiod_minutes"
@@ -232,13 +232,13 @@ review:
     - label: "likely_real_issue"
       when:
         auto_error_desc_matches: "SE:negative|TST/TIB:exceeds_1|SOL:negative"
-      reason: "Mathematically impossible sleep metric (negative SE, TST/TIB > 1, or negative SOL); likely needs timestamp or WASO/TST review."
+      reason: "Mathematically impossible sleep metric (negative SE, TST/TIB > 1, or try-sleep time before bedtime); likely needs timestamp or WASO/TST review."
     - label: "likely_false_positive"
       when:
         sol_category: ["excessive"]
         se_category: ["valid"]
         tst_tib_ratio_category: ["normal", "normal_low"]
-      reason: "SOL exceeds 120 min, but other sleep metrics are internally plausible; likely real long sleep latency rather than input error."
+      reason: "Bedtime-to-try-sleep interval exceeds 120 min, but other sleep metrics are internally plausible; likely a real long time in bed before trying to sleep rather than an input error."
   suggestion_default:
     label: "needs_human"
     reason: "Metric flag needs human review because the values are unusual but not automatically classifiable from available fields."
