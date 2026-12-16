@@ -49,12 +49,16 @@ machine's HTML Tidy, not from the package.
 
 Other platforms (1.11.0 sources, 2026-12-16):
 
-- win-builder, R Under development (2026-12-15 r91103 ucrt): Status: 1 NOTE.
-  It lists "New submission", the acronym `EMA` in the Title (ecological
-  momentary assessment, the standard term for this kind of diary study), and
-  relative links in README.md to files that are not in the tarball. The
-  Description now spells out the sleep-metric names, and the README links point
-  to the GitHub repository.
+- win-builder, R Under development (2026-12-15 r91103 ucrt), 1.11.0 tarball
+  checked 2026-12-16 16:33 UTC: Status: 1 NOTE, from
+  `checking CRAN incoming feasibility`. It lists "New submission" and
+  "Possibly misspelled words in DESCRIPTION: EMA (2:14)", the acronym in the
+  former Title `Sleep EMA Diary Data Cleaning Pipeline`. The Title now reads
+  `Sleep Diary Data Cleaning for Ecological Momentary Assessment`, and
+  DESCRIPTION no longer contains the acronym. An earlier win-builder run also
+  listed relative links in README.md to files that are not in the tarball;
+  those links now point to the GitHub repository, and the 16:33 UTC run no
+  longer lists them. Examples, tests, vignettes and the PDF manual all pass.
 - Debian GNU/Linux (rocker/r-devel image, R 4.6.2), `R CMD check --as-cran`:
   0 errors | 0 warnings; the one NOTE (a global-variable binding in
   `calculate_sleep_time_vars_end`) is fixed in this version.
