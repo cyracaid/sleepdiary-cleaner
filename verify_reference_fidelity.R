@@ -213,7 +213,7 @@ avg_bout    <- ifelse(!is.na(waso_used) & !is.na(fx$num_waso_estimate_am) &
                         fx$num_waso_estimate_am > 0,
                       waso_used / fx$num_waso_estimate_am, NA_real_)
 
-check("SOL = sleep - bed",
+check("bed-to-try-sleep interval (self_diffcalc_sol_minutes) = sleep - bed",
       same(out$self_diffcalc_sol_minutes, sol))
 check("sleeponset = time_sleep_corrected + self-reported SOL",
       same(out$self_diffcalc_sleeponset, sleeponset))
@@ -250,8 +250,10 @@ check("refused WASO also suppresses the derived bout average",
 # Contract columns are pure unit conversions of the above.
 check("sleep_efficiency_pct = efficiency * 100",
       same(out$sleep_efficiency_pct, out$self_diffcalc_sleepefficiency_percent * 100))
-check("sol_h = SOL / 60",
-      same(out$sol_h, out$self_diffcalc_sol_minutes / 60))
+# sol_h is the self-reported SOL in hours (d1a2fb7), like waso_h; it is not the
+# bed-to-try-sleep interval in self_diffcalc_sol_minutes.
+check("sol_h = self-reported SOL / 60",
+      same(out$sol_h, out$duration_totalmin_sol_estimate_am_mincalc / 60))
 check("sleep_duration_h = TST / 60",
       same(out$sleep_duration_h, out$self_diffcalc_totalsleeptime_minutes / 60))
 
