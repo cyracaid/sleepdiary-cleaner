@@ -1,0 +1,57 @@
+# R CMD check --as-cran on Debian with R-devel (rocker/r-devel, amd64).
+# CRAN's incoming pre-test runs Debian R-devel; the 1.4.4 submission was
+# stopped there (CCTZ "US/Pacific"). It runs on pushes to the cran-debian-check
+# branch and by hand, never on main.
+on:
+  push:
+    branches: [cran-debian-check]
+  workflow_dispatch:
+
+name: R-CMD-check-debian-devel
+
+jobs:
+  debian-devel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container: rocker/r-devel:latest
+    env:
+      _R_CHECK_CRAN_INCOMING_: false
+      _R_CHECK_FORCE_SUGGESTS_: false
+    steps:
+      - uses: actions/checkout@v4.2.2
+
+      - name: System libraries
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq pandoc \
+            libpng-dev libjpeg-dev libtiff-dev libfontconfig1-dev \
+            libfreetype-dev libharfbuzz-dev libfribidi-dev libcurl4-openssl-dev \
+            libssl-dev libxml2-dev libmagick++-dev
+
+      - name: R and OS versions
+        run: |
+          cat /etc/os-release | head -2
+          R --version | head -1
+
+      - name: Dependencies
+        run: |
+          Rscript -e 'options(repos = c(CRAN = "https://cloud.r-project.org"), Ncpus = 4)
+            d <- read.dcf("DESCRIPTION", fields = c("Imports", "Suggests"))
+            p <- trimws(sub("\\(.*\\)", "", unlist(strsplit(d, ","))))
+            p <- setdiff(p[nzchar(p) & !is.na(p)], rownames(installed.packages(priority = "base")))
+            install.packages(setdiff(p, rownames(installed.packages())))'
+
+      - name: Build
+        run: R CMD build --no-manual .
+
+      - name: Check
+        run: R CMD check --as-cran --no-manual sleepcleanr_*.tar.gz
+
+      - name: Upload check output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debian-devel-check
+          path: |
+            sleepcleanr.Rcheck/00check.log
+            sleepcleanr.Rcheck/tests/testthat.Rout*

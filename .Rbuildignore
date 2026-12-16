@@ -102,6 +102,9 @@ Rplots\.pdf$
 ^deidentified_.*\.rds$
 ^sber_ema_.*\.csv$
 ^manuscript_notes$
+^emotionaldynamics$
+^tests/testthat/output$
+^tests/testthat/manual_error_correction_updated\.csv$
 ^sensitive_local$
 ^cran-comments\.md$
 ^tests/R_CMD_CHECK\.log$

@@ -9,22 +9,29 @@ research-ready figures. All study-specific mappings are configured via YAML,
 so new studies can be added without code changes. Developed for the Stanford
 Psychophysiology Laboratory's intensive-longitudinal sleep study
 (github.com/stanford-sber). Formerly named `splsleep`; renamed to
-`sleepcleanr` in this version. This is the package's first CRAN submission.
+`sleepcleanr` in this version. This is the package's first CRAN submission
+that reaches human review. An earlier tarball (1.4.4, 2026-08-25) was stopped by
+the automatic incoming pre-tests (Debian ERROR: `CCTZ: Unrecognized output
+timezone "US/Pacific"`, plus NOTEs). The timezone is now the canonical
+`America/Los_Angeles`; no resubmission was made between 1.4.4 and this one.
 
 ## Test environments
 
 - Local: macOS (darwin), R 4.6.0 (2026-04-24), `R CMD check`
   - Manual (PDF) build passes (TinyTeX/TeX available locally).
-  - Test suite under `R CMD check` (2026-11-04): 958 testthat expectations
-    pass, 0 fail, 6 skipped (52 test files, 322 `test_that()` blocks). The
-    skips are by design: tests that need repository files that are not part of
-    the installed package (`tools/`, `README.md`, the agent skill file) or real
-    study deliverables, which are not in the tarball.
-- GitHub Actions, `R CMD check` (`--as-cran`):
-  - ubuntu-latest
-  - windows-latest
-  - macos-latest
-  - ubuntu-latest, R 4.4 (the declared minimum, `Depends: R (>= 4.4)`)
+  - Test suite under `R CMD check` (2026-12-16, version 1.10.0): 1075 testthat
+    expectations pass, 0 fail, 9 warnings, 23 skipped. The skips are by design:
+    6 are `skip_on_cran()`, and 17 need repository files that are not part of
+    the installed package (`tools/`, `THRESHOLDS.md`, `config_template.yaml`,
+    package sources) or real study deliverables, which are not in the tarball.
+    The 9 warnings are warnings the package raises on purpose while tests run
+    (missing optional columns such as `waso_count`; `git rev-parse` returning
+    status 128 where there is no git repository).
+- GitHub Actions on the same commit family (all green on 2026-12-16):
+  - `R CMD check --as-cran` (offline incoming-feasibility): ubuntu-latest
+  - `R CMD check`: ubuntu-latest, windows-latest, macos-latest
+  - `R CMD check`: ubuntu-latest, R 4.4 (the declared minimum,
+    `Depends: R (>= 4.4)`)
 
 ## R CMD check results
 
@@ -32,12 +39,13 @@ Psychophysiology Laboratory's intensive-longitudinal sleep study
 
 * This is a new submission.
 
-`R CMD check` on the source tarball with vignettes built: R 4.6.0 (2026-04-24),
-macOS (aarch64-apple-darwin23), `--no-manual --as-cran`. The only output is the
-expected "New submission" NOTE from `checking CRAN incoming feasibility`
-(`Status: 1 NOTE`). That run was on the development version 1.8.0.9000, which
-also draws "Version contains large components"; the line disappears with a
-release version number and is not part of the submission.
+`R CMD check --as-cran` on the 1.10.0 source tarball (1.38 MB) with vignettes
+and the PDF manual built: R 4.6.0 (2026-04-24), macOS (aarch64-apple-darwin23).
+Status: 2 NOTEs. One is the expected "New submission" NOTE from
+`checking CRAN incoming feasibility`. The other is
+`checking HTML version of manual ... NOTE`: "Skipping checking HTML validation:
+'tidy' doesn't look like recent enough HTML Tidy", which comes from the local
+machine's HTML Tidy, not from the package.
 
 The check outputs present in earlier drafts are resolved in this version:
 

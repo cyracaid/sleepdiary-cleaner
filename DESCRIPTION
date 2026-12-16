@@ -4,10 +4,10 @@ Version: 1.10.0
 Authors@R: c(
     person(given = "Cai", family = "Dong",
            email = "cyracaid@gmail.com",
-           role = c("aut", "cre"),
+           role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0009-0001-0706-0335")),
     person(given = "Maia", family = "ten Brink",
-           role = c("aut"),
+           role = c("aut", "cph"),
            comment = c(ORCID = "0000-0001-6987-1339",
                        "Mentor"))
   )
@@ -37,6 +37,7 @@ Imports:
     readr,
     readxl,
     rlang,
+    stats,
     stringr,
     tidyr,
     tools,
