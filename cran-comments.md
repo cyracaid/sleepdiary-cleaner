@@ -1,7 +1,7 @@
 ## Package summary
 
 `sleepcleanr` is a reproducible R pipeline for cleaning intensive-longitudinal
-sleep EMA diary data. It parses raw timestamp columns, detects and corrects
+sleep diary data collected by ecological momentary assessment. It parses raw timestamp columns, detects and corrects
 temporal and duration errors through a documented human-in-the-loop workflow
 (with an audit ledger recording every disposition decision), computes standard
 sleep metrics (TST, SOL, WASO, SE), and generates diagnostic and
