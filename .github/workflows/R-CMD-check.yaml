@@ -28,6 +28,13 @@ jobs:
           - os: ubuntu-latest
             r: '4.4'
     runs-on: ${{ matrix.os }}
+    # macOS arm64 hosted runners were short of capacity in December 2026: on
+    # e815b1b and 17a3bfd the macOS job was never picked up and GitHub
+    # cancelled it after 15 min ("not acquired by Runner of type hosted"),
+    # which turned the whole run red although no step had run. The macOS
+    # result is still reported when a runner is available; it just no longer
+    # decides the run's status.
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
