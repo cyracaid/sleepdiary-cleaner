@@ -1,0 +1,155 @@
+---
+# R Journal article skeleton (rjtools). Fill every TODO(author); delete this
+# comment before submission. Requirements being met are tracked in CHECKLIST.md.
+title: "sleepcleanr: A Reproducible Pipeline for Cleaning Sleep Diary Data"
+abstract: >
+  TODO(author): plain text, at most 250 words, no markup. Say what the package
+  does (cleans self-reported sleep-diary EMA data with deterministic rules and
+  a human-review loop that records every change), who it is for, and what the
+  reader will be able to do after reading the article.
+author:
+  - name: Cai Dong
+    affiliation: Yonsei University
+    orcid: 0009-0001-0706-0335
+    email: TODO(author)
+  - name: Maia ten Brink
+    affiliation: Columbia University Irving Medical Center
+    orcid: 0000-0001-6987-1339
+    email: TODO(author)
+date: "`r Sys.Date()`"
+bibliography: RJreferences.bib
+output:
+  rjtools::rjournal_pdf_article:
+    toc: no
+  rjtools::rjournal_web_article:
+    self_contained: yes
+    toc: no
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      fig.width = 6.5, fig.height = 4)
+library(sleepcleanr)
+scratch <- file.path(tempdir(), "sleepcleanr_rj")
+dir.create(scratch, showWarnings = FALSE)
+```
+
+## Introduction
+
+TODO(author), about one page. Reuse the "Summary" and "Statement of need"
+paragraphs of `paper.md` (the JOSS draft), shortened:
+
+- Sleep diaries collected by ecological momentary assessment are noisy at the
+  points that matter: clock times typed as free text carry AM/PM reversals,
+  adjacent-event swaps and duration values typed into time fields.
+- Two common practices both fail: fully automatic repair changes plausible
+  entries without a trace; fully manual review does not scale.
+- The package's answer: unambiguous errors are corrected by rules, everything
+  else goes to a review worksheet, and every change is recorded.
+
+## Related software
+
+TODO(author). The Journal requires a comparison with existing packages and
+rejects articles that do not make one. Before writing, search CRAN, Bioconductor
+and the CRAN Task Views for sleep-diary, EMA and actigraphy packages, and
+general data-validation packages, and for each one state in a sentence or two
+what it does and what it does not do that this package does. Do not name a
+package here until you have installed it and tried it on the demo data.
+A table with one row per package and columns for diary-specific rules,
+audit trail, human-review step and configurability is the usual form.
+
+## Design
+
+TODO(author), about two pages. Source text for this section: `methods_source/` (the 2026-12-04 meeting snapshot, only the part before the reading marker is agreed; see `READING_POSITION_AND_REPO_CHECK_2026-12-16.md` for the six fixes it needs). Use the pipeline description in
+`vignettes/pipeline-architecture.Rmd` and `paper.md`. Cover:
+
+1. The input: one row per participant and night, a YAML configuration that maps
+   the study's column names to the package's.
+2. The six pure steps (timestamps, intervals, sequence normalisation, manual
+   corrections, duration corrections, metrics) and the steps around them
+   (loading, review worksheets, automatic detection, figures, delivered datasets).
+3. The review loop: flagged nights go to worksheets, a person writes the
+   correction, the next run applies it. Corrections are opt-in
+   (`include_manual_corrections`).
+4. The audit trail: the step ledger and the per-night correction type.
+5. Configurable thresholds, with the shipped values stated as references.
+
+## Using the package
+
+The bundled demo diary has 280 nights and 32 injected mistakes; a second file
+lists which night got which mistake. Everything in this section runs when the
+article is built.
+
+```{r data}
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml",
+                               package = "sleepcleanr"))
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data_demo.rds",
+                           package = "sleepcleanr"))
+truth <- utils::read.csv(system.file("extdata",
+                                     "synthetic_sleep_data_demo_truth.csv",
+                                     package = "sleepcleanr"))
+table(truth$error_type)
+```
+
+The cleaning chain takes a data frame and returns a `sleep_diary` object that
+remembers each step:
+
+```{r chain}
+owd <- setwd(scratch)
+invisible(utils::capture.output(
+  diary <- run_cleaning_chain(raw, cfg = cfg, verbose = FALSE)
+))
+setwd(owd)
+cleaned <- as.data.frame(diary)
+table(cleaned$data_category)
+```
+
+Because the mistakes were injected, each can be checked against what the rules
+did with it:
+
+```{r found}
+key <- function(d) paste(d$pid, d$day_num)
+i <- match(key(truth), key(cleaned))
+table(truth$error_type, cleaned$data_category[i])
+```
+
+TODO(author): add the full-pipeline run (`run_pipeline()`, about 20 seconds),
+`review_verdict()`, the step ledger, and one figure. The code for all of these
+is in `vignettes/workflow.Rmd`; copy it rather than rewriting it. Figures need
+alt-text in the chunk options (`fig.alt = "..."`).
+
+## Validation
+
+TODO(author). State what was measured and how, using the synthetic benchmark in
+`validation/synthetic/` (injection, then detection and correction rates) and
+`VALIDATION_REPORT.md`. Copy the numbers from those files; do not retype them
+from memory. Say what the benchmark cannot show: injected errors are the ones
+the authors thought of.
+
+## Limitations and discussion
+
+TODO(author). Include, because they are true and a reviewer will find them:
+
+- In the demo diary, the five injected AM/PM mistakes on the sleep time are not
+  flagged by the rules.
+- The shipped thresholds were set on one laboratory's data.
+- The review step needs a person; the package does not decide what the true
+  time was.
+
+## Availability and reproducibility
+
+TODO(author). Package on CRAN (after submission), source on GitHub, MIT
+licence, `R` version requirement, the bundled synthetic data, and that no
+participant data are included. Everything in this article is regenerated by
+rendering the source file.
+
+## Acknowledgements
+
+TODO(author). Resolve the open items listed at the top of `paper.md` first
+(origin of the 2023 laboratory scripts, agreement to name the laboratory).
+
+## Session information
+
+```{r session}
+sessionInfo()
+```

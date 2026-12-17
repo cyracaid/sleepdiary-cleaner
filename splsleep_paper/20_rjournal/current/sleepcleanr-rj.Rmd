@@ -1,0 +1,307 @@
+---
+# R Journal article skeleton (rjtools). Fill every TODO(author); delete this
+# comment before submission. Requirements being met are tracked in CHECKLIST.md.
+title: "sleepcleanr: A Reproducible Pipeline for Cleaning Sleep Diary Data"
+abstract: >
+  Self-reported sleep diaries collected by ecological momentary assessment are
+  typed by participants as free text. Clock times arrive with AM and PM
+  reversed or exchanged with a neighboring entry, and durations arrive as
+  strings such as 0130 or 10:30 whose meaning depends on the reader. The R
+  package sleepcleanr cleans such diaries in a fixed sequence of deterministic
+  steps. It reads the raw times and durations, repairs the order of the four
+  clock times with explicit rules, computes sleep metrics with the definitions
+  of the Consensus Sleep Diary, and flags every entry it cannot repair with
+  confidence for a person to review. A person's corrections are written to a
+  file, applied in the next run and kept next to the original value, so that
+  every changed value in the delivered data has a recorded source. Thresholds
+  are configuration, and every run lists the rules it used. We describe the
+  design, walk through a complete run on a bundled diary with 32 injected
+  mistakes, and report how the rules perform on a synthetic benchmark of 5,110
+  injected errors in 13 categories, together with its limits. The package is
+  for sleep researchers who need an auditable path from raw diary entries to
+  analysis data.
+author:
+  - name: Cai Dong
+    affiliation: Yonsei University
+    orcid: 0009-0001-0706-0335
+    email: TODO(author)
+  - name: Maia ten Brink
+    affiliation: Columbia University Irving Medical Center
+    orcid: 0000-0001-6987-1339
+    email: TODO(author)
+date: "2026-12-16"  # rjtools checks this equals the submission day; update it when submitting
+bibliography: RJreferences.bib
+output:
+  rjtools::rjournal_pdf_article:
+    toc: no
+  rjtools::rjournal_web_article:
+    self_contained: yes
+    toc: no
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      fig.width = 6.5, fig.height = 4)
+library(sleepcleanr)
+scratch <- file.path(tempdir(), "sleepcleanr_rj")
+dir.create(scratch, showWarnings = FALSE)
+```
+
+# Introduction
+
+A sleep diary asks participants each morning when they got into bed, when they tried to go to sleep, how long it took them to fall asleep, how long they were awake during the night, when they woke up and when they got out of bed. The Consensus Sleep Diary standardizes these items [@carney2012consensus], and studies that add ecological momentary assessment collect one entry per participant per morning for weeks. The answers are typed on a phone, and many of them are typed wrongly. This article describes sleepcleanr, an R package that turns such raw diary entries into analysis data in a way that a reader can check.
+
+## Cleaning sleep diaries
+
+The mistakes in a diary of this kind follow a few patterns. Each clock time is entered as a time of day and an AM/PM mark, and either can be wrong; two neighboring times can be typed into each other's field; a duration of sleep-onset latency or of time awake can be typed in many forms ("0130", "45", "90:00", "10:30") and the last one could mean 10 hours and 30 minutes or 10 minutes and 30 seconds. A mistake in one entry spreads. A bedtime with the wrong AM/PM puts the sleep period 12 hours off, and every metric derived from it is then wrong.
+
+Two common ways of handling this both have a cost. Repairing entries automatically and silently changes plausible entries without a trace, and the reader of the final analysis cannot tell which values the author typed and which the code rewrote. Reviewing every entry by hand does not scale beyond a small study. The approach of sleepcleanr sits between them: rules correct only the cases where the correct value is determined; everything else the rules find is flagged and sent to a person; the original value is kept next to any changed value; and the corrections a person makes are part of the record.
+
+## Existing software and our contribution
+
+Software that touches this problem falls into four groups. We read the documentation of the packages named here, and for the first group we also ran the check described below; we did not benchmark any of them against sleepcleanr.
+
+**Rule-based validation and cleaning.** \CRANpkg{validate} lets an analyst declare validation rules, including rules that compare fields within a record, and confront data with them; \CRANpkg{errorlocate} uses such rules to locate which field is wrong; \CRANpkg{dcmodify} applies data-modification rules that are kept outside the code; and \CRANpkg{deducorrect} applies deductive and deterministic corrections and logs all actions. Statistical data cleaning with rules of this kind is described by @vanderloo2018. These packages are general, and they work on columns that already hold comparable values. In a raw sleep diary the clock times are text and the order rule depends on the calendar day each time belongs to. To see what this costs, we declared the three ordering rules (bedtime not after time tried to sleep, not after final awakening, not after time out of bed) in \CRANpkg{validate} for the bundled diary of this article (280 nights, 32 injected mistakes), after the obvious parsing that puts all four times on the date of the diary entry. The rules fail for 227 of the 280 nights. They include 31 of the 32 injected mistakes and 196 correct nights, because a time after midnight belongs to the next day. Declaring the rules was easy; assigning the day is the work that sleepcleanr does first.
+
+**Ecological momentary assessment and survey tools.** \CRANpkg{esmtools} preprocesses experience-sampling data and checks its quality, including compliance and careless responding; \CRANpkg{EMAtools} centers variables, merges event data with momentary data and plots power curves; \CRANpkg{dataquieR} assesses data quality along the dimensions of integrity, completeness, consistency and accuracy from metadata tables [@schmidt2021]. None of them reads diary times or durations typed as free text.
+
+**Sleep-specific tools.** \CRANpkg{nocturn} imports, filters and visualizes sleep sessions from any device, including sleep diaries, given a sleep onset and a wake-up time for each session; it starts where valid times already exist. \CRANpkg{mctq} computes the measures of the Munich ChronoType Questionnaire [@roenneberg2003] from times that are already stored as times. Packages such as \CRANpkg{GGIR} and \CRANpkg{actigraph.sleepr} estimate sleep from accelerometer data and have a different input.
+
+**What sleepcleanr adds.** We found no package that does the step between typing and analysis for a sleep diary: reading the raw strings, repairing and ordering the clock times by explicit rules, flagging what remains for a person, applying that person's corrections in the next run, and recording every change. The package does this and nothing else; it neither imputes missing values nor decides what the true time was where the rules cannot. Its output can be passed to the tools above.
+
+<!-- SOURCES for this section: CRAN package descriptions and help pages read on 2026-12-16 for validate 1.1.7, errorlocate 1.1.2, dcmodify 0.9.0, deducorrect 1.3.7, esmtools 1.0.1, EMAtools 0.1.6, dataquieR 2.8.15, nocturn 1.2.1, mctq 0.3.2, GGIR, actigraph.sleepr. Only the validate check was run (script in supplement_data/competitor_check.R); the others are described from their documentation. Reread these statements against the current CRAN versions before submission. The 227 / 31 / 196 figures are from that script on the demo diary. -->
+
+## Outline of the article
+
+The next section describes the design of the package: the input, the cleaning rules, the flags, the review loop and the thresholds. A worked example then runs the package on a bundled diary in which 32 mistakes were injected, so that every mistake can be followed through the pipeline. The evaluation section reports the package's behavior on a synthetic benchmark with known errors, and the discussion states what the benchmark cannot show. The package is on CRAN (version TODO(CRAN version: only once accepted)) and its source is on GitHub. The supplement contains the source of this article, the synthetic data and the result tables used here.
+
+# Package design
+
+<!-- EDITING NOTE (delete before submission). The wording in this section (Data, Timestamps, Durations, Order, Flags) is the text that Cai and Maia read through and agreed on (Methods v5 meeting version, 2026-12-04, up to the reading marker), kept as written. Cai's decision (2026-12-16): Maia's wording is right from the sleep-research side and is not rewritten; change it only where R Journal needs it. The only edits are six corrections that make it agree with the code, each shown as a tracked change in `methods_source/METHODS_v5_tracked-code-consistency_blue-verified_2026-12-16.docx` (Maia has not accepted them yet), plus the new sentences marked NEW. The later sections of the Methods (review, audit, validation) have not been read together yet and are not here. -->
+
+## Input and configuration
+
+The package works on a table of diary entries with one row per participant and night. Each of the four clock times (bedtime, time tried to sleep, final awakening and time out of bed) is stored as a time of day and an AM/PM mark in separate columns, and the self-reported SOL and WASO are free text. A YAML configuration file maps the column names of a study to the names the pipeline uses; `guess_column_mapping()` proposes a mapping for a new table and `validate_schema()` checks it. `load_config()` reads the file and `run_cleaning_chain()` and `run_pipeline()` use it.
+
+<!-- SOURCE of this paragraph: inst/extdata/synthetic_config.yaml (column_mapping), vignettes/column-mapping.Rmd. NEW TEXT, not from the v5 Methods; Maia has not read it. The "Data" subsection below is Maia's text.  -->
+
+## Data
+
+<!-- MAIA'S COMMENTS ON THIS SUBSECTION (2026-12-03), not applied: on "Sleep time" (item list): maybe clearer to call it try-sleep time or something; on "in hours and minutes": check that this is correct; on "2,848 contained entries ... 2,857": after re-running the pipeline, re-check these numbers. CODE CHECK (2026-12-16): the study counts come from an older run and have not been regenerated. This subsection is Maia's wording, kept as agreed; the only change is fix 4 (TST: "SOL and" removed), and the citation sentence. -->
+
+The study dataset contained 13,990 EMA submission rows from 237 participants, with a maximum of 15 days of data per participant. Sleep was reported each morning in a diary that asked about the previous night. The items used in this paper were worded as follows:
+
+-   Bedtime: "What time did you get into bed?"
+-   Sleep time: "What time did you try to go to sleep?"
+-   Sleep onset latency (SOL, self-reported): "How long did it take for you to fall asleep?"
+-   Number of night awakenings: "How many times did you wake up, not counting your final awakening?"
+-   Wake after sleep onset (WASO, self-reported): "In total, how long did these awakenings last?"
+-   Final awakening: "What time was your final awakening?"
+-   Time out of bed: "What time did you get out of bed for the day?"
+
+Each clock time was answered as one item with two inputs: &#91;&#91;the hour and minutes, typed by the participant, and AM or PM, chosen from a list&#93;&#93;. SOL and WASO were typed as free text, where the prompt instructed them to enter duration in hours and minutes. Sleep onset time is a clock time calculated as sleep time plus self-reported sleep onset. The sleep period is the duration calculated between sleep onset clock time and final awakening clock time. Diary-derived total sleep time (TST) was calculated from the sleep period duration minus the self-reported WASO. If no awakenings during sleep were reported, WASO was set to 0. Otherwise, if any of the parts of this TST calculation were missing or could not be trusted (for example, when it was longer than the interval itself), then TST was left missing. The definition follows the Consensus Sleep Diary [@carney2012consensus].<!-- NEW SENTENCE (not in the v5 Methods): citation added so the article cites its bib entry; TST = sleep period - WASO with sleep onset = time tried to sleep + SOL is the Consensus Sleep Diary's TST (R/sleep_time_metrics.R). Maia has not read it. -->
+
+Among the morning diary records, 2,848 contained entries for all four clock times, 2,860 contained a self-reported SOL, and 2,857 of these could be converted to minutes.
+
+## Cleaning rules
+
+<!-- MAIA'S COMMENTS ON THIS SUBSECTION, not applied:
+ - on "untrusted" (Data section, TST sentence): more detail needed
+ - on "entry": try to use this phrase consistently
+CODE CHECK (2026-12-16), wording that differed from the code at HEAD 30bde24. The text below HAS BEEN CHANGED; the original wording is given in each item as WAS:
+ 1. Order, stage 1. WAS: "repeatedly, until the gap was >12 hours"; now "under 12 hours". The code (R/normalize_sequence.R, lines 149-155) repeats while the gap is at least 12 hours, so it stops when the gap is under 12 hours.
+ 2. Same stage. WAS: "... occurring after bedtime"; now "... occurring 12 hours or more after bedtime". The code applies it only when the sleep time is 12 hours or more after bedtime.
+ 3. Durations. WAS: "a value of >4 hours"; now "at least 4 hours". The code (R/interval_parse.R, line 537) recodes at 240 minutes or more, so exactly 4 hours is recoded too.
+ 4. Data section, TST sentence. WAS: "minus the self-reported SOL and WASO"; now "minus the self-reported WASO". Sleep onset already includes SOL, so the code (R/sleep_time_metrics.R, lines 208-241) computes TST as sleep period minus WASO (Carney et al., 2012). Read literally, the text subtracts SOL twice. -->
+
+We implemented a structured, auditable correction pipeline called `sleepcleanr`, an R package we created for non-destructive automated sleep diary processing with human review. The pipeline keeps every original response next to any changed value, and nights that are unusual for the sample but internally consistent are kept as reported. Each changed value carries a source label (algorithm, manual, or both); algorithmic changes also carry the name of the rule. The pipeline changes a value only in the cases described in this section; everything else it finds is flagged for a person to review, as described in the next section.
+
+**Timestamps.** Clock times and AM/PM marks, recorded in separate fields, were combined into full timestamps. Evening bedtime and time tried to sleep entries at or after 16:00 were assigned to the preceding calendar day. All calculations used the study time zone, `America/Los_Angeles`, so that local clock differences across daylight saving changes were kept.
+
+<!-- STUDY-SPECIFIC: the time zone is a configuration setting (default America/Los_Angeles). Decide with Maia whether to say so in the article. -->
+
+**Durations (SOL, WASO).** These were typed as free text, so the same duration arrived in many forms. Each entry was read in three steps: invalid strings were set aside, the format was repaired, and the result was converted to minutes. Entries that are empty or contain only letters were treated as missing. A missing colon was restored based on the number of digits (e.g., "0130" became 01:30, that is, 1 hour 30 minutes; "45" became 45 minutes). A misplaced colon was moved ("1:2:34" or ":0000" became a standard hh:mm form), and entries of greater than 60 minutes changed to hours (e.g., "90:00" was read as 90 minutes). An entry such as "10:30" could mean 10 hours and 30 minutes or 10 minutes and 30 seconds. We interpreted the entry as minutes and seconds only when the hours-and-minutes total would give a value of at least 4 hours. Thus, an entry of "01:30" remained interpreted 90 minutes. Missing or untrusted WASO values stayed missing, and no timestamp or duration was imputed.
+
+**Order of the clock time entries.** A common error was mis-entering the clock time for one item in place of another, which results in impossible calculations for TST and other sleep metrics. Therefore, the successive order of clock time entries for bedtime, time tried to sleep, final awakening, and time out of bed was enforced in two stages on records that had all four times. Stage 1 handles AM/PM and cross-day slips: if the get-up time was 12 hours or more after the final awakening, 12 hours were subtracted (repeatedly, until the gap was under 12 hours), and the same was done if time tried to sleep clock time was reported as occurring 12 hours or more after bedtime. The sleep-to-awakening period had no such rule. Stage 2 handles reversed neighbors: if two adjacent time entries were in the wrong order but differed by less than 3 hours, suggesting that they were typed into each other's field, then the two values were exchanged. Time tried to sleep and final awakening were exchanged only if bedtime was not later than the awakening and the awakening was not exactly 00:00 (some participants typed 0 for "none")<!-- STUDY-SPECIFIC: about the study participants. Keep or drop? -->. Identical neighboring times were kept as entered. The thresholds and the full rule list are in the package documentation (vignette `pipeline-architecture` and `THRESHOLDS.md`).
+
+## Flags
+
+<!-- MAIA'S COMMENTS ON THIS SUBSECTION, not applied:
+ - on "manual checking": stick with one phrase, human review or manual checking
+ - on "Worksheets [below]": or Supplementary Materials?
+ - on the red text "SOL longer than the bedtime-to-time-tried-to-sleep interval by more than 15 minutes,": remove this as a flag
+ - on "; see Supplementary Materials": this detail can go into the supplementary material (the low-baseline backup rule)
+ - on "record" (Order and plausibility bullet): change "record" to "entry"
+CODE CHECK (2026-12-16), text below HAS BEEN CHANGED:
+ 5. The 15-minute example (red in Maia's file), now deleted. WAS: "SOL longer than the bedtime-to-time-tried-to-sleep interval by more than 15 minutes, or". The code no longer flags this. NEWS.md (2026-12-09) says a SOL longer than the bedtime-to-try-sleep interval is not an error, because the item is the time the person tried to sleep. This agrees with Maia's comment.
+ 6. Individual-baseline flag. WAS: "median values were at least 5 min"; now "... at least 5 min for SOL and 3 min for WASO". 5 minutes holds for SOL. For WASO the code uses 3 minutes (inst/config_default.yaml, cross_participant.metrics.waso.min_baseline_for_spike).
+READING POSITION: the Cai-and-Maia read-through stopped inside this third bullet, right after the sentence ending "WASO: 60 min)." The rest of the Methods (worksheets, joint review, misread-item check, delivered data, audit, validation, impact) has NOT been read together and is not copied here. -->
+
+**What the flags are for.** Flags were used to mark an entry for a human to examine and make a determination about cleaning, imputing, or dropping. The automated pipeline added flags but left underlying values unchanged. Three kinds of flags were added:
+
+-   *Parsing flags* mark duration entries (e.g., SOL, WASO) that could not be read with confidence. Entries that allowed both readings described above were labeled ambiguous (35 SOL and 11 WASO entries).<!-- Counts are from an older run; Maia's comment 4 asks to re-check study counts after re-running the pipeline. --> Entries that could not be converted at all, such as strings of five or more digits, were flagged for manual checking.
+-   *Order and plausibility flags* mark entries whose clocks times were still out of order after the two stages above, or whose intervals were too short or too long (see Worksheets &#91;below&#93; for the thresholds).
+-   *Consistency and individual-baseline flags* mark values that disagree with another report of the same night or with the participant's usual values. A self-reported duration (e.g., SOL, WASO) that disagrees with the duration derived from the timestamps was flagged: for example, self-reported WASO longer than the sleep period. Each participant was also compared with their own usual values, if they had at least 3 days of data and if their median values were at least 5 min for SOL and 3 min for WASO (if the median value is \<5 min, an alternative flagging rule is used; see Supplementary Materials). An observation was flagged when it was far above the participant's median. Specifically, three conditions needed to be satisfied for an entry to be flagged: it had to be at least 5 absolute deviations from the median, at least four times higher than the participant's median, and above a minimum threshold for a given metric &#91;SOL: 120 min; WASO: 60 min).
+
+## Review and audit trail
+
+<!-- NEW TEXT (not from the v5 Methods; Maia has not read it). Sources: R/pipeline.R (include_manual_corrections, default FALSE), R/review_rules.R (review_verdict), R/steps.R and the step ledger, vignettes/pipeline-architecture.Rmd ("Non-destructive model"), inst/extdata/stub_error_corrections.csv. The later Methods sections on worksheets, joint review and delivered data have not been read together; check this subsection against them. -->
+
+The pipeline never deletes a row. The number of rows that comes out equals the number that went in; every row gets a `data_category` (`clean`, `equal_time_ok`, `unusual`, `error` or `skipped_na`), the original columns stay as they were, and corrected values are added in new columns. Nights that are `unusual` or `error` are written to review worksheets. A person enters the corrected value in a corrections file, and the next run applies it when it is started with `include_manual_corrections = TRUE`; corrections are off by default, so a first run changes nothing that a rule did not determine. Each changed value carries a source label, as described above.
+
+Two functions answer the questions a reviewer asks. `review_verdict()` reports whether the human review is finished: it counts the records that still need review and compares the count with the limit set in the configuration. The step ledger (`get_step_ledger_wide()`) records, after every step, how many nights fall into each category, so that the effect of each step on the data can be stated and checked.
+
+## Configurable thresholds
+
+Every threshold is a key in the configuration file, and the shipped values are defaults rather than recommendations (`THRESHOLDS.md` explains each one). Each run prints the rules it used and saves them as `output/effective_rules.csv`, so a reader can see which values produced a given result.
+
+<!-- SOURCE: THRESHOLDS.md, "How to use these values". NEW TEXT, not from the v5 Methods. -->
+
+# A worked example
+
+The bundled demo diary has 280 nights and 32 injected mistakes; a second file
+lists which night got which mistake. Everything in this section runs when the
+article is built.
+
+```{r data}
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml",
+                               package = "sleepcleanr"))
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data_demo.rds",
+                           package = "sleepcleanr"))
+truth <- utils::read.csv(system.file("extdata",
+                                     "synthetic_sleep_data_demo_truth.csv",
+                                     package = "sleepcleanr"))
+table(truth$error_type)
+```
+
+The cleaning chain takes a data frame and returns a `sleep_diary` object that
+remembers each step:
+
+```{r chain}
+owd <- setwd(scratch)
+invisible(utils::capture.output(
+  diary <- run_cleaning_chain(raw, cfg = cfg, verbose = FALSE)
+))
+setwd(owd)
+cleaned <- as.data.frame(diary)
+table(cleaned$data_category)
+```
+
+Because the mistakes were injected, each can be checked against what the rules
+did with it:
+
+```{r found}
+key <- function(d) paste(d$pid, d$day_num)
+i <- match(key(truth), key(cleaned))
+table(truth$error_type, cleaned$data_category[i])
+```
+
+Three things happen to an injected mistake. It is **flagged**: a bedtime with the wrong AM/PM puts the bedtime about 12 hours after the time tried to sleep, and these nights are `error`; a final awakening with the wrong AM/PM, or a night that ends two hours after it began, is `unusual`. The chain flags them and does not decide what the true time was. It is **corrected automatically** when the correct value is determined: when the final awakening and the time out of bed are exchanged, the automatic step puts them back.
+
+```{r autofix}
+fixed <- cleaned$correction_type[i]
+table(fixed[truth$error_type == "awake_getup_swapped"], useNA = "ifany")
+```
+
+Or it is **not flagged by the chain**. A very long reported sleep-onset latency is not a timestamp problem, so the chain leaves it as `clean`, and the full pipeline picks it up with its metric checks. The five wrong AM/PM entries on the time tried to sleep are not flagged at all, here or in the full pipeline. That is a limit of the rules, and it is the reason to keep the list of injected mistakes.
+
+The cleaning chain covers the steps that take a data frame in and give a data frame out. `run_pipeline()` adds loading, the review worksheets, the automatic detection step, the cross-participant check, the figures and the delivered datasets. It takes about 20 seconds. We point the configuration at the demo diary, switch off the human-review files (none exist here) and run it in a scratch directory:
+
+```{r pipeline}
+proj <- file.path(scratch, "project")
+dir.create(proj, showWarnings = FALSE)
+cfg$data$files$main  <- system.file("extdata", "synthetic_sleep_data_demo.rds",
+                                    package = "sleepcleanr")
+cfg$data$files$extra <- system.file("extdata", "synthetic_ema_data.csv",
+                                    package = "sleepcleanr")
+for (f in c("manual_error", "manual_unusual", "manual_nap_exercise",
+            "manual_metric_duration", "manual_metric_accept", "second_review")) {
+  cfg$data$files[[f]] <- NULL
+}
+owd <- setwd(scratch)
+invisible(utils::capture.output(
+  ok <- run_pipeline(config = cfg, project_dir = proj, verbose = FALSE)
+))
+setwd(owd)
+res <- pipeline_results()
+review_verdict()
+```
+
+The review is not finished, because the flagged nights have not been reviewed and no corrections were supplied. How many of the 32 injected mistakes end up in front of a reviewer? The pipeline's own review flag answers that:
+
+```{r reviewed}
+w <- res$review_output$data_with_flags
+truth$needs_review <- w$needs_review_flag[match(key(truth), key(w))]
+table(truth$error_type, truth$needs_review)
+```
+
+The step ledger shows, after each step, how many nights are in each category:
+
+```{r ledger}
+ledger <- get_step_ledger_wide("data_category")
+ledger[!is.na(ledger$skipped_na),
+       c("step_id", "label", "clean", "unusual", "equal_time_ok", "error", "skipped_na")]
+```
+
+Figure \@ref(fig:workflow) summarizes the same run.
+
+```{r workflow, fig.width = 11, fig.height = 6.5, out.width = "100%", fig.cap = "The pipeline workflow for the demo diary, drawn by the package's workflow figure function. Of 280 raw records, 6 are corrected automatically, 8 are flagged as errors and 10 as unusual, none is corrected by hand, and 227 form the final clean dataset.", fig.alt = "Flow diagram with five connected boxes from left to right: raw sleep diary records (280), automatic correction (step 4), automatic validation (step 5), manual review (step 6) and the final clean dataset (227 records, 81.1 percent). Smaller boxes below show 6 records auto-corrected, 8 errors flagged, 10 unusual records flagged, 0 manually corrected and 18 reviewed but unchanged."}
+owd <- setwd(proj)
+invisible(utils::capture.output(print(figure_pipeline_workflow())))
+setwd(owd)
+```
+
+<!-- Caption and alt text were written after looking at the rendered figure on 2026-12-16 (boxes and counts as stated). Check again if the demo data or the figure function change. -->
+
+# Evaluation on injected errors
+
+Detection and correction are reported separately, because an automatic repair that is wrong is worse than a flag. The benchmark has known errors: 7,000 clean, plausible records of 500 simulated participants, in which 5,110 errors of 13 kinds were injected, and 1,890 records were left untouched as controls. Each injected error ends in one of three ways: the pipeline corrects it to the true value, it flags it for a person and leaves the value alone, or it changes the value to a wrong one. The tables below are read from the result files of the benchmark in `validation/synthetic/` (the supplement contains the four files used here).
+
+```{r bench, echo = FALSE}
+bt <- utils::read.csv("supplement_data/benchmark_table.csv")
+ctl <- utils::read.csv("supplement_data/control_baselines.csv")
+inj <- bt[!is.na(bt$n_injected), ]
+tot <- colSums(inj[, c("n_injected", "correctly_detected", "flagged_unresolved",
+                       "false_correction", "missed")])
+```
+
+Of the `r format(tot["n_injected"], big.mark = ",")` injected errors, `r format(tot["correctly_detected"], big.mark = ",")` (`r sprintf("%.1f", 100 * tot["correctly_detected"] / tot["n_injected"])`%) were corrected to the true value, `r format(tot["flagged_unresolved"], big.mark = ",")` (`r sprintf("%.1f", 100 * tot["flagged_unresolved"] / tot["n_injected"])`%) were flagged for review with the value unchanged, and `r tot["false_correction"]` (`r sprintf("%.1f", 100 * tot["false_correction"] / tot["n_injected"])`%) were changed to a wrong value. None was left untouched and unflagged. Of the 1,890 control records, none was flagged and none was altered. The share of injected errors that were corrected or flagged and not misrepaired is `r sprintf("%.3f", ctl$recall[ctl$condition == "pipeline"])`; a pipeline that does nothing scores `r sprintf("%.3f", ctl$recall[ctl$condition == "no_cleaning"])`.
+
+```{r benchtab, echo = FALSE}
+tab <- inj[, c("category", "n_injected", "correctly_detected",
+               "flagged_unresolved", "false_correction", "missed")]
+names(tab) <- c("Error type", "Injected", "Corrected", "Flagged", "Misrepaired", "Missed")
+knitr::kable(tab, row.names = FALSE,
+             caption = "Outcome of each injected error type in the synthetic benchmark (read from the benchmark result table in the supplement).")
+```
+
+The 62 misrepairs come from two error types: a participant-level spike in a duration (53 of 310) and minutes-and-seconds confusion in a duration (9 of 400). For the other 11 types the pipeline never changed a value to a wrong one. The benchmark cannot show how the rules behave on errors that the authors did not think of. The injected errors are, by construction, the ones the rules were written for, and the benchmark takes its ground truth from the injection and not from an external standard, which does not exist for free-text diary entries.
+
+# Discussion
+
+The package has limits that a user should know.
+
+* The rules are deterministic and cover the mistakes that we met in one laboratory's data and could describe. In the bundled diary, the five injected AM/PM mistakes on the time tried to sleep are not flagged, and the benchmark says the same about unknown mistakes: it measures what was injected.
+* The shipped thresholds were set on one laboratory's data from healthy young adults. The documentation states them as defaults and not as recommendations, and every run lists the rules it used, so that the values behind a result can be reported. For other samples every threshold should be reviewed.
+* The review step needs a person. Where the rules cannot determine the true value, the package flags and leaves the value as typed; it does not impute.
+* About one percent of the injected errors in the benchmark were changed to a wrong value (62 of 5,110, which is 1.2%, in two error types), so a corrected value is not proof that the correction is right. The original value is kept next to it for this reason.
+* The comparison with other packages in the introduction is by function and not by performance. We did not benchmark them against sleepcleanr, and the one test we ran, with \CRANpkg{validate}, shows what a general tool needs as input and not that it cannot do the job.
+
+By default the pipeline writes its output files under the project directory it is given, and the examples in this article run it in a temporary directory.
+
+# Summary
+
+sleepcleanr cleans self-reported sleep diaries in a sequence of deterministic steps, flags what it cannot repair with confidence for a person to review, applies the person's corrections in the next run and records every change next to the original value. We described its rules, ran it on a bundled diary with injected mistakes, and reported its behavior on a synthetic benchmark. It does not impute values, it needs a person for the entries that the rules cannot determine, and its thresholds were set on one laboratory's data. Its rules have yet to be tested on diaries from other laboratories.
+
+# Acknowledgements
+
+TODO(author): thank the participants and funders of the study whose data shaped the rules, and the laboratory, after the open items at the top of `paper.md` are resolved (origin of the 2023 laboratory scripts, agreement to name the laboratory).
+
+## Supplementary materials
+
+The supplement contains the source of this article (`sleepcleanr-rj.Rmd`), the bibliography (`RJreferences.bib`), `_Rpackages.txt`, the cover letter, and the folder `supplement_data/` with the four benchmark result files used in the evaluation and the script `competitor_check.R` that produces the figures quoted in the section on existing software. The bundled diary and its list of injected mistakes are in the package. TODO(author): add the benchmark scripts of `validation/synthetic/` if the size of the zip allows it (limit 10 MB).
+
+<!-- Headings are numbered by the rjtools template, so they are not numbered
+here. The published articles also end with "CRAN packages used" and "CRAN Task
+Views implied by cited packages" subsections; rjtools writes those when the
+article is rendered, so check them after the first rjtools render. -->

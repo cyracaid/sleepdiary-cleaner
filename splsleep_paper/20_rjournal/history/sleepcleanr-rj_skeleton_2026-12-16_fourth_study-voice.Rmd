@@ -1,0 +1,221 @@
+---
+# R Journal article skeleton (rjtools). Fill every TODO(author); delete this
+# comment before submission. Requirements being met are tracked in CHECKLIST.md.
+title: "sleepcleanr: A Reproducible Pipeline for Cleaning Sleep Diary Data"
+abstract: >
+  TODO(author): plain text, at most 250 words, no markup. Say what the package
+  does (cleans self-reported sleep-diary EMA data with deterministic rules and
+  a human-review loop that records every change), who it is for, and what the
+  reader will be able to do after reading the article.
+author:
+  - name: Cai Dong
+    affiliation: Yonsei University
+    orcid: 0009-0001-0706-0335
+    email: TODO(author)
+  - name: Maia ten Brink
+    affiliation: Columbia University Irving Medical Center
+    orcid: 0000-0001-6987-1339
+    email: TODO(author)
+date: "`r Sys.Date()`"
+bibliography: RJreferences.bib
+output:
+  rjtools::rjournal_pdf_article:
+    toc: no
+  rjtools::rjournal_web_article:
+    self_contained: yes
+    toc: no
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      fig.width = 6.5, fig.height = 4)
+library(sleepcleanr)
+scratch <- file.path(tempdir(), "sleepcleanr_rj")
+dir.create(scratch, showWarnings = FALSE)
+```
+
+## Introduction
+
+TODO(author): one opening paragraph that states the problem and the package, 90 to 165 words of abstract are written separately (sample articles: 88 to 165 words).
+
+### Cleaning sleep diaries
+
+TODO(author), about one page. Reuse the "Summary" and "Statement of need"
+paragraphs of `paper.md` (the JOSS draft), shortened:
+
+- Sleep diaries collected by ecological momentary assessment are noisy at the
+  points that matter: clock times typed as free text carry AM/PM reversals,
+  adjacent-event swaps and duration values typed into time fields.
+- Two common practices both fail: fully automatic repair changes plausible
+  entries without a trace; fully manual review does not scale.
+- The package's answer: unambiguous errors are corrected by rules, everything
+  else goes to a review worksheet, and every change is recorded.
+
+### Existing software and our contribution
+
+TODO(author). The Journal requires a comparison with existing packages and
+rejects articles that do not make one. Before writing, search CRAN, Bioconductor
+and the CRAN Task Views for sleep-diary, EMA and actigraphy packages, and
+general data-validation packages, and for each one state in a sentence or two
+what it does and what it does not do that this package does. Do not name a
+package here until you have installed it and tried it on the demo data.
+The sample articles use a list grouped by purpose (one or two sentences per
+package, each linked to CRAN) followed by one paragraph on what this package
+adds; a table is optional. Candidate columns if a table is used: diary-specific
+rules, audit trail, human-review step, configurability.
+
+### Outline of the article
+
+TODO(author): one paragraph naming each section below. State here that the
+package is on CRAN (version TODO), that the source is on GitHub, and that the
+supplement zip contains the scripts and the synthetic data that regenerate
+every result in the article.
+
+## Package design
+
+TODO(author), about two pages. The three subsections below ("Data", "Data cleaning pipeline", "Flags") are the text that Cai and Maia read through together and agreed on (Methods v5 meeting version, 2026-12-04, up to the reading marker). It is the Methods v5 meeting text (`methods_source/METHODS_v5_meeting-snapshot_with-Maia-comments_2026-12-04.md`) with six corrections that make it agree with the code (2026-12-16); the heading lines are in the Journal's sentence case. Each correction is listed in a comment block with the original wording, and is shown as a tracked change, next to Maia's own comments, in `methods_source/METHODS_v5_tracked-code-consistency_blue-verified_2026-12-16.docx`. The six corrections have not yet been accepted by Maia; until she does, treat them as proposals. The comment blocks are review notes and must be deleted before submission.
+
+### Data
+
+<!-- MAIA'S COMMENTS ON THIS SUBSECTION (2026-12-03), not applied:
+ - on "Sleep time" (item list): maybe clearer to call it try-sleep time or something
+ - on "in hours and minutes": check that this is correct
+ - on "2,848 contained entries ... 2,857": after re-running the pipeline, re-check these numbers
+CODE CHECK (2026-12-16): all study counts here come from an older run and have not been regenerated. -->
+
+The study dataset contained 13,990 EMA submission rows from 237 participants, with a maximum of 15 days of data per participant. Sleep was reported each morning in a diary that asked about the previous night. The items used in this paper were worded as follows:
+
+-   Bedtime: "What time did you get into bed?"
+-   Sleep time: "What time did you try to go to sleep?"
+-   Sleep onset latency (SOL, self-reported): "How long did it take for you to fall asleep?"
+-   Number of night awakenings: "How many times did you wake up, not counting your final awakening?"
+-   Wake after sleep onset (WASO, self-reported): "In total, how long did these awakenings last?"
+-   Final awakening: "What time was your final awakening?"
+-   Time out of bed: "What time did you get out of bed for the day?"
+
+Each clock time was answered as one item with two inputs: \[\[the hour and minutes, typed by the participant, and AM or PM, chosen from a list\]\]. SOL and WASO were typed as free text, where the prompt instructed them to enter duration in hours and minutes. Sleep onset time is a clock time calculated as sleep time plus self-reported sleep onset. The sleep period is the duration calculated between sleep onset clock time and final awakening clock time. Diary-derived total sleep time (TST) was calculated from the sleep period duration minus the self-reported WASO. If no awakenings during sleep were reported, WASO was set to 0. Otherwise, if any of the parts of this TST calculation were missing or could not be trusted (for example, when it was longer than the interval itself), then TST was left missing.
+
+Among the morning diary records, 2,848 contained entries for all four clock times, 2,860 contained a self-reported SOL, and 2,857 of these could be converted to minutes.
+
+### Data cleaning pipeline
+
+<!-- MAIA'S COMMENTS ON THIS SUBSECTION, not applied:
+ - on "untrusted" (Data section, TST sentence): more detail needed
+ - on "entry": try to use this phrase consistently
+CODE CHECK (2026-12-16), wording that differed from the code at HEAD 30bde24. The text below HAS BEEN CHANGED; the original wording is given in each item as WAS:
+ 1. Order, stage 1. WAS: "repeatedly, until the gap was >12 hours"; now "under 12 hours". The code (R/normalize_sequence.R, lines 149-155) repeats while the gap is at least 12 hours, so it stops when the gap is under 12 hours.
+ 2. Same stage. WAS: "... occurring after bedtime"; now "... occurring 12 hours or more after bedtime". The code applies it only when the sleep time is 12 hours or more after bedtime.
+ 3. Durations. WAS: "a value of >4 hours"; now "at least 4 hours". The code (R/interval_parse.R, line 537) recodes at 240 minutes or more, so exactly 4 hours is recoded too.
+ 4. Data section, TST sentence. WAS: "minus the self-reported SOL and WASO"; now "minus the self-reported WASO". Sleep onset already includes SOL, so the code (R/sleep_time_metrics.R, lines 208-241) computes TST as sleep period minus WASO (Carney et al., 2012). Read literally, the text subtracts SOL twice. -->
+
+We implemented a structured, auditable correction pipeline called `sleepcleanr`, an R package we created for non-destructive automated sleep diary processing with human review. The pipeline keeps every original response next to any changed value, and nights that are unusual for the sample but internally consistent are kept as reported. Each changed value carries a source label (algorithm, manual, or both); algorithmic changes also carry the name of the rule. The pipeline changes a value only in the cases described in this section; everything else it finds is flagged for a person to review, as described in the next section.
+
+**Timestamps.** Clock times and AM/PM marks, recorded in separate fields, were combined into full timestamps. Evening bedtime and time tried to sleep entries at or after 16:00 were assigned to the preceding calendar day. All calculations used the study time zone, `America/Los_Angeles`, so that local clock differences across daylight saving changes were kept.
+
+**Durations (SOL, WASO).** These were typed as free text, so the same duration arrived in many forms. Each entry was read in three steps: invalid strings were set aside, the format was repaired, and the result was converted to minutes. Entries that are empty or contain only letters were treated as missing. A missing colon was restored based on the number of digits (e.g., "0130" became 01:30, that is, 1 hour 30 minutes; "45" became 45 minutes). A misplaced colon was moved ("1:2:34" or ":0000" became a standard hh:mm form), and entries of greater than 60 minutes changed to hours (e.g., "90:00" was read as 90 minutes). An entry such as "10:30" could mean 10 hours and 30 minutes or 10 minutes and 30 seconds. We interpreted the entry as minutes and seconds only when the hours-and-minutes total would give a value of at least 4 hours. Thus, an entry of "01:30" remained interpreted 90 minutes. Missing or untrusted WASO values stayed missing, and no timestamp or duration was imputed.
+
+**Order of the clock time entries.** A common error was mis-entering the clock time for one item in place of another, which results in impossible calculations for TST and other sleep metrics. Therefore, the successive order of clock time entries for bedtime, time tried to sleep, final awakening, and time out of bed was enforced in two stages on records that had all four times. Stage 1 handles AM/PM and cross-day slips: if the get-up time was 12 hours or more after the final awakening, 12 hours were subtracted (repeatedly, until the gap was under 12 hours), and the same was done if time tried to sleep clock time was reported as occurring 12 hours or more after bedtime. The sleep-to-awakening period had no such rule. Stage 2 handles reversed neighbors: if two adjacent time entries were in the wrong order but differed by less than 3 hours, suggesting that they were typed into each other's field, then the two values were exchanged. Time tried to sleep and final awakening were exchanged only if bedtime was not later than the awakening and the awakening was not exactly 00:00 (some participants typed 0 for "none"). Identical neighboring times were kept as entered. The thresholds and the full rule list are in the package documentation (vignette `pipeline-architecture` and `THRESHOLDS.md`).
+
+### Flags
+
+<!-- MAIA'S COMMENTS ON THIS SUBSECTION, not applied:
+ - on "manual checking": stick with one phrase, human review or manual checking
+ - on "Worksheets [below]": or Supplementary Materials?
+ - on the red text "SOL longer than the bedtime-to-time-tried-to-sleep interval by more than 15 minutes,": remove this as a flag
+ - on "; see Supplementary Materials": this detail can go into the supplementary material (the low-baseline backup rule)
+ - on "record" (Order and plausibility bullet): change "record" to "entry"
+CODE CHECK (2026-12-16), text below HAS BEEN CHANGED:
+ 5. The 15-minute example (red in Maia's file), now deleted. WAS: "SOL longer than the bedtime-to-time-tried-to-sleep interval by more than 15 minutes, or". The code no longer flags this. NEWS.md (2026-12-09) says a SOL longer than the bedtime-to-try-sleep interval is not an error, because the item is the time the person tried to sleep. This agrees with Maia's comment.
+ 6. Individual-baseline flag. WAS: "median values were at least 5 min"; now "... at least 5 min for SOL and 3 min for WASO". 5 minutes holds for SOL. For WASO the code uses 3 minutes (inst/config_default.yaml, cross_participant.metrics.waso.min_baseline_for_spike).
+READING POSITION: the Cai-and-Maia read-through stopped inside this third bullet, right after the sentence ending "WASO: 60 min)." The rest of the Methods (worksheets, joint review, misread-item check, delivered data, audit, validation, impact) has NOT been read together and is not copied here. -->
+
+**What the flags are for.** Flags were used to mark an entry for a human to examine and make a determination about cleaning, imputing, or dropping. The automated pipeline added flags but left underlying values unchanged. Three kinds of flags were added:
+
+-   *Parsing flags* mark duration entries (e.g., SOL, WASO) that could not be read with confidence. Entries that allowed both readings described above were labeled ambiguous (35 SOL and 11 WASO entries). Entries that could not be converted at all, such as strings of five or more digits, were flagged for manual checking.
+-   *Order and plausibility flags* mark entries whose clocks times were still out of order after the two stages above, or whose intervals were too short or too long (see Worksheets \[below\] for the thresholds).
+-   *Consistency and individual-baseline flags* mark values that disagree with another report of the same night or with the participant's usual values. A self-reported duration (e.g., SOL, WASO) that disagrees with the duration derived from the timestamps was flagged: for example, self-reported WASO longer than the sleep period. Each participant was also compared with their own usual values, if they had at least 3 days of data and if their median values were at least 5 min for SOL and 3 min for WASO (if the median value is \<5 min, an alternative flagging rule is used; see Supplementary Materials). An observation was flagged when it was far above the participant's median. Specifically, three conditions needed to be satisfied for an entry to be flagged: it had to be at least 5 absolute deviations from the median, at least four times higher than the participant's median, and above a minimum threshold for a given metric \[SOL: 120 min; WASO: 60 min).
+
+TODO(author): the review loop (worksheets, joint review, what is left in the delivered data), the audit trail (step ledger, per-night correction type) and the configurable thresholds. These come from the part of the Methods that Cai and Maia have not read together yet; write them for the package, not for the study, after that read-through. Source: `methods_source/` and `vignettes/pipeline-architecture.Rmd`.
+
+## A worked example
+
+The bundled demo diary has 280 nights and 32 injected mistakes; a second file
+lists which night got which mistake. Everything in this section runs when the
+article is built.
+
+```{r data}
+cfg <- load_config(system.file("extdata", "synthetic_config.yaml",
+                               package = "sleepcleanr"))
+raw <- readRDS(system.file("extdata", "synthetic_sleep_data_demo.rds",
+                           package = "sleepcleanr"))
+truth <- utils::read.csv(system.file("extdata",
+                                     "synthetic_sleep_data_demo_truth.csv",
+                                     package = "sleepcleanr"))
+table(truth$error_type)
+```
+
+The cleaning chain takes a data frame and returns a `sleep_diary` object that
+remembers each step:
+
+```{r chain}
+owd <- setwd(scratch)
+invisible(utils::capture.output(
+  diary <- run_cleaning_chain(raw, cfg = cfg, verbose = FALSE)
+))
+setwd(owd)
+cleaned <- as.data.frame(diary)
+table(cleaned$data_category)
+```
+
+Because the mistakes were injected, each can be checked against what the rules
+did with it:
+
+```{r found}
+key <- function(d) paste(d$pid, d$day_num)
+i <- match(key(truth), key(cleaned))
+table(truth$error_type, cleaned$data_category[i])
+```
+
+TODO(author): add the full-pipeline run (`run_pipeline()`, about 20 seconds),
+`review_verdict()`, the step ledger, and one figure. The code for all of these
+is in `vignettes/workflow.Rmd`; copy it rather than rewriting it. Figures need
+alt-text in the chunk options (`fig.alt = "..."`).
+
+## Evaluation on injected errors
+
+TODO(author). State what was measured and how, using the synthetic benchmark in
+`validation/synthetic/` (injection, then detection and correction rates) and
+`VALIDATION_REPORT.md`. Copy the numbers from those files; do not retype them
+from memory. Say what the benchmark cannot show: injected errors are the ones
+the authors thought of.
+
+## Discussion
+
+TODO(author). Include, because they are true and a reviewer will find them:
+
+- In the demo diary, the five injected AM/PM mistakes on the sleep time are not
+  flagged by the rules.
+- The shipped thresholds were set on one laboratory's data.
+- The review step needs a person; the package does not decide what the true
+  time was.
+
+## Summary
+
+TODO(author), about 150 words: what the package does, what it does not do, where it
+goes next.
+
+## Acknowledgements
+
+TODO(author). Resolve the open items listed at the top of `paper.md` first
+(origin of the 2023 laboratory scripts, agreement to name the laboratory).
+
+### Supplementary materials
+
+TODO(author): list the files in the supplement zip (this article's source, the
+`.bib`, the synthetic diary and its truth table, scripts that regenerate the
+tables).
+
+<!-- Headings are numbered by the rjtools template, so they are not numbered
+here. The published articles also end with "CRAN packages used" and "CRAN Task
+Views implied by cited packages" subsections; rjtools writes those when the
+article is rendered, so check them after the first rjtools render. -->
