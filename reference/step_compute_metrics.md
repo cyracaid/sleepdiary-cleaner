@@ -101,7 +101,7 @@ x <- step_apply_duration_corrections(x)
 #>   Correction rows skipped: 0
 #> 
 #> === Clock-time rule for reinterpreted SOL / WASO text ===
-#>   Reinterpreted entries seen: 0; recomputed: 0; set to missing: 0; kept: 0
+#>   Reinterpreted entries seen: 0; recomputed: 0; set to missing: 0; left for review: 0; kept: 0
 #>   Each entry and what was done: output/duration_clock_rule_log.csv
 #> 
 #> === Applying human metric review acceptances ===
@@ -118,7 +118,7 @@ x <- step_compute_metrics(x)
 setwd(owd)
 x
 #> <sleep_diary> after step 7 (Compute metrics)
-#>   280 records x 114 columns  |  17 ms
+#>   280 records x 114 columns  |  15 ms
 #>   new columns: self_diffcalc_sol_minutes, self_diffcalc_totaltrysleep_minutes, sol_duration_for_review_status, duration_totalmin_sol_estimate_am_mincalc_for_review (+16 more)
 #>   chain: 6 step(s) recorded
 x$step$label

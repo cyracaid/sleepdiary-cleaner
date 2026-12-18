@@ -78,12 +78,14 @@ vignette）。这是管线 真正干活的部分——上面的步骤是围绕�
 
 **时钟时间规则（Step 6.5，自 1.8.0 起）。**
 只看解析器已经重新解读过（MM:SS 或 `dd:00`）的 SOL/WASO
-文本，人工修正过的行一律不碰。SOL 填的是入睡时刻（与记录的 入睡时间相差
-5 分钟以内，且在就寝后 0–60 分钟）→ 重算为该时刻减就寝时间；SOL 填
-的是就寝时刻、以及看起来是时钟时间的 WASO → 置为缺失；以 `:00`
-结尾的文本仍按 分钟读；其余保持解析值，仍由 Step 8 标记。每个判定写入
-`output/duration_clock_rule_log.csv`。阈值：`duration_clock_rule.tolerance_min`、
-`window_min`、`near_min`；`duration_clock_rule.enabled = FALSE` 可关闭。
+文本，人工修正过的行一律不碰。SOL 填的钟点按”开始尝试睡”的
+时间来读：填的钟点减开始尝试睡的时间，如果落在这个人自己平时 SOL
+的范围内（取他 按普通分钟填写的那些夜晚的最小值到最大值），SOL
+就取这个差值；如果正好等于开始 尝试睡的时间，SOL = 0；其余像钟点的 SOL
+保持解析值，并标记给人看。看起来是时钟 时间的 WASO 置为缺失；以 `:00`
+结尾的文本仍按分钟读。每个判定写入
+`output/duration_clock_rule_log.csv`。设置项：`duration_clock_rule.near_min`、
+`min_own_nights`；`duration_clock_rule.enabled = FALSE` 可关闭。
 
 **决策三态：**
 

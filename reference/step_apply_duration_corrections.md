@@ -101,7 +101,7 @@ x <- step_apply_duration_corrections(x)
 #>   Correction rows skipped: 0
 #> 
 #> === Clock-time rule for reinterpreted SOL / WASO text ===
-#>   Reinterpreted entries seen: 0; recomputed: 0; set to missing: 0; kept: 0
+#>   Reinterpreted entries seen: 0; recomputed: 0; set to missing: 0; left for review: 0; kept: 0
 #>   Each entry and what was done: output/duration_clock_rule_log.csv
 #> 
 #> === Applying human metric review acceptances ===

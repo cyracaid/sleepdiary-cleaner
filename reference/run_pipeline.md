@@ -292,7 +292,7 @@ run_pipeline(config = cfg, project_dir = proj, verbose = FALSE)   # about 20 s
 #>   Correction rows skipped: 0
 #> 
 #> === Clock-time rule for reinterpreted SOL / WASO text ===
-#>   Reinterpreted entries seen: 0; recomputed: 0; set to missing: 0; kept: 0
+#>   Reinterpreted entries seen: 0; recomputed: 0; set to missing: 0; left for review: 0; kept: 0
 #>   Each entry and what was done: output/duration_clock_rule_log.csv
 #> 
 #> === Applying human metric review acceptances ===
@@ -755,7 +755,7 @@ run_pipeline(config = cfg, project_dir = proj, verbose = FALSE)   # about 20 s
 #>   Report: output/audit_integrity_report.csv
 #> 
 #> ────────────────────────────────────────────────────────────
-#>   FINAL CORRECTION STATUS  (run 20261218_0113)
+#>   FINAL CORRECTION STATUS  (run 20261218_0229)
 #> ────────────────────────────────────────────────────────────
 #>                    A (After Step 4 (auto-normalize)) E (After Step 8 (auto-detection))         Δ
 #>   ──────────────────────────────────────────────────────
@@ -770,17 +770,17 @@ run_pipeline(config = cfg, project_dir = proj, verbose = FALSE)   # about 20 s
 #>   TIMESTAMP_ISSUE: 0  DURATION_ISSUE: 10  AMOUNT_FLAG: 0  SELF_REPORTED_FLAG: 4
 #> ────────────────────────────────────────────────────────────
 #> 
-#> [WARNING] Failed to process research_ready/F36.png : R: cache resources exhausted `/tmp/Rtmp2FL6Q3/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F36.png' @ error/cache.c/OpenPixelCache/3996 
-#> [WARNING] Failed to process research_ready/F37.png : R: cache resources exhausted `/tmp/Rtmp2FL6Q3/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F37.png' @ error/cache.c/OpenPixelCache/3996 
-#> [WARNING] Failed to process research_ready/F30.png : R: cache resources exhausted `/tmp/Rtmp2FL6Q3/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F30.png' @ error/cache.c/OpenPixelCache/3996 
-#> [WARNING] Failed to process research_ready/F31.png : R: cache resources exhausted `/tmp/Rtmp2FL6Q3/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F31.png' @ error/cache.c/OpenPixelCache/3996 
-#> [WARNING] Failed to process research_ready/F32.png : R: cache resources exhausted `/tmp/Rtmp2FL6Q3/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F32.png' @ error/cache.c/OpenPixelCache/3996 
-#> [WARNING] Failed to process research_ready/F33.png : R: cache resources exhausted `/tmp/Rtmp2FL6Q3/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F33.png' @ error/cache.c/OpenPixelCache/3996 
-#> [WARNING] Failed to process research_ready/F34.png : R: cache resources exhausted `/tmp/Rtmp2FL6Q3/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F34.png' @ error/cache.c/OpenPixelCache/3996 
-#> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/Rtmp2FL6Q3/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F22.png' @ error/cache.c/OpenPixelCache/3996 
-#> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/Rtmp2FL6Q3/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F24.png' @ error/cache.c/OpenPixelCache/3996 
-#> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/Rtmp2FL6Q3/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F26.png' @ error/cache.c/OpenPixelCache/3996 
-#> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/Rtmp2FL6Q3/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F28.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] Failed to process research_ready/F36.png : R: cache resources exhausted `/tmp/RtmprcKltJ/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F36.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] Failed to process research_ready/F37.png : R: cache resources exhausted `/tmp/RtmprcKltJ/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F37.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] Failed to process research_ready/F30.png : R: cache resources exhausted `/tmp/RtmprcKltJ/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F30.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] Failed to process research_ready/F31.png : R: cache resources exhausted `/tmp/RtmprcKltJ/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F31.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] Failed to process research_ready/F32.png : R: cache resources exhausted `/tmp/RtmprcKltJ/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F32.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] Failed to process research_ready/F33.png : R: cache resources exhausted `/tmp/RtmprcKltJ/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F33.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] Failed to process research_ready/F34.png : R: cache resources exhausted `/tmp/RtmprcKltJ/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F34.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmprcKltJ/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F22.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmprcKltJ/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F24.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmprcKltJ/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F26.png' @ error/cache.c/OpenPixelCache/3996 
+#> [WARNING] row_strip failed: R: cache resources exhausted `/tmp/RtmprcKltJ/sleepcleanr_run/latest_visualization_synth_n280/research_ready/F28.png' @ error/cache.c/OpenPixelCache/3996 
 head(pipeline_results()$corrected_ema_data)
 #>    pid day_num row_id  StartDate time_bed_am_hhmm time_bed_am_ampm
 #> 1 1001       1      1 2026-01-15            12:20               AM

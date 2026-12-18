@@ -82,14 +82,16 @@ the steps above are the scaffolding around it.
 
 **Clock-time rule (Step 6.5, since 1.8.0).** Only SOL/WASO text the
 parser already reinterpreted (MM:SS or `dd:00`) is looked at, and rows a
-person corrected are never touched. A SOL typed as the sleep-onset time
-(within 5 min of the recorded sleep onset and 0–60 min after bedtime) is
-recomputed as that time minus bedtime; a SOL typed as the bedtime, and a
-WASO that looks like a clock time, are set to missing; text ending in
-`:00` stays as minutes; everything else is left as parsed and still
-flagged at Step 8. Each decision is logged to
-`output/duration_clock_rule_log.csv`. Thresholds:
-`duration_clock_rule.tolerance_min`, `window_min`, `near_min`;
+person corrected are never touched. A SOL typed as a clock time is read
+against the try-to-sleep time: when the typed time minus the
+try-to-sleep time falls within the person’s own SOL range (minimum to
+maximum over their nights typed as plain minutes), SOL is that
+difference; when it equals the try-to-sleep time, SOL is 0; any other
+clock-like SOL is left as parsed and flagged for a person. A WASO that
+looks like a clock time is set to missing; text ending in `:00` stays as
+minutes. Each decision is logged to
+`output/duration_clock_rule_log.csv`. Settings:
+`duration_clock_rule.near_min`, `min_own_nights`;
 `duration_clock_rule.enabled = FALSE` turns it off.
 
 **Decision tri-state:**

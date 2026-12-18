@@ -78,6 +78,13 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="sleepcleanr-development-version">sleepcleanr (development version)<a class="anchor" aria-label="anchor" href="#sleepcleanr-development-version"></a></h2>
+<div class="section level3">
+<h3 id="changed-development-version">Changed<a class="anchor" aria-label="anchor" href="#changed-development-version"></a></h3>
+<ul><li>The Step 6.5 clock-time rule now reads a SOL typed as a clock time against the try-to-sleep time, not the bedtime. SOL is the time from trying to sleep to falling asleep, so the old recompute (typed time minus bedtime) gave the bedtime-to-try-sleep interval, and it only fired within 5 minutes of the try-to-sleep time. The new rule, in order: when the typed time minus the try-to-sleep time (12-hour dial) is above 0 and within the person’s own SOL range, SOL is that difference (the person worked out when they fell asleep); when the typed time is exactly the try-to-sleep time, SOL is 0; any other clock-like SOL keeps the parser’s value and is flagged for a person through <code>duration_totalmin_sol_estimate_am_checkforerrors</code>, so it reaches the Step 8 review list (before, these rows were logged as “left for review” but not flagged). The person’s own range is the minimum to maximum SOL over their nights whose SOL the parser read as plain minutes; reinterpreted or clock-like entries do not count. A clock-like SOL is no longer set to missing for matching the bedtime: it is flagged, and the log names the clock time it matches. New key <code>duration_clock_rule.min_own_nights</code> (default 3); <code>tolerance_min</code> and <code>window_min</code> are removed. Step 8 no longer adds <code>SOL_estimate:equals_clock_time</code> to a row the clock-time rule resolved. Outputs change for rows with a clock-like SOL: <code>sol_selfreport_minutes</code>, <code>sol_h</code>, TST, sleep efficiency, <code>flag_severity</code>, <code>duration_clock_rule_log.csv</code>, F18 and F19.</li>
+</ul></div>
+</div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.11.0" id="sleepcleanr-1110">sleepcleanr 1.11.0<a class="anchor" aria-label="anchor" href="#sleepcleanr-1110"></a></h2>
 <div class="section level3">
 <h3 id="changed-1-11-0">Changed<a class="anchor" aria-label="anchor" href="#changed-1-11-0"></a></h3>
