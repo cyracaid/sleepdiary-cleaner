@@ -109,10 +109,10 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 | **F15** | 图 S13 | Supplement | `pipeline_cleaning/F15.png` | `figure12_step_flag_table.R:15` | [§4 · 逐步标记账本](#c-a1) | 2026-11-24 |
 | **F16** | 图 S14 | Supplement | `pipeline_cleaning/F16.png` | `sleep_visualization.R:2621` | [§4 · 值得二次检查的参与者](#c-p26) | 2026-11-24 |
 | **F17** | 图 S19 | Supplement | `pipeline_cleaning/F17.png` | `sleep_visualization.R:3242` | [§4 · 时间顺序反了的夜晚，按机制](#c-f17) | 2026-11-24 |
-| **F18** | 图 S20 | Supplement | `pipeline_cleaning/F18.png` | `sleep_visualization.R:3303` | [§4 · 钟点规则的处理结果](#c-f18) | 2026-11-24 |
-| **F19** | 图 S21 | Supplement | `pipeline_cleaning/F19.png` | `sleep_visualization.R:3335` | [§4 · 像钟点的 SOL 与本人时间](#c-f19) | 2026-11-24 |
-| **F20** | 图 S22 | Supplement | `pipeline_cleaning/F20.png` | `sleep_visualization.R:3385` | [§4 · 合成测试里的反序形态](#c-f20) | 2026-11-24 |
-| **F21** | 图 S23 | Supplement | `pipeline_cleaning/F21.png` | `sleep_visualization.R:3514` | [§4 · 顺序颠倒的夜晚，改正前后](#c-f21) | 2026-11-24 |
+| **F18** | 图 S20 | Supplement | `pipeline_cleaning/F18.png` | `sleep_visualization.R:3307` | [§4 · 钟点规则的处理结果](#c-f18) | 2026-11-24 |
+| **F19** | 图 S21 | Supplement | `pipeline_cleaning/F19.png` | `sleep_visualization.R:3339` | [§4 · 像钟点的 SOL 与本人时间](#c-f19) | 2026-11-24 |
+| **F20** | 图 S22 | Supplement | `pipeline_cleaning/F20.png` | `sleep_visualization.R:3389` | [§4 · 合成测试里的反序形态](#c-f20) | 2026-11-24 |
+| **F21** | 图 S23 | Supplement | `pipeline_cleaning/F21.png` | `sleep_visualization.R:3517` | [§4 · 顺序颠倒的夜晚，改正前后](#c-f21) | 2026-11-24 |
 | **F22** | 图 2 | Methods | `research_ready/F22.png` | `sleep_visualization.R:1076` | [§5 · 修正影响](#c-02) | 2026-11-24 |
 | **F23** | 图 3 | Results | `research_ready/F23.png` | `sleep_visualization.R:1121` | [§5 · 睡眠变量分布](#c-02b) | 2026-11-24 |
 | **F24** | 图 4 | Results | `research_ready/F24.png` | `sleep_visualization.R:1172` | [§5 · TST 分布](#c-03) | 2026-11-24 |
@@ -1117,7 +1117,7 @@ F13 按人工审查之前的自动检查标记排名；这张表按修正后数�
 
 #### F18 · 钟点规则的处理结果（SOL / WASO）
 
-**文件** `pipeline_cleaning/F18.png` — 生成于 `sleep_visualization.R:3303`
+**文件** `pipeline_cleaning/F18.png` — 生成于 `sleep_visualization.R:3307`
 
 **论文用途** Supplement，图 S20
 
@@ -1130,6 +1130,9 @@ F13 按人工审查之前的自动检查标记排名；这张表按修正后数�
 | 按分钟保留 | 像 `5:00` 这样的填法，按 5 分钟读，不改 |
 | SOL = 所填时间 − 开始尝试睡的时间 | 两者之差落在本人平时 SOL 的范围内（按普通分钟填写的那些夜晚的最小值到最大值）：此人自己算出了几点睡着 |
 | SOL = 0 | 所填时间正好是开始尝试睡的时间 |
+| 整点按钟点读 | 填整点（如 `1:00`），按钟点读落在本人平时睡着的时间段里、且符合本人 SOL 范围，而按时长读不符合 |
+| 整点保持 | 整点按时长读和按钟点读得到的分钟数相同 |
+| 整点按小时保持 | 整点正是当晚就寝或开始尝试睡时间，但这个人在别的晚上报过 1 小时以上、且那晚不可能是钟点；或者在另一个就寝或开始尝试睡也是这个整点的晚上，正常填了时长 |
 | 置缺失 | WASO 像钟点；原文保留 |
 | 留给人看 | 像钟点的 SOL，两条规则都不符合（超出本人范围、与就寝或其他钟点完全相同、或本人可参照的夜晚太少）；值保持解析结果，并标记给人看 |
 
@@ -1142,6 +1145,7 @@ F13 按人工审查之前的自动检查标记排名；这张表按修正后数�
 
 - **算什么。** 只算区间解析器已经重新解读过的条目——按 MM:SS 规则或 `dd:00` 规则读过的那些，记录在 `*_correctionsmade` 或 `*_ambig` 里。人工已经改过的行不计入；每个计入的条目都在 `output/duration_clock_rule_log.csv` 里有一行。
 - **判断顺序。** 不以 `:00` 结尾的文本不可能是"分钟写进了小时位"，会落到 WASO 或 SOL 分支。SOL 分支把输入的时间与本人那晚开始尝试睡的时间放在 12 小时表盘上比（因为没填 AM/PM），依次是：两者之差大于 0、且落在本人平时 SOL 的范围内 → SOL 取这个差值；正好等于开始尝试睡的时间 → SOL = 0；其余 → 保持解析值，并设 `*_checkforerrors`，由第 8 步列给人看。日志会注明输入时间是否与那晚的其他钟点（就寝、醒来、起床）完全相同。
+- **整点。** `1:00`、`2:00`、`12:00` 这类文本两种读法都算：照写的读，和当作"几点睡着"的钟点读。钟点读法只有在晚于开始尝试睡、并落在本人平时睡着的时间段（开始尝试睡的时间 + 按普通分钟填写的 SOL）里时才算数；只有它符合本人 SOL 范围时才替换照写的读法。两种都符合或都不符合，或者这个整点正是当晚的就寝或开始尝试睡时间，就留给人看。最后这种情况下，如果这个人在别的晚上填过 1 小时以上、而且那晚的填写不可能是睡着时间，或者在另一个就寝或开始尝试睡也是这个整点的晚上正常填了时长，就按写的保留。这些行会加注释，但不送复核。
 - **本人范围。** 此人其他夜晚中、SOL 被解析器按普通分钟读取的那些晚的最小值到最大值。重新解读过的、像钟点的、缺失的都不算，所以一条钟点值撑不大这个范围。这样的夜晚少于 `min_own_nights` 时，留给人看。
 - **WASO 从不重算。** WASO 的钟点换算不回时长，所以看起来像钟点的 WASO 一律置缺失，留在审查队列里。
 - **默认值。** `duration_clock_rule.near_min` = 15、`.min_own_nights` = 3，两个都是配置键。
@@ -1173,7 +1177,7 @@ F13 按人工审查之前的自动检查标记排名；这张表按修正后数�
 
 #### F19 · 像钟点的 SOL 与本人时间
 
-**文件** `pipeline_cleaning/F19.png` — 生成于 `sleep_visualization.R:3335`
+**文件** `pipeline_cleaning/F19.png` — 生成于 `sleep_visualization.R:3339`
 
 **论文用途** Supplement，图 S21
 
@@ -1219,7 +1223,7 @@ F13 按人工审查之前的自动检查标记排名；这张表按修正后数�
 
 #### F20 · 合成测试里的反序形态
 
-**文件** `pipeline_cleaning/F20.png` — 生成于 `sleep_visualization.R:3385`
+**文件** `pipeline_cleaning/F20.png` — 生成于 `sleep_visualization.R:3389`
 
 **论文用途** Supplement，图 S22
 
@@ -1267,7 +1271,7 @@ F13 按人工审查之前的自动检查标记排名；这张表按修正后数�
 
 #### F21 · 顺序颠倒的夜晚，改正前后
 
-**文件** `pipeline_cleaning/F21.png` — 生成于 `sleep_visualization.R:3514`
+**文件** `pipeline_cleaning/F21.png` — 生成于 `sleep_visualization.R:3517`
 
 **论文用途** Supplement，图 S23
 

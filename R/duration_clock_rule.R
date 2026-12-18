@@ -14,6 +14,17 @@
 #   - SOL, typed time identical to the try-to-sleep time: SOL = 0;
 #   - SOL, anything else: value left as parsed and flagged for a person (*_checkforerrors = TRUE); the log notes
 #     when the typed time is identical to another of that night's clock times (bedtime, awakening, get-up);
+#   - SOL typed as a whole hour ("1:00", "2:00", "12:00", ...) can be a duration or a clock time, and neither reading
+#     wins by default (rule agreed 2026-12-18). The clock reading is possible when, as a fell-asleep time, it comes
+#     after that night's try-to-sleep time and lies within the person's own usual fell-asleep times (try-to-sleep
+#     time + SOL over their plain-minute nights). When it is not possible the value is kept as written. When it is,
+#     SOL = typed time - try-to-sleep time only if that fits the person's own SOL range and the written reading does
+#     not; if the two readings give the same minutes the value is kept; anything else is left for a person. A
+#     whole hour read as hours by the parser ("1:00" = 60 min) that is within `near_min` of that night's bedtime or
+#     try-to-sleep time is also left for a person, unless on another night the person typed an SOL of an hour or
+#     more whose typed time cannot be a fell-asleep time that night; then it is kept as written (rule agreed
+#     2026-12-18), or unless on another night with bedtime or try-to-sleep at that same hour the person typed an
+#     ordinary duration (they know the question asks how long). Rows kept for either reason get a note.
 #   - WASO, text not ending in :00: set to missing (a clock time cannot be turned back into a duration).
 # The person's own range comes only from nights whose SOL the parser read as plain minutes: no reinterpreted or
 # clock-like entry, and no missing value. With fewer than `min_own_nights` such nights the row is flagged for a
@@ -52,20 +63,70 @@ apply_duration_clock_rule <- function(data, cfg = NULL) {
     txt <- if (io %in% names(data)) data[[io]] else if (ro %in% names(data)) data[[ro]] else next
     note <- data[[nt]]
     touched <- reinterpreted(var)
+    whole_hour <- !is.na(txt) & grepl("^[0-9]{1,2}:00$", trimws(txt)) & !grepl("^0{1,2}:00$", trimws(txt))
     ce <- paste0(var, "_checkforerrors")
     if (field == "sol") {
       # each person's own SOL range, from nights read as plain minutes only
-      plain <- !touched & is.finite(data[[mc]])
+      # (a whole-hour entry can be a clock time, so it does not count either)
+      plain <- !touched & !whole_hour & is.finite(data[[mc]])
       own_n   <- tapply(plain, data$pid, sum)
       own_min <- suppressWarnings(tapply(ifelse(plain, data[[mc]], NA_real_), data$pid, min, na.rm = TRUE))
       own_max <- suppressWarnings(tapply(ifelse(plain, data[[mc]], NA_real_), data$pid, max, na.rm = TRUE))
+      # each person's usual fell-asleep times, as minutes after noon so one night is one stretch
+      noon <- function(x) (x - 720) %% 1440
+      asleep <- ifelse(plain & !is.na(slp), (noon(slp) + data[[mc]]) %% 1440, NA_real_)
+      asleep_lo <- suppressWarnings(tapply(asleep, data$pid, min, na.rm = TRUE))
+      asleep_hi <- suppressWarnings(tapply(asleep, data$pid, max, na.rm = TRUE))
+      # people who report long durations: on some night they typed an SOL of an hour or more whose typed time
+      # cannot be a fell-asleep time that night (it is before the try-to-sleep time or 6 h or more after it)
+      hm <- regmatches(trimws(txt), regexec("^([0-9]{1,2}):([0-9]{2})$", trimws(txt)))
+      typed_all <- vapply(hm, function(z) if (length(z) == 3) as.numeric(z[2]) * 60 + as.numeric(z[3]) else NA_real_, numeric(1))
+      near_all <- pmin(d12(typed_all, slp), d12(typed_all, bed), na.rm = TRUE) <= near
+      gap_all <- (typed_all - slp) %% 720
+      long_hab <- !touched & is.finite(data[[mc]]) & data[[mc]] >= 60 & !is.na(gap_all) &
+        !(near_all %in% TRUE) & !(gap_all > 0 & gap_all < 360)
+      long_n <- tapply(long_hab, data$pid, sum)
     }
-    for (i in which(touched & !manual)) {
+    for (i in which((touched | (field == "sol" & whole_hour)) & !manual)) {
       m <- regmatches(trimws(txt[i]), regexec("^([0-9]{1,3}):([0-9]{2})$", trimws(txt[i])))[[1]]
       if (length(m) != 3) next
       h <- as.numeric(m[2]); mi <- as.numeric(m[3]); typed <- h * 60 + mi
       before <- data[[mc]][i]; after <- before; action <- "kept"; cls <- NULL
-      if (mi == 0 && !(field == "sol" && !is.na(slp[i]) && min(d12(typed, slp[i]), d12(typed, bed[i]), na.rm = TRUE) <= near)) {
+      near_own <- field == "sol" && !is.na(slp[i]) && min(d12(typed, slp[i]), d12(typed, bed[i]), na.rm = TRUE) <= near
+      if (field == "sol" && whole_hour[i] && !touched[i] && near_own) {
+        # "1:00" typed on a night whose bedtime or try-to-sleep time is about 1 o'clock: one hour, or that time again.
+        # Someone who elsewhere reports an hour or more where no clock reading is possible means one hour.
+        # Someone who, on another night with bedtime or try-to-sleep at this same hour, typed an ordinary
+        # duration knows what the question asks, so the whole hour is read as they typed it.
+        same_hour <- data$pid == data$pid[i] & seq_len(nrow(data)) != i & plain &
+          ((!is.na(slp) & slp %% 720 == typed %% 720) | (!is.na(bed) & bed %% 720 == typed %% 720))
+        if (isTRUE(long_n[as.character(data$pid[i])] > 0)) {
+          cls <- "SOL whole hour at own bed or try-to-sleep time, kept (reports long durations)"
+        } else if (any(same_hour)) {
+          cls <- "SOL whole hour at own bed or try-to-sleep time, kept (typed a duration at this hour on another night)"
+        } else {
+          cls <- "SOL whole hour at own bed or try-to-sleep time, left for review"; action <- "left for review"
+        }
+      } else if (field == "sol" && whole_hour[i] && !near_own) {
+        pid_i <- as.character(data$pid[i]); n_i <- own_n[pid_i]
+        gap <- if (is.na(slp[i])) NA_real_ else (typed - slp[i]) %% 720
+        clock_noon <- noon(c(typed %% 720, typed %% 720 + 720))
+        possible <- !is.na(gap) && gap > 0 && gap < 360 && !is.na(n_i) && n_i >= min_own &&
+          any(clock_noon >= asleep_lo[pid_i] & clock_noon <= asleep_hi[pid_i])
+        if (!possible) {
+          if (!touched[i]) next                    # a plain "1:00" etc. that cannot be a clock time: not logged
+          cls <- "minutes typed in the hours slot"
+        } else {
+          fits <- function(x) !is.na(x) && x >= own_min[pid_i] && x <= own_max[pid_i]
+          if (isTRUE(all.equal(gap, before))) {
+            cls <- "SOL whole hour, both readings equal"
+          } else if (fits(gap) && !fits(before)) {
+            cls <- "SOL whole hour read as fell-asleep time"; after <- gap; action <- "recomputed"
+          } else {
+            cls <- "SOL whole hour, duration or clock time unclear, left for review"; action <- "left for review"
+          }
+        }
+      } else if (mi == 0 && !near_own) {
         cls <- "minutes typed in the hours slot"
       } else if (field == "waso") {
         cls <- "WASO probable clock time"; after <- NA_real_; action <- "set to missing"
@@ -88,7 +149,11 @@ apply_duration_clock_rule <- function(data, cfg = NULL) {
           action <- "left for review"
         }
       }
-      if (action == "left for review") {
+      if (action == "kept" && grepl(", kept (", cls, fixed = TRUE)) {
+        # kept on the person's own evidence: say so in the row, without sending it to review
+        add <- sprintf("clock-time rule: %s; typed %s", cls, trimws(txt[i]))
+        data[[nt]][i] <- if (is.na(note[i]) || note[i] == "") add else paste(note[i], add, sep = "; ")
+      } else if (action == "left for review") {
         if (ce %in% names(data)) data[[ce]][i] <- TRUE
         add <- sprintf("clock-time rule: %s; typed %s", cls, trimws(txt[i]))
         data[[nt]][i] <- if (is.na(note[i]) || note[i] == "") add else paste(note[i], add, sep = "; ")

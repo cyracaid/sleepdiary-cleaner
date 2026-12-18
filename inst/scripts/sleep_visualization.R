@@ -3293,6 +3293,10 @@ if (is.data.frame(.f34_log) && nrow(.f34_log) > 0) {
   f34_lab <- c("minutes typed in the hours slot"  = "Kept as minutes\n(e.g. typed 5:00, meant 5 minutes)",
                "SOL typed fell-asleep time"       = "SOL = typed time - try-to-sleep time\n(within the person's own SOL range)",
                "SOL typed try-to-sleep time"      = "SOL = 0\n(typed exactly the try-to-sleep time)",
+               "SOL whole hour read as fell-asleep time" = "Whole hour read as a clock time\n(only that reading fits the person's habits)",
+               "SOL whole hour, both readings equal"     = "Whole hour kept\n(duration and clock reading give the same minutes)",
+               "SOL whole hour at own bed or try-to-sleep time, kept (reports long durations)" = "Whole hour kept as hours\n(person reports long SOLs elsewhere)",
+               "SOL whole hour at own bed or try-to-sleep time, kept (typed a duration at this hour on another night)" = "Whole hour kept as hours\n(typed a duration at this hour on another night)",
                "WASO probable clock time"         = "Set to missing: WASO looks like a clock time")
   lg <- .f34_log
   lg$label <- unname(ifelse(lg$class %in% names(f34_lab), f34_lab[lg$class],

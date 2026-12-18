@@ -89,6 +89,83 @@ test_that("reinterpreted nights do not count toward the person's own range", {
   expect_true(.dcr_flag(res))                             # only 2 plain nights left
 })
 
+# A SOL typed as a whole hour ("1:00") that the parser read as hours: no reinterpretation note.
+.dcr_hour <- function(txt = "1:00", bed, slp, mincalc = 60, own_sols, own_slp = slp, touched = FALSE) {
+  d <- .dcr_row(txt, bed = bed, slp = slp, mincalc = mincalc,
+                note = if (touched) "dd:00 \u2192 00:dd" else NA_character_)
+  d$duration_totalmin_sol_estimate_am_ambig <- FALSE
+  d <- .dcr_own(d, own_sols)
+  t0 <- as.POSIXct("2020-01-01 00:00:00", tz = "UTC")
+  d$time_sleep_corrected[-1] <- t0 + own_slp * 60
+  d
+}
+
+test_that("a whole hour is read as the fell-asleep time only when that alone fits the person's habits", {
+  # try-to-sleep 00:30, usual SOL 20-40 (fell asleep 00:50-01:10): "1:00" = 30 min after trying, not 60 min
+  res <- .dcr_run(.dcr_hour(bed = 20, slp = 30, own_sols = c(20, 30, 40)))
+  expect_equal(.dcr_sol(res), 30)
+  expect_identical(res$log$class[1], "SOL whole hour read as fell-asleep time")
+  expect_false(.dcr_flag(res))
+})
+
+test_that("a whole hour that fits as either a duration or a clock time is left for review", {
+  res <- .dcr_run(.dcr_hour(bed = 20, slp = 30, own_sols = c(30, 60, 90)))   # 30 and 60 both fit
+  expect_equal(.dcr_sol(res), 60)
+  expect_true(.dcr_flag(res))
+  expect_match(res$log$class[1], "duration or clock time unclear", fixed = TRUE)
+})
+
+test_that("a whole hour that cannot be a fell-asleep time keeps its written reading and is not logged", {
+  # try-to-sleep 22:00, usually asleep 22:10-22:30: 1 o'clock is far outside, so "1:00" is one hour
+  res <- .dcr_run(.dcr_hour(bed = 1310, slp = 1320, own_sols = c(10, 20, 30)))
+  expect_equal(.dcr_sol(res), 60)
+  expect_false(.dcr_flag(res))
+  expect_equal(nrow(res$log), 0)
+})
+
+test_that("a whole hour typed on a night whose try-to-sleep time is that hour is left for review", {
+  # the other nights are at 23:20, so there is no ordinary entry at 1 o'clock to go by
+  res <- .dcr_run(.dcr_hour(bed = 50, slp = 60, own_sols = c(10, 20, 30), own_slp = 1400))
+  expect_equal(.dcr_sol(res), 60)
+  expect_true(.dcr_flag(res))
+  expect_match(res$log$class[1], "at own bed or try-to-sleep time", fixed = TRUE)
+})
+
+test_that("a whole hour at the own try-to-sleep time is kept as one hour for someone who reports long durations", {
+  d <- .dcr_hour(bed = 50, slp = 60, own_sols = c(10, 20, 30), own_slp = 1400)
+  # another night: typed 01:00 with try-to-sleep 02:00, so 1 o'clock cannot be when they fell asleep
+  x <- d[2, ]; x$day_num <- 9; x$row_id <- 9
+  x$time_bed_corrected <- as.POSIXct("2020-01-01 01:50:00", tz = "UTC")
+  x$time_sleep_corrected <- as.POSIXct("2020-01-01 02:00:00", tz = "UTC")
+  x$duration_totalmin_sol_estimate_am_input_orig <- "01:00"; x$duration_totalmin_sol_estimate_am_mincalc <- 60
+  res <- .dcr_run(rbind(d, x))
+  expect_equal(.dcr_sol(res), 60)
+  expect_false(.dcr_flag(res))
+  expect_match(res$log$class[1], "kept (reports long durations)", fixed = TRUE)
+  # a long night that could itself be a clock time (try-to-sleep 00:30) is not evidence
+  x$time_bed_corrected <- as.POSIXct("2020-01-01 00:20:00", tz = "UTC")
+  x$time_sleep_corrected <- as.POSIXct("2020-01-01 00:30:00", tz = "UTC")
+  expect_true(.dcr_flag(.dcr_run(rbind(d, x))))
+})
+
+test_that("a whole hour at the own try-to-sleep time is kept when the person typed a duration at that hour before", {
+  # pid 7288 day 13 in the study: try-to-sleep 01:00, typed 01:00; on other 01:00 nights typed 00:10-00:40
+  res <- .dcr_run(.dcr_hour(bed = 30, slp = 60, own_sols = c(10, 20, 40), own_slp = 60))
+  expect_equal(.dcr_sol(res), 60)
+  expect_false(.dcr_flag(res))
+  expect_match(res$log$class[1], "kept (typed a duration at this hour on another night)", fixed = TRUE)
+  expect_match(res$data$duration_totalmin_sol_estimate_am_correctionsmade[1],
+               "clock-time rule: SOL whole hour at own bed or try-to-sleep time, kept (typed a duration", fixed = TRUE)
+})
+
+test_that("12:00 that could be midnight is not assumed to be 12 minutes", {
+  # pid 10253 day 4 in the study: try-to-sleep 23:10, usual SOL 10-30, usually asleep by about midnight
+  res <- .dcr_run(.dcr_hour("12:00", bed = 1390, slp = 1390, mincalc = 12, own_sols = c(10, 20, 30),
+                            own_slp = 1410, touched = TRUE))
+  expect_equal(.dcr_sol(res), 12)
+  expect_true(.dcr_flag(res))
+})
+
 test_that("minutes typed in the hours slot keep the parser's minutes", {
   expect_equal(.dcr_sol(.dcr_run(.dcr_row("10:00"))), 11)   # 10:00 is 80 min from 23:20 and 60 min from 23:00
   expect_equal(.dcr_waso(.dcr_run(.dcr_row("5:00", field = "waso"))), 11)

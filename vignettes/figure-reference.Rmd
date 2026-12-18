@@ -138,10 +138,10 @@ the pipeline-cleaning figures (§4; `F09` was retired on 2026-12-10) and `F22`�
 | **F15** | Figure S13 | Supplement | `pipeline_cleaning/F15.png` | `figure12_step_flag_table.R:15` | [§4 · Step Flag Ledger](#f15-step-flag-ledger) | 2026-11-24 |
 | **F16** | Figure S14 | Supplement | `pipeline_cleaning/F16.png` | `sleep_visualization.R:2621` | [§4 · Participants Worth a Second Look](#f16-participants-worth-a-second-look) | 2026-11-24 |
 | **F17** | Figure S19 | Supplement | `pipeline_cleaning/F17.png` | `sleep_visualization.R:3242` | [§4 · Out-of-Order Nights, by Mechanism](#f17-out-of-order-nights-by-mechanism) | 2026-11-24 |
-| **F18** | Figure S20 | Supplement | `pipeline_cleaning/F18.png` | `sleep_visualization.R:3303` | [§4 · Clock-Time Rule Outcomes (SOL / WASO)](#f18-clock-time-rule-outcomes) | 2026-11-24 |
-| **F19** | Figure S21 | Supplement | `pipeline_cleaning/F19.png` | `sleep_visualization.R:3335` | [§4 · SOL Clock-Like Entries vs Own Times](#f19-sol-clock-like-entries-vs-own-times) | 2026-11-24 |
-| **F20** | Figure S22 | Supplement | `pipeline_cleaning/F20.png` | `sleep_visualization.R:3385` | [§4 · Reversal Forms in a Synthetic Test](#f20-reversal-forms-synthetic-test) | 2026-11-24 |
-| **F21** | Figure S23 | Supplement | `pipeline_cleaning/F21.png` | `sleep_visualization.R:3514` | [§4 · Out-of-Order Nights, Before and After](#f21-out-of-order-before-after) | 2026-11-24 |
+| **F18** | Figure S20 | Supplement | `pipeline_cleaning/F18.png` | `sleep_visualization.R:3307` | [§4 · Clock-Time Rule Outcomes (SOL / WASO)](#f18-clock-time-rule-outcomes) | 2026-11-24 |
+| **F19** | Figure S21 | Supplement | `pipeline_cleaning/F19.png` | `sleep_visualization.R:3339` | [§4 · SOL Clock-Like Entries vs Own Times](#f19-sol-clock-like-entries-vs-own-times) | 2026-11-24 |
+| **F20** | Figure S22 | Supplement | `pipeline_cleaning/F20.png` | `sleep_visualization.R:3389` | [§4 · Reversal Forms in a Synthetic Test](#f20-reversal-forms-synthetic-test) | 2026-11-24 |
+| **F21** | Figure S23 | Supplement | `pipeline_cleaning/F21.png` | `sleep_visualization.R:3517` | [§4 · Out-of-Order Nights, Before and After](#f21-out-of-order-before-after) | 2026-11-24 |
 | **F22** | Figure 2 | Methods | `research_ready/F22.png` | `sleep_visualization.R:1076` | [§5 · Correction Impact](#f22-correction-impact) | 2026-11-24 |
 | **F23** | Figure 3 | Results | `research_ready/F23.png` | `sleep_visualization.R:1121` | [§5 · Distribution of Sleep Variables](#f23-distribution-of-sleep-variables) | 2026-11-24 |
 | **F24** | Figure 4 | Results | `research_ready/F24.png` | `sleep_visualization.R:1172` | [§5 · TST Distribution](#f24-tst-distribution) | 2026-11-24 |
@@ -1157,7 +1157,7 @@ So that two datasets can be compared row by row, and so that a form you might ex
 
 #### F18 · Clock-Time Rule Outcomes (SOL / WASO)
 
-**File** `pipeline_cleaning/F18.png` — generated at `sleep_visualization.R:3303`
+**File** `pipeline_cleaning/F18.png` — generated at `sleep_visualization.R:3307`
 
 **Paper use** Supplement, Figure S20
 
@@ -1170,6 +1170,9 @@ So that two datasets can be compared row by row, and so that a form you might ex
 | Kept as minutes | Typed like `5:00` and read as 5 minutes; not changed |
 | SOL = typed time - try-to-sleep time | The typed time minus the person's try-to-sleep time falls within their own SOL range (minimum to maximum over their nights typed as plain minutes): they worked out when they fell asleep |
 | SOL = 0 | The typed time is exactly the try-to-sleep time |
+| Whole hour read as a clock time | A whole hour ("1:00") that, as a fell-asleep time, lies in the person's usual fell-asleep times and fits their SOL range while the written reading does not |
+| Whole hour kept | A whole hour whose duration and clock readings give the same minutes |
+| Whole hour kept as hours | A whole hour at that night's bed or try-to-sleep time, typed by someone who elsewhere reports an hour or more where no clock reading is possible, or who typed an ordinary duration on another night at that same hour |
 | Set to missing | WASO looks like a clock time; the original text is kept |
 | Left for review | Clock-like SOL that fits neither rule (outside the person's own range, identical to the bedtime or another clock time, or too few own nights); the value stays as parsed and the row is flagged for a person |
 
@@ -1182,6 +1185,7 @@ So that two datasets can be compared row by row, and so that a form you might ex
 
 - **What is counted.** Only entries the interval parser had already reinterpreted — the ones it read under the MM:SS rule or the `dd:00` rule, recorded in `*_correctionsmade` or `*_ambig`. Rows a person had already corrected are never included, and every counted row gets a line in `output/duration_clock_rule_log.csv`.
 - **Order of the checks.** Text not ending in `:00` cannot be minutes in the hours slot, so it falls through to the WASO or SOL branch. For SOL the rule reads the typed time against the person's own try-to-sleep time on a 12-hour dial (no AM/PM was typed), in this order: when the typed time minus the try-to-sleep time is above 0 and within the person's own SOL range, SOL is that difference; when the typed time is exactly the try-to-sleep time, SOL is 0; otherwise the value stays as parsed and `*_checkforerrors` is set so Step 8 lists it. The log names any of that night's clock times (bedtime, awakening, get-up) the typed time is identical to.
+- **Whole hours.** Text such as `1:00`, `2:00` or `12:00` is read both ways: as written and as a fell-asleep clock time. The clock reading counts only when it comes after the try-to-sleep time and lies within the person's usual fell-asleep times (try-to-sleep time + SOL on their plain-minute nights). It replaces the written reading only when it alone fits the person's SOL range; when both or neither fit, or the hour is that night's bed or try-to-sleep time, the row is left for a person. The last case is kept as written when the person, on another night, typed an hour or more at a time that cannot be when they fell asleep, or typed an ordinary duration on another night whose bed or try-to-sleep time was that same hour. Such rows carry a note but are not sent for review.
 - **The person's own range.** Minimum to maximum of the SOL on that person's other nights whose SOL the parser read as plain minutes. Reinterpreted or clock-like entries and missing values do not count, so one clock-time entry cannot stretch the range. With fewer than `min_own_nights` such nights the row is left for a person.
 - **WASO is never recomputed.** A WASO clock time cannot be turned back into a duration, so a WASO that looks like a clock time is set to missing and kept in the review queue.
 - **Defaults.** `duration_clock_rule.near_min` = 15, `.min_own_nights` = 3. Both are configuration keys.
@@ -1213,7 +1217,7 @@ No. The text stays in the raw input columns and the change is logged row by row;
 
 #### F19 · SOL Clock-Like Entries vs Own Times
 
-**File** `pipeline_cleaning/F19.png` — generated at `sleep_visualization.R:3335`
+**File** `pipeline_cleaning/F19.png` — generated at `sleep_visualization.R:3339`
 
 **Paper use** Supplement, Figure S21
 
@@ -1259,7 +1263,7 @@ Not necessarily: they are entries the rule declined to touch. Dots near x = 0 ar
 
 #### F20 · Reversal Forms in a Synthetic Test
 
-**File** `pipeline_cleaning/F20.png` — generated at `sleep_visualization.R:3385`
+**File** `pipeline_cleaning/F20.png` — generated at `sleep_visualization.R:3389`
 
 **Paper use** Supplement, Figure S22
 
@@ -1307,7 +1311,7 @@ No: 0% means no injected row was put back to the true value, and the right-hand 
 
 #### F21 · Out-of-Order Nights, Before and After
 
-**File** `pipeline_cleaning/F21.png` — generated at `sleep_visualization.R:3514`
+**File** `pipeline_cleaning/F21.png` — generated at `sleep_visualization.R:3517`
 
 **Paper use** Supplement, Figure S23
 
