@@ -10,10 +10,10 @@ Single source of truth for the raw input columns the pipeline consumes.
 | `pid` | `pid` | numeric | Participant ID |
 | `day_num` | `day_num` | numeric | Study day |
 | `time_bed_hhmm` | `time_bed_am_hhmm` | character | Bedtime HH:MM |
-| `time_sleep_hhmm` | `time_sleep_am_hhmm` | character | Sleep-onset HH:MM |
+| `time_sleep_hhmm` | `time_sleep_am_hhmm` | character | Try-to-sleep HH:MM (not sleep onset) |
 | `time_awake_hhmm` | `time_awake_am_hhmm` | character | **Final awakening** HH:MM — last wake before get-up (see Operational definitions) |
 | `time_getup_hhmm` | `time_getup_am_hhmm` | character | Get-up HH:MM — the moment the participant left bed |
-| `sol` | `duration_totalmin_sol_estimate_am` | numeric | Self-reported SOL (min) — bed → sleep-onset latency |
+| `sol` | `duration_totalmin_sol_estimate_am` | numeric | Self-reported SOL (min) — try-to-sleep → falling asleep |
 | `waso` | `duration_totalmin_waso_estimate_am` | numeric | Self-reported WASO (min) — *total* minutes awake after sleep onset (all middle-of-night wakings) |
 
 ## Required only when `timestamp.ampm.enabled: true`
@@ -44,10 +44,10 @@ sleep-metrics code.
 | Variable | Operational definition | Self-report anchor | CSD analog |
 |---|---|---|---|
 | `time_bed_hhmm` | Time participant **got into bed** to sleep | — | Q1 "What time did you get into bed?" |
-| `time_sleep_hhmm` | Time **fall-asleep** was attempted/succeeded (sleep onset) | `sol` | Q2 "What time did you try to go to sleep?" / Q3 "How long did it take you to fall asleep?" |
+| `time_sleep_hhmm` | Time the participant **tried to go to sleep** (not when they fell asleep). Sleep onset is calculated as this time + `sol` | — | Q2 "What time did you try to go to sleep?" |
 | `time_awake_hhmm` | **Final awakening** — the last wake-up of the night, ending the main sleep period (NOT middle-of-night wakings) | — | Q5 "What time was your final awakening?" |
 | `time_getup_hhmm` | **Get-up time** — when the participant left bed, ≥ final awakening | — | Q6 "What time did you get out of bed?" |
-| `sol` | Sleep-onset latency: bed(or sleep attempt) → sleep onset, minutes | `sol` | Q3 |
+| `sol` | Sleep-onset latency: minutes from trying to go to sleep (`time_sleep_hhmm`) to falling asleep. Not `time_sleep_hhmm` − `time_bed_hhmm`, which is the bed-to-try-sleep interval | `sol` | Q3 "How long did it take you to fall asleep?" |
 | `waso` | **Total** wake-after-sleep-onset: sum of ALL middle-of-night wakings (minutes), excluding the final awakening | `waso` | Q6?/Q7 (wake-up count × duration) |
 | `waso_count` | Number of middle-of-night waking bouts | `num_waso_estimate_am` | CSD wake-count item |
 
