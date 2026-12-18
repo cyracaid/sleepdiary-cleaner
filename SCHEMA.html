@@ -101,7 +101,7 @@
 </tr><tr><td><code>time_sleep_hhmm</code></td>
 <td><code>time_sleep_am_hhmm</code></td>
 <td>character</td>
-<td>Sleep-onset HH:MM</td>
+<td>Try-to-sleep HH:MM (not sleep onset)</td>
 </tr><tr><td><code>time_awake_hhmm</code></td>
 <td><code>time_awake_am_hhmm</code></td>
 <td>character</td>
@@ -114,7 +114,7 @@
 </tr><tr><td><code>sol</code></td>
 <td><code>duration_totalmin_sol_estimate_am</code></td>
 <td>numeric</td>
-<td>Self-reported SOL (min) — bed → sleep-onset latency</td>
+<td>Self-reported SOL (min) — try-to-sleep → falling asleep</td>
 </tr><tr><td><code>waso</code></td>
 <td><code>duration_totalmin_waso_estimate_am</code></td>
 <td>numeric</td>
@@ -178,9 +178,10 @@
 <td>—</td>
 <td>Q1 “What time did you get into bed?”</td>
 </tr><tr><td><code>time_sleep_hhmm</code></td>
-<td>Time <strong>fall-asleep</strong> was attempted/succeeded (sleep onset)</td>
-<td><code>sol</code></td>
-<td>Q2 “What time did you try to go to sleep?” / Q3 “How long did it take you to fall asleep?”</td>
+<td>Time the participant <strong>tried to go to sleep</strong> (not when they fell asleep). Sleep onset is calculated as this time + <code>sol</code>
+</td>
+<td>—</td>
+<td>Q2 “What time did you try to go to sleep?”</td>
 </tr><tr><td><code>time_awake_hhmm</code></td>
 <td>
 <strong>Final awakening</strong> — the last wake-up of the night, ending the main sleep period (NOT middle-of-night wakings)</td>
@@ -192,9 +193,9 @@
 <td>—</td>
 <td>Q6 “What time did you get out of bed?”</td>
 </tr><tr><td><code>sol</code></td>
-<td>Sleep-onset latency: bed(or sleep attempt) → sleep onset, minutes</td>
+<td>Sleep-onset latency: minutes from trying to go to sleep (<code>time_sleep_hhmm</code>) to falling asleep. Not <code>time_sleep_hhmm</code> − <code>time_bed_hhmm</code>, which is the bed-to-try-sleep interval</td>
 <td><code>sol</code></td>
-<td>Q3</td>
+<td>Q3 “How long did it take you to fall asleep?”</td>
 </tr><tr><td><code>waso</code></td>
 <td>
 <strong>Total</strong> wake-after-sleep-onset: sum of ALL middle-of-night wakings (minutes), excluding the final awakening</td>
