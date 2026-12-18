@@ -3291,13 +3291,12 @@ cat("Generating FIGURES F18-F19 (clock-time rule for SOL / WASO text)...\n")
 if (is.data.frame(.f34_log) && nrow(.f34_log) > 0) {
   # F18: what the rule did, one bar per outcome, coloured by field
   f34_lab <- c("minutes typed in the hours slot"  = "Kept as minutes\n(e.g. typed 5:00, meant 5 minutes)",
-               "SOL typed sleep onset"            = "SOL recomputed from the clock time\n(typed time close to own sleep onset)",
-               "SOL typed bedtime"                = "Set to missing: typed the bedtime",
-               "WASO probable clock time"         = "Set to missing: WASO looks like a clock time",
-               "SOL clock-like, left for review"  = "Left for review\n(clock-like, rule does not decide)",
-               "SOL clock-like, own times unavailable" = "Left for review\n(own bed / sleep times missing)")
+               "SOL typed fell-asleep time"       = "SOL = typed time - try-to-sleep time\n(within the person's own SOL range)",
+               "SOL typed try-to-sleep time"      = "SOL = 0\n(typed exactly the try-to-sleep time)",
+               "WASO probable clock time"         = "Set to missing: WASO looks like a clock time")
   lg <- .f34_log
-  lg$label <- unname(ifelse(lg$class %in% names(f34_lab), f34_lab[lg$class], lg$class))
+  lg$label <- unname(ifelse(lg$class %in% names(f34_lab), f34_lab[lg$class],
+                     ifelse(grepl("left for review$", lg$class), "Left for review\n(flagged for a person)", lg$class)))
   lg$field <- factor(lg$field, levels = c("SOL", "WASO"))
   f34_tab <- table(lg$label, lg$field)
   f34_tab <- f34_tab[order(rowSums(f34_tab)), , drop = FALSE]
@@ -3315,7 +3314,7 @@ if (is.data.frame(.f34_log) && nrow(.f34_log) > 0) {
   dev.off()
   cat("✓ Figure F18 completed\n")
 
-  # F19: SOL entries typed like a clock time, as a distance from the person's own bed and sleep-onset times
+  # F19: SOL entries typed like a clock time, as a distance from the person's own bedtime and try-to-sleep time
   ok <- exists("corrected_ema_data") && all(c("pid", "day_num", "row_id", "time_bed_corrected", "time_sleep_corrected") %in% names(corrected_ema_data))
   sol <- lg[lg$field == "SOL" & lg$class != "minutes typed in the hours slot", , drop = FALSE]
   if (ok && nrow(sol) > 0) {
@@ -3331,24 +3330,21 @@ if (is.data.frame(.f34_log) && nrow(.f34_log) > 0) {
   }
   if (ok && nrow(sol) > 0) {
     col <- ifelse(sol$action == "recomputed", sc_col("green"), ifelse(sol$action == "set to missing", sc_col("vermillion"), sc_col("grey")))
-    tol <- as.numeric(cfg_get("duration_clock_rule.tolerance_min", 5, cfg = pipeline_config))
-    win <- as.numeric(cfg_get("duration_clock_rule.window_min", 60, cfg = pipeline_config))
+    win <- 60
     rng <- function(v, lo, hi) c(min(lo, floor(min(v) / 30) * 30), max(hi, ceiling(max(v) / 30) * 30))
     png(file.path(output_dir, "pipeline_cleaning", "F19.png"), width = 8, height = 7, units = "in", res = 150)
     par(mar = c(4.5, 4.5, 7, 1))
     plot(sol$from_bed, sol$from_onset, pch = 16, cex = 1.3, col = adjustcolor(col, 0.7),
          xlim = rng(sol$from_bed, -60, win + 60), ylim = rng(sol$from_onset, -60, 60),
          xlab = "typed time minus own bedtime (min, 12-hour dial)",
-         ylab = "typed time minus own sleep onset (min, 12-hour dial)")
+         ylab = "typed time minus own try-to-sleep time (min, 12-hour dial)")
     abline(h = 0, v = 0, col = "grey85")
-    rect(0, -tol, win, tol, border = sc_col("green"), lty = 2)
-    text(win / 2, tol + 4, "recompute zone", cex = 0.7, col = sc_col("green"))
     legend("topright", bty = "n", cex = 0.8, pch = 16, col = c(sc_col("green"), sc_col("vermillion"), sc_col("grey")),
            legend = c("recomputed", "set to missing", "left for review"))
     title(main = "Figure F19: SOL entries typed like a clock time, against the person's own times", cex.main = 1.0, line = 5.2)
-    mtext("WHAT THIS ANSWERS: when someone typed a clock time in the SOL field, was it their sleep onset or their bedtime?", side = 3, line = 3.7, cex = 0.7)
-    mtext("Each dot = one entry: typed time minus own bedtime (x) and minus own sleep onset (y), on a 12-hour dial. Near y = 0: sleep onset.", side = 3, line = 2.7, cex = 0.7)
-    mtext(sprintf("N = %d entries; the dashed box is the rule's tolerance (%g min) and window (%g min)", nrow(sol), tol, win),
+    mtext("WHAT THIS ANSWERS: when someone typed a clock time in the SOL field, how far is it from their own try-to-sleep time?", side = 3, line = 3.7, cex = 0.7)
+    mtext("Each dot = one entry: typed time minus own bedtime (x) and minus own try-to-sleep time (y), on a 12-hour dial. y = 0: typed the try-to-sleep time.", side = 3, line = 2.7, cex = 0.7)
+    mtext(sprintf("N = %d entries; colour = what the clock-time rule did", nrow(sol)),
           side = 3, line = 1.4, cex = 0.72)
     dev.off()
     cat("✓ Figure F19 completed\n\n")

@@ -661,6 +661,10 @@ if (all(required_metrics %in% names(data))) {
   if (all(c("duration_totalmin_sol_estimate_am", "time_bed_am_hhmm", "time_sleep_am_hhmm") %in% names(data))) {
     sol_txt <- data$duration_totalmin_sol_estimate_am
     sol_is_clock <- same_text(sol_txt, data$time_sleep_am_hhmm) | same_text(sol_txt, data$time_bed_am_hhmm)
+    # The Step 6.5 clock-time rule already resolved a SOL typed as exactly the try-to-sleep
+    # time (SOL = 0); its other clock-like rows are flagged through *_checkforerrors.
+    if ("duration_totalmin_sol_estimate_am_correctionsmade" %in% names(data))
+      sol_is_clock <- sol_is_clock & !grepl("clock-time rule: SOL typed", data$duration_totalmin_sol_estimate_am_correctionsmade, fixed = TRUE)
     metric_duration_needs <- metric_duration_needs | sol_is_clock
     metric_duration_notes <- ifelse(
       sol_is_clock,

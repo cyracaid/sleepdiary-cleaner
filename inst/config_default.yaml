@@ -272,23 +272,23 @@ manual_corrections:
 # a clock time instead (the time they fell asleep, or woke in the night). For text
 # the interval parser had to reinterpret (the MM:SS rule or the dd:00 rule):
 #   - minutes typed in the hours slot (text ending in :00): kept as the parser's minutes
-#   - SOL typed as the sleep onset time: SOL = typed time - recorded bedtime
-#   - SOL typed as the bedtime, or a WASO that looks like a clock time: set to missing
-#   - anything else: left as parsed and still flagged for review
+#   - SOL typed as a clock time whose distance from the try-to-sleep time is within
+#     the person's own SOL range (min to max of their other nights): SOL = typed time
+#     - try-to-sleep time (the person did the arithmetic for us)
+#   - SOL typed as exactly the try-to-sleep time: SOL = 0
+#   - any other clock-like SOL: left as parsed and flagged for a person
+#   - WASO that looks like a clock time: set to missing
 # Rows a person has corrected are never touched. Each decision is written to
 # output/duration_clock_rule_log.csv.
 duration_clock_rule:
   # false switches the rule off (the parser's reading is kept for every row).
   enabled: true
-  # SOL: the typed time must be within this many minutes of the recorded sleep
-  # onset (12-hour dial, because no AM/PM is typed) ...
-  tolerance_min: 5
-  # ... and 0 to this many minutes after the recorded bedtime.
-  window_min: 60
-  # A typed time within this many minutes of the bedtime or sleep onset still
-  # counts as clock-like (so a ":00" value is not read as minutes); such rows that
-  # fail the two limits above are left for a person.
+  # A ":00" value within this many minutes of the bedtime or try-to-sleep time
+  # counts as clock-like (it is not read as minutes typed in the hours slot).
   near_min: 15
+  # The person's own SOL range needs at least this many nights whose SOL was typed
+  # as plain minutes; with fewer, a clock-like SOL is left for a person.
+  min_own_nights: 3
 
 # =============================================================================
 # NORMALIZE SETTINGS

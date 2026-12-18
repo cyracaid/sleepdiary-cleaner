@@ -1,3 +1,8 @@
+# sleepcleanr (development version)
+
+## Changed
+* The Step 6.5 clock-time rule now reads a SOL typed as a clock time against the try-to-sleep time, not the bedtime. SOL is the time from trying to sleep to falling asleep, so the old recompute (typed time minus bedtime) gave the bedtime-to-try-sleep interval, and it only fired within 5 minutes of the try-to-sleep time. The new rule, in order: when the typed time minus the try-to-sleep time (12-hour dial) is above 0 and within the person's own SOL range, SOL is that difference (the person worked out when they fell asleep); when the typed time is exactly the try-to-sleep time, SOL is 0; any other clock-like SOL keeps the parser's value and is flagged for a person through `duration_totalmin_sol_estimate_am_checkforerrors`, so it reaches the Step 8 review list (before, these rows were logged as "left for review" but not flagged). The person's own range is the minimum to maximum SOL over their nights whose SOL the parser read as plain minutes; reinterpreted or clock-like entries do not count. A clock-like SOL is no longer set to missing for matching the bedtime: it is flagged, and the log names the clock time it matches. New key `duration_clock_rule.min_own_nights` (default 3); `tolerance_min` and `window_min` are removed. Step 8 no longer adds `SOL_estimate:equals_clock_time` to a row the clock-time rule resolved. Outputs change for rows with a clock-like SOL: `sol_selfreport_minutes`, `sol_h`, TST, sleep efficiency, `flag_severity`, `duration_clock_rule_log.csv`, F18 and F19.
+
 # sleepcleanr 1.11.0
 
 ## Changed
