@@ -648,7 +648,7 @@ PNG。</p>
 <td align="center">图 S20</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F18.png</code></td>
-<td><code>sleep_visualization.R:3303</code></td>
+<td><code>sleep_visualization.R:3307</code></td>
 <td><a href="#c-f18">§4 · 钟点规则的处理结果</a></td>
 <td>2026-11-24</td>
 </tr>
@@ -657,7 +657,7 @@ PNG。</p>
 <td align="center">图 S21</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F19.png</code></td>
-<td><code>sleep_visualization.R:3335</code></td>
+<td><code>sleep_visualization.R:3339</code></td>
 <td><a href="#c-f19">§4 · 像钟点的 SOL 与本人时间</a></td>
 <td>2026-11-24</td>
 </tr>
@@ -666,7 +666,7 @@ PNG。</p>
 <td align="center">图 S22</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F20.png</code></td>
-<td><code>sleep_visualization.R:3385</code></td>
+<td><code>sleep_visualization.R:3389</code></td>
 <td><a href="#c-f20">§4 · 合成测试里的反序形态</a></td>
 <td>2026-11-24</td>
 </tr>
@@ -675,7 +675,7 @@ PNG。</p>
 <td align="center">图 S23</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F21.png</code></td>
-<td><code>sleep_visualization.R:3514</code></td>
+<td><code>sleep_visualization.R:3517</code></td>
 <td><a href="#c-f21">§4 · 顺序颠倒的夜晚，改正前后</a></td>
 <td>2026-11-24</td>
 </tr>
@@ -2025,7 +2025,7 @@ times swapped”）明显地缺席，而不是悄悄不见。</p>
 <h4 id="f18-钟点规则的处理结果sol-waso">F18 · 钟点规则的处理结果（SOL / WASO）<a class="anchor" aria-label="anchor" href="#f18-%E9%92%9F%E7%82%B9%E8%A7%84%E5%88%99%E7%9A%84%E5%A4%84%E7%90%86%E7%BB%93%E6%9E%9Csol-waso"></a>
 </h4>
 <p><strong>文件</strong> <code>pipeline_cleaning/F18.png</code> — 生成于
-<code>sleep_visualization.R:3303</code></p>
+<code>sleep_visualization.R:3307</code></p>
 <p><strong>论文用途</strong> Supplement，图 S20</p>
 <p><strong>标题与副标题</strong> 标题：<em>被读成钟点或误填时长的 SOL /
 WASO 条目</em>。副标题几行：这张图回答什么（第 6.5
@@ -2059,10 +2059,25 @@ WASO）。数据来自
 <td>所填时间正好是开始尝试睡的时间</td>
 </tr>
 <tr class="even">
+<td>整点按钟点读</td>
+<td>填整点（如
+<code>1:00</code>），按钟点读落在本人平时睡着的时间段里、且符合本人 SOL
+范围，而按时长读不符合</td>
+</tr>
+<tr class="odd">
+<td>整点保持</td>
+<td>整点按时长读和按钟点读得到的分钟数相同</td>
+</tr>
+<tr class="even">
+<td>整点按小时保持</td>
+<td>整点正是当晚就寝或开始尝试睡时间，但这个人在别的晚上报过 1
+小时以上、且那晚不可能是钟点；或者在另一个就寝或开始尝试睡也是这个整点的晚上，正常填了时长</td>
+</tr>
+<tr class="odd">
 <td>置缺失</td>
 <td>WASO 像钟点；原文保留</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>留给人看</td>
 <td>像钟点的
 SOL，两条规则都不符合（超出本人范围、与就寝或其他钟点完全相同、或本人可参照的夜晚太少）；值保持解析结果，并标记给人看</td>
@@ -2090,6 +2105,14 @@ AM/PM），依次是：两者之差大于 0、且落在本人平时 SOL 的范�
 取这个差值；正好等于开始尝试睡的时间 → SOL = 0；其余 → 保持解析值，并设
 <code>*_checkforerrors</code>，由第 8
 步列给人看。日志会注明输入时间是否与那晚的其他钟点（就寝、醒来、起床）完全相同。</li>
+<li>
+<strong>整点。</strong>
+<code>1:00</code>、<code>2:00</code>、<code>12:00</code>
+这类文本两种读法都算：照写的读，和当作”几点睡着”的钟点读。钟点读法只有在晚于开始尝试睡、并落在本人平时睡着的时间段（开始尝试睡的时间
++ 按普通分钟填写的 SOL）里时才算数；只有它符合本人 SOL
+范围时才替换照写的读法。两种都符合或都不符合，或者这个整点正是当晚的就寝或开始尝试睡时间，就留给人看。最后这种情况下，如果这个人在别的晚上填过
+1
+小时以上、而且那晚的填写不可能是睡着时间，或者在另一个就寝或开始尝试睡也是这个整点的晚上正常填了时长，就按写的保留。这些行会加注释，但不送复核。</li>
 <li>
 <strong>本人范围。</strong> 此人其他夜晚中、SOL
 被解析器按普通分钟读取的那些晚的最小值到最大值。重新解读过的、像钟点的、缺失的都不算，所以一条钟点值撑不大这个范围。这样的夜晚少于
@@ -2125,7 +2148,7 @@ SOL，不是文本本身：<code>23:30</code> 在某一晚比开始尝试睡晚 
 <h4 id="f19-像钟点的-sol-与本人时间">F19 · 像钟点的 SOL 与本人时间<a class="anchor" aria-label="anchor" href="#f19-%E5%83%8F%E9%92%9F%E7%82%B9%E7%9A%84-sol-%E4%B8%8E%E6%9C%AC%E4%BA%BA%E6%97%B6%E9%97%B4"></a>
 </h4>
 <p><strong>文件</strong> <code>pipeline_cleaning/F19.png</code> — 生成于
-<code>sleep_visualization.R:3335</code></p>
+<code>sleep_visualization.R:3339</code></p>
 <p><strong>论文用途</strong> Supplement，图 S21</p>
 <p><strong>标题与副标题</strong> 标题：<em>像钟点的 SOL
 条目与本人时间的对照</em>。副标题几行：这张图回答什么（填的时间离本人开始尝试睡的时间有多远）、一个点怎么读、以及
@@ -2180,7 +2203,7 @@ F18。</li>
 <h4 id="f20-合成测试里的反序形态">F20 · 合成测试里的反序形态<a class="anchor" aria-label="anchor" href="#f20-%E5%90%88%E6%88%90%E6%B5%8B%E8%AF%95%E9%87%8C%E7%9A%84%E5%8F%8D%E5%BA%8F%E5%BD%A2%E6%80%81"></a>
 </h4>
 <p><strong>文件</strong> <code>pipeline_cleaning/F20.png</code> — 生成于
-<code>sleep_visualization.R:3385</code></p>
+<code>sleep_visualization.R:3389</code></p>
 <p><strong>论文用途</strong> Supplement，图 S22</p>
 <p><strong>标题与副标题</strong>
 标题：<em>合成测试里顺序颠倒的夜晚，按形态</em>。副标题几行：这张图回答什么（每种顺序颠倒，规则多常把时间改回真值，多常改成别的值）、测试怎么做的、总体比例。</p>
@@ -2245,7 +2268,7 @@ recorded”。</li>
 <h4 id="f21-顺序颠倒的夜晚改正前后">F21 · 顺序颠倒的夜晚，改正前后<a class="anchor" aria-label="anchor" href="#f21-%E9%A1%BA%E5%BA%8F%E9%A2%A0%E5%80%92%E7%9A%84%E5%A4%9C%E6%99%9A%E6%94%B9%E6%AD%A3%E5%89%8D%E5%90%8E"></a>
 </h4>
 <p><strong>文件</strong> <code>pipeline_cleaning/F21.png</code> — 生成于
-<code>sleep_visualization.R:3514</code></p>
+<code>sleep_visualization.R:3517</code></p>
 <p><strong>论文用途</strong> Supplement，图 S23</p>
 <p><strong>标题与副标题</strong>
 标题：<em>本研究里顺序颠倒的夜晚，改正前后</em>。两栏。A

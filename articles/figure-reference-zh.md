@@ -149,10 +149,10 @@ QC。这里出现的每个图号（比如 “F01”、“F10”）都是文件�
 | **F15** | 图 S13 | Supplement | `pipeline_cleaning/F15.png` | `figure12_step_flag_table.R:15` | [§4 · 逐步标记账本](#c-a1) | 2026-11-24 |
 | **F16** | 图 S14 | Supplement | `pipeline_cleaning/F16.png` | `sleep_visualization.R:2621` | [§4 · 值得二次检查的参与者](#c-p26) | 2026-11-24 |
 | **F17** | 图 S19 | Supplement | `pipeline_cleaning/F17.png` | `sleep_visualization.R:3242` | [§4 · 时间顺序反了的夜晚，按机制](#c-f17) | 2026-11-24 |
-| **F18** | 图 S20 | Supplement | `pipeline_cleaning/F18.png` | `sleep_visualization.R:3303` | [§4 · 钟点规则的处理结果](#c-f18) | 2026-11-24 |
-| **F19** | 图 S21 | Supplement | `pipeline_cleaning/F19.png` | `sleep_visualization.R:3335` | [§4 · 像钟点的 SOL 与本人时间](#c-f19) | 2026-11-24 |
-| **F20** | 图 S22 | Supplement | `pipeline_cleaning/F20.png` | `sleep_visualization.R:3385` | [§4 · 合成测试里的反序形态](#c-f20) | 2026-11-24 |
-| **F21** | 图 S23 | Supplement | `pipeline_cleaning/F21.png` | `sleep_visualization.R:3514` | [§4 · 顺序颠倒的夜晚，改正前后](#c-f21) | 2026-11-24 |
+| **F18** | 图 S20 | Supplement | `pipeline_cleaning/F18.png` | `sleep_visualization.R:3307` | [§4 · 钟点规则的处理结果](#c-f18) | 2026-11-24 |
+| **F19** | 图 S21 | Supplement | `pipeline_cleaning/F19.png` | `sleep_visualization.R:3339` | [§4 · 像钟点的 SOL 与本人时间](#c-f19) | 2026-11-24 |
+| **F20** | 图 S22 | Supplement | `pipeline_cleaning/F20.png` | `sleep_visualization.R:3389` | [§4 · 合成测试里的反序形态](#c-f20) | 2026-11-24 |
+| **F21** | 图 S23 | Supplement | `pipeline_cleaning/F21.png` | `sleep_visualization.R:3517` | [§4 · 顺序颠倒的夜晚，改正前后](#c-f21) | 2026-11-24 |
 | **F22** | 图 2 | Methods | `research_ready/F22.png` | `sleep_visualization.R:1076` | [§5 · 修正影响](#c-02) | 2026-11-24 |
 | **F23** | 图 3 | Results | `research_ready/F23.png` | `sleep_visualization.R:1121` | [§5 · 睡眠变量分布](#c-02b) | 2026-11-24 |
 | **F24** | 图 4 | Results | `research_ready/F24.png` | `sleep_visualization.R:1172` | [§5 · TST 分布](#c-03) | 2026-11-24 |
@@ -1266,7 +1266,7 @@ times swapped”）明显地缺席，而不是悄悄不见。
 #### F18 · 钟点规则的处理结果（SOL / WASO）
 
 **文件** `pipeline_cleaning/F18.png` — 生成于
-`sleep_visualization.R:3303`
+`sleep_visualization.R:3307`
 
 **论文用途** Supplement，图 S20
 
@@ -1285,6 +1285,9 @@ WASO）。数据来自
 | 按分钟保留 | 像 `5:00` 这样的填法，按 5 分钟读，不改 |
 | SOL = 所填时间 − 开始尝试睡的时间 | 两者之差落在本人平时 SOL 的范围内（按普通分钟填写的那些夜晚的最小值到最大值）：此人自己算出了几点睡着 |
 | SOL = 0 | 所填时间正好是开始尝试睡的时间 |
+| 整点按钟点读 | 填整点（如 `1:00`），按钟点读落在本人平时睡着的时间段里、且符合本人 SOL 范围，而按时长读不符合 |
+| 整点保持 | 整点按时长读和按钟点读得到的分钟数相同 |
+| 整点按小时保持 | 整点正是当晚就寝或开始尝试睡时间，但这个人在别的晚上报过 1 小时以上、且那晚不可能是钟点；或者在另一个就寝或开始尝试睡也是这个整点的晚上，正常填了时长 |
 | 置缺失 | WASO 像钟点；原文保留 |
 | 留给人看 | 像钟点的 SOL，两条规则都不符合（超出本人范围、与就寝或其他钟点完全相同、或本人可参照的夜晚太少）；值保持解析结果，并标记给人看 |
 
@@ -1306,6 +1309,12 @@ WASO）。数据来自
   取这个差值；正好等于开始尝试睡的时间 → SOL = 0；其余 →
   保持解析值，并设 `*_checkforerrors`，由第 8
   步列给人看。日志会注明输入时间是否与那晚的其他钟点（就寝、醒来、起床）完全相同。
+- **整点。** `1:00`、`2:00`、`12:00`
+  这类文本两种读法都算：照写的读，和当作”几点睡着”的钟点读。钟点读法只有在晚于开始尝试睡、并落在本人平时睡着的时间段（开始尝试睡的时间 +
+  按普通分钟填写的 SOL）里时才算数；只有它符合本人 SOL
+  范围时才替换照写的读法。两种都符合或都不符合，或者这个整点正是当晚的就寝或开始尝试睡时间，就留给人看。最后这种情况下，如果这个人在别的晚上填过
+  1
+  小时以上、而且那晚的填写不可能是睡着时间，或者在另一个就寝或开始尝试睡也是这个整点的晚上正常填了时长，就按写的保留。这些行会加注释，但不送复核。
 - **本人范围。** 此人其他夜晚中、SOL
   被解析器按普通分钟读取的那些晚的最小值到最大值。重新解读过的、像钟点的、缺失的都不算，所以一条钟点值撑不大这个范围。这样的夜晚少于
   `min_own_nights` 时，留给人看。
@@ -1336,7 +1345,7 @@ WASO，审查表里会列出来。
 #### F19 · 像钟点的 SOL 与本人时间
 
 **文件** `pipeline_cleaning/F19.png` — 生成于
-`sleep_visualization.R:3335`
+`sleep_visualization.R:3339`
 
 **论文用途** Supplement，图 S21
 
@@ -1392,7 +1401,7 @@ SOL），或正好在 y = 0（就是开始尝试睡的时间）。
 #### F20 · 合成测试里的反序形态
 
 **文件** `pipeline_cleaning/F20.png` — 生成于
-`sleep_visualization.R:3385`
+`sleep_visualization.R:3389`
 
 **论文用途** Supplement，图 S22
 
@@ -1451,7 +1460,7 @@ SOL），或正好在 y = 0（就是开始尝试睡的时间）。
 #### F21 · 顺序颠倒的夜晚，改正前后
 
 **文件** `pipeline_cleaning/F21.png` — 生成于
-`sleep_visualization.R:3514`
+`sleep_visualization.R:3517`
 
 **论文用途** Supplement，图 S23
 

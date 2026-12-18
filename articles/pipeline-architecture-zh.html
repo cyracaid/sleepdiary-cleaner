@@ -290,8 +290,9 @@ vignette）。这是管线 真正干活的部分——上面的步骤是围绕�
 时间来读：填的钟点减开始尝试睡的时间，如果落在这个人自己平时 SOL
 的范围内（取他 按普通分钟填写的那些夜晚的最小值到最大值），SOL
 就取这个差值；如果正好等于开始 尝试睡的时间，SOL = 0；其余像钟点的 SOL
-保持解析值，并标记给人看。看起来是时钟 时间的 WASO 置为缺失；以
-<code>:00</code> 结尾的文本仍按分钟读。每个判定写入
+保持解析值，并标记给人看。整点（<code>1:00</code>、<code>12:00</code>）两种读法都算，只有钟点读法单独符合本人习惯时才替换，说不清的交给人看。看起来是时钟
+时间的 WASO 置为缺失；以 <code>:00</code>
+结尾的文本仍按分钟读。每个判定写入
 <code>output/duration_clock_rule_log.csv</code>。设置项：<code>duration_clock_rule.near_min</code>、
 <code>min_own_nights</code>；<code>duration_clock_rule.enabled = FALSE</code>
 可关闭。</p>

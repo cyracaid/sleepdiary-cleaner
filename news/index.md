@@ -27,6 +27,29 @@
   resolved. Outputs change for rows with a clock-like SOL:
   `sol_selfreport_minutes`, `sol_h`, TST, sleep efficiency,
   `flag_severity`, `duration_clock_rule_log.csv`, F18 and F19.
+- A SOL typed as a whole hour (“1:00”, “2:00”, “12:00”, …) is no longer
+  always read as a duration. Such text can mean “it took an hour” or “I
+  fell asleep at 1 o’clock”, and neither reading wins by default. The
+  clock reading is possible when, as a fell-asleep time, it comes after
+  that night’s try-to-sleep time and lies within the person’s own usual
+  fell-asleep times (try-to-sleep time + SOL over their plain-minute
+  nights). When it is not possible the written reading is kept, as
+  before. When it is, SOL becomes typed time minus try-to-sleep time
+  only if that fits the person’s own SOL range and the written reading
+  does not; when both give the same minutes the value is kept; anything
+  else is flagged for a person. A whole hour within `near_min` of that
+  night’s bedtime or try-to-sleep time (for example “1:00” with a
+  try-to-sleep time of 01:00) is also flagged, unless on another night
+  the person typed an SOL of an hour or more whose typed time cannot be
+  a fell-asleep time that night (before the try-to-sleep time or 6 h or
+  more after it); such a person reports long durations, so the whole
+  hour is kept as written. It is also kept as written when, on another
+  night with bedtime or try-to-sleep at that same hour, the person typed
+  an ordinary duration: they know the question asks how long. Rows kept
+  for either reason carry a `clock-time rule:` note in
+  `_correctionsmade` and are not flagged for review. Whole-hour entries
+  no longer count toward a person’s own SOL range or usual fell-asleep
+  times.
 
 ## sleepcleanr 1.11.0
 

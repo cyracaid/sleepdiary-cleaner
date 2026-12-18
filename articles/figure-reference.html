@@ -720,7 +720,7 @@ Nights, by Mechanism</a></td>
 <td align="center">Figure S20</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F18.png</code></td>
-<td><code>sleep_visualization.R:3303</code></td>
+<td><code>sleep_visualization.R:3307</code></td>
 <td><a href="#f18-clock-time-rule-outcomes">§4 · Clock-Time Rule
 Outcomes (SOL / WASO)</a></td>
 <td>2026-11-24</td>
@@ -730,7 +730,7 @@ Outcomes (SOL / WASO)</a></td>
 <td align="center">Figure S21</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F19.png</code></td>
-<td><code>sleep_visualization.R:3335</code></td>
+<td><code>sleep_visualization.R:3339</code></td>
 <td><a href="#f19-sol-clock-like-entries-vs-own-times">§4 · SOL
 Clock-Like Entries vs Own Times</a></td>
 <td>2026-11-24</td>
@@ -740,7 +740,7 @@ Clock-Like Entries vs Own Times</a></td>
 <td align="center">Figure S22</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F20.png</code></td>
-<td><code>sleep_visualization.R:3385</code></td>
+<td><code>sleep_visualization.R:3389</code></td>
 <td><a href="#f20-reversal-forms-synthetic-test">§4 · Reversal Forms in
 a Synthetic Test</a></td>
 <td>2026-11-24</td>
@@ -750,7 +750,7 @@ a Synthetic Test</a></td>
 <td align="center">Figure S23</td>
 <td>Supplement</td>
 <td><code>pipeline_cleaning/F21.png</code></td>
-<td><code>sleep_visualization.R:3514</code></td>
+<td><code>sleep_visualization.R:3517</code></td>
 <td><a href="#f21-out-of-order-before-after">§4 · Out-of-Order Nights,
 Before and After</a></td>
 <td>2026-11-24</td>
@@ -2403,7 +2403,7 @@ nights are in the subtitle.</p>
 <h4 id="f18-clock-time-rule-outcomes-sol-waso">F18 · Clock-Time Rule Outcomes (SOL / WASO)<a class="anchor" aria-label="anchor" href="#f18-clock-time-rule-outcomes-sol-waso"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F18.png</code> —
-generated at <code>sleep_visualization.R:3303</code></p>
+generated at <code>sleep_visualization.R:3307</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S20</p>
 <p><strong>Title and subtitle</strong> Title: <em>SOL / WASO entries
 read as a clock time or a mistyped duration</em>. Subtitle lines: what
@@ -2441,10 +2441,28 @@ minutes): they worked out when they fell asleep</td>
 <td>The typed time is exactly the try-to-sleep time</td>
 </tr>
 <tr class="even">
+<td>Whole hour read as a clock time</td>
+<td>A whole hour (“1:00”) that, as a fell-asleep time, lies in the
+person’s usual fell-asleep times and fits their SOL range while the
+written reading does not</td>
+</tr>
+<tr class="odd">
+<td>Whole hour kept</td>
+<td>A whole hour whose duration and clock readings give the same
+minutes</td>
+</tr>
+<tr class="even">
+<td>Whole hour kept as hours</td>
+<td>A whole hour at that night’s bed or try-to-sleep time, typed by
+someone who elsewhere reports an hour or more where no clock reading is
+possible, or who typed an ordinary duration on another night at that
+same hour</td>
+</tr>
+<tr class="odd">
 <td>Set to missing</td>
 <td>WASO looks like a clock time; the original text is kept</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Left for review</td>
 <td>Clock-like SOL that fits neither rule (outside the person’s own
 range, identical to the bedtime or another clock time, or too few own
@@ -2478,6 +2496,19 @@ difference; when the typed time is exactly the try-to-sleep time, SOL is
 0; otherwise the value stays as parsed and <code>*_checkforerrors</code>
 is set so Step 8 lists it. The log names any of that night’s clock times
 (bedtime, awakening, get-up) the typed time is identical to.</li>
+<li>
+<strong>Whole hours.</strong> Text such as <code>1:00</code>,
+<code>2:00</code> or <code>12:00</code> is read both ways: as written
+and as a fell-asleep clock time. The clock reading counts only when it
+comes after the try-to-sleep time and lies within the person’s usual
+fell-asleep times (try-to-sleep time + SOL on their plain-minute
+nights). It replaces the written reading only when it alone fits the
+person’s SOL range; when both or neither fit, or the hour is that
+night’s bed or try-to-sleep time, the row is left for a person. The last
+case is kept as written when the person, on another night, typed an hour
+or more at a time that cannot be when they fell asleep, or typed an
+ordinary duration on another night whose bed or try-to-sleep time was
+that same hour. Such rows carry a note but are not sent for review.</li>
 <li>
 <strong>The person’s own range.</strong> Minimum to maximum of the
 SOL on that person’s other nights whose SOL the parser read as plain
@@ -2523,7 +2554,7 @@ each. N is in the subtitle.</p>
 <h4 id="f19-sol-clock-like-entries-vs-own-times">F19 · SOL Clock-Like Entries vs Own Times<a class="anchor" aria-label="anchor" href="#f19-sol-clock-like-entries-vs-own-times"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F19.png</code> —
-generated at <code>sleep_visualization.R:3335</code></p>
+generated at <code>sleep_visualization.R:3339</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S21</p>
 <p><strong>Title and subtitle</strong> Title: <em>SOL entries typed like
 a clock time, against the person’s own times</em>. Subtitle lines: what
@@ -2587,7 +2618,7 @@ try-to-sleep time. Colour shows what the clock-time rule did.</p>
 <h4 id="f20-reversal-forms-in-a-synthetic-test">F20 · Reversal Forms in a Synthetic Test<a class="anchor" aria-label="anchor" href="#f20-reversal-forms-in-a-synthetic-test"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F20.png</code> —
-generated at <code>sleep_visualization.R:3385</code></p>
+generated at <code>sleep_visualization.R:3389</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S22</p>
 <p><strong>Title and subtitle</strong> Title: <em>Out-of-order nights in
 a synthetic test, by form</em>. Subtitle lines: what the figure answers
@@ -2672,7 +2703,7 @@ column: rows changed to a wrong value. Clean rows altered: 0 of
 <h4 id="f21-out-of-order-nights-before-and-after">F21 · Out-of-Order Nights, Before and After<a class="anchor" aria-label="anchor" href="#f21-out-of-order-nights-before-and-after"></a>
 </h4>
 <p><strong>File</strong> <code>pipeline_cleaning/F21.png</code> —
-generated at <code>sleep_visualization.R:3514</code></p>
+generated at <code>sleep_visualization.R:3517</code></p>
 <p><strong>Paper use</strong> Supplement, Figure S23</p>
 <p><strong>Title and subtitle</strong> Title: <em>Out-of-order nights in
 this study, before and after the corrections</em>. Two panels. Panel A

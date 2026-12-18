@@ -87,10 +87,12 @@ against the try-to-sleep time: when the typed time minus the
 try-to-sleep time falls within the person’s own SOL range (minimum to
 maximum over their nights typed as plain minutes), SOL is that
 difference; when it equals the try-to-sleep time, SOL is 0; any other
-clock-like SOL is left as parsed and flagged for a person. A WASO that
-looks like a clock time is set to missing; text ending in `:00` stays as
-minutes. Each decision is logged to
-`output/duration_clock_rule_log.csv`. Settings:
+clock-like SOL is left as parsed and flagged for a person. A whole hour
+(`1:00`, `12:00`) is read both as written and as a clock time; the clock
+reading replaces it only when it alone fits the person’s habits, and
+unclear cases go to a person. A WASO that looks like a clock time is set
+to missing; text ending in `:00` stays as minutes. Each decision is
+logged to `output/duration_clock_rule_log.csv`. Settings:
 `duration_clock_rule.near_min`, `min_own_nights`;
 `duration_clock_rule.enabled = FALSE` turns it off.
 
